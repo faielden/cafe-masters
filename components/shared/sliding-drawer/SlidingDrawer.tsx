@@ -57,7 +57,7 @@ const FormForRecommend = dynamic(
 
 export default function SlidingDrawer() {
   const currentCafeId = useCurrentCafeStore(state => state.currentCafeId);
-  const isSlidingDrawerOpen = useUIStore(state => state.isSlidingDrawerOpen);
+  const isDrawerRequested = useUIStore(state => state.isSlidingDrawerOpen);
   const isDarkTheme = useUIStore(state => state.isDarkTheme);
   const isExtend = useUIStore(state => state.isExtend);
   const isCollectFormOpen = useUIStore(state => state.isCollectFormOpen);
@@ -67,9 +67,12 @@ export default function SlidingDrawer() {
 
   const paths = usePathMatcher();
 
+  /* 내용은 상세 경로에서만 그려집니다. 뒤로 가기나 재방문으로 열림 상태만 남으면 빈 패널이 되므로 경로도 함께 봅니다 */
+  const isSlidingDrawerOpen = isDrawerRequested && paths.isDetail;
+
   useEffect(() => {
-    if (paths.isMain && isSlidingDrawerOpen) closeSlidingDrawer();
-  }, [paths.isMain, isSlidingDrawerOpen, closeSlidingDrawer]);
+    if (paths.isMain && isDrawerRequested) closeSlidingDrawer();
+  }, [paths.isMain, isDrawerRequested, closeSlidingDrawer]);
 
   const SLIDING_DRAWER_STYLE = clsx(
     'fixed z-10 w-screen max-w-108 p-2 overflow-x-hidden overflow-y-auto shadow-xl transition-all duration-300 ease-in-out',

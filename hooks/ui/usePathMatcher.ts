@@ -13,6 +13,7 @@ export function usePathMatcher() {
         isRecommendation: pathname.startsWith('/recommendation'),
         isHelp: pathname.startsWith('/help'),
         // 상세 페이지
+        isDetail: pathname.includes('/detail/'),
         isSearchDetail: pathname.startsWith('/search/detail/'),
         isCollectionDetail: pathname.startsWith('/collection/detail/'),
         isBookmarkDetail: pathname.startsWith('/bookmark/detail/'),

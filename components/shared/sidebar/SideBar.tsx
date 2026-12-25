@@ -30,10 +30,13 @@ const RecommendationCafes = dynamic(
 
 export default function SideBar() {
   const isDarkTheme = useUIStore(state => state.isDarkTheme);
-  const isSlidingDrawerOpen = useUIStore(state => state.isSlidingDrawerOpen);
+  const isDrawerRequested = useUIStore(state => state.isSlidingDrawerOpen);
   const session = useUserStore(state => state.session);
 
   const paths = usePathMatcher();
+
+  /* SlidingDrawer와 같은 기준입니다. 어긋나면 모바일에서 사이드바만 숨어 빈 화면이 됩니다 */
+  const isSlidingDrawerOpen = isDrawerRequested && paths.isDetail;
 
   return (
     <aside className="flex">
