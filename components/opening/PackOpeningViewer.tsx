@@ -65,8 +65,9 @@ export default function PackOpeningViewer({
       role="region"
       aria-label="팩 뜯기"
       tabIndex={0}
+      /* 스크롤 막대가 생기면 캔버스의 폭이 줄어 팩이 움직입니다 */
       className={cn(
-        'relative size-full overscroll-contain outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-hair',
+        'relative size-full overscroll-contain outline-none [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-hair [&::-webkit-scrollbar]:hidden',
         isReady ? 'overflow-y-auto' : 'overflow-hidden',
       )}
       onScroll={handleScroll}
