@@ -28,7 +28,7 @@ const COLLECT_LEVEL = 3;
 const OPENED_LEVEL = 4;
 
 /** 지도가 보여 줄 곳 */
-interface ICameraTarget {
+export interface ICameraTarget {
   /** 같은 key로는 한 번만 옮깁니다 */
   key: string;
   /** 첫 번째 곳으로 옮깁니다 */
@@ -41,7 +41,7 @@ interface ICameraTarget {
 }
 
 /** 탭마다 보던 곳. 저장하지 않습니다 */
-interface IMapView {
+export interface IMapView {
   /** 마지막으로 옮긴 곳의 key. 아직 자리를 정하지 않았으면 null */
   key: string | null;
   /** 더는 저절로 옮기지 않습니다 */

@@ -81,7 +81,9 @@ export default function RecommendSheet({ place }: { place: IPlace }) {
           />
         )}
       />
-      <FieldError id="recommend-error">{errors.categories?.message}</FieldError>
+      <FieldError id="recommend-error">
+        {errors.categories && '분위기를 하나 이상 골라 주세요'}
+      </FieldError>
     </BottomSheet>
   );
 }

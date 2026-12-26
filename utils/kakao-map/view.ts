@@ -19,6 +19,12 @@ export interface IKakaoMap {
   /** 작을수록 가깝습니다 */
   getLevel: () => number;
   setLevel: (level: number) => void;
+  /** 확대와 가운데를 함께 바꿉니다 */
+  jump: (
+    center: IKakaoLatLng,
+    level: number,
+    options: { animate: boolean },
+  ) => void;
   getBounds: () => { contain: (position: IKakaoLatLng) => boolean };
   getProjection: () => {
     pointFromCoords: (position: IKakaoLatLng) => IKakaoPoint;
@@ -50,22 +56,26 @@ export interface IMapMove {
 export const moveMap = (
   map: IKakaoMap,
   coords: ICoordinates,
-  { offset = { x: 0, y: 0 }, level, isInstant = false }: IMapMove = {},
+  { offset, level, isInstant = false }: IMapMove = {},
 ): void => {
-  if (level !== undefined && level !== map.getLevel()) map.setLevel(level);
+  const isAnimated =
+    !isInstant &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (level !== undefined && !offset)
+    return map.jump(toLatLng(coords), level, { animate: isAnimated });
+
+  if (level !== undefined) map.setLevel(level);
 
   /* 확대를 바꾼 후에 계산합니다. 화면의 px은 단계마다 다릅니다 */
   const projection = map.getProjection();
   const { x, y } = projection.pointFromCoords(toLatLng(coords));
   const center = projection.coordsFromPoint(
-    new window.kakao.maps.Point(x - offset.x, y - offset.y),
+    new window.kakao.maps.Point(x - (offset?.x ?? 0), y - (offset?.y ?? 0)),
   );
 
-  const isReduced = window.matchMedia(
-    '(prefers-reduced-motion: reduce)',
-  ).matches;
-  if (isInstant || isReduced) map.setCenter(center);
-  else map.panTo(center);
+  if (isAnimated) map.panTo(center);
+  else map.setCenter(center);
 };
 
 /** 지금 보이는 곳인지 */

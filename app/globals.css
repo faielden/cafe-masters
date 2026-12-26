@@ -476,7 +476,8 @@ body {
   border-radius: 4px;
 }
 
-.map-pin-face {
+/* 카드의 폭(cafe-card-frame)이 부모를 따르므로 선택자를 더 자세히 적어 이깁니다 */
+.map-pin .map-pin-face {
   position: relative;
   grid-area: 1 / 1;
   width: var(--pin-width);
@@ -492,7 +493,7 @@ body {
 }
 
 /* 다크에서 팩에 두르는 선은 밝은 지도에서 필요 없습니다 */
-.map-pin-face .sealed-pack {
+.map-pin .map-pin-face .sealed-pack {
   outline: none;
 }
 
@@ -502,7 +503,7 @@ body {
 }
 
 /* 카드가 없는 카페 - 북마크와 추천은 아이콘이 있는 빈 카드 */
-.map-pin-blank {
+.map-pin .map-pin-blank {
   display: grid;
   place-items: center;
   width: 38px;
@@ -524,7 +525,7 @@ body {
   stroke-linejoin: round;
 }
 
-.map-pin-picked .map-pin-blank {
+.map-pin.map-pin-picked .map-pin-blank {
   width: 62px;
   height: 87px;
   border: 3px solid #1c2233;
@@ -588,6 +589,14 @@ body {
   background: #2472e8;
   box-shadow: 0 0 0 14px rgba(36, 114, 232, .16), 0 1px 4px rgba(28, 34, 51, .4);
   transform: translate(-50%, -50%);
+}
+
+/* 휴대폰에서는 아래 손잡이(64px)가 지도를 덮습니다. 카카오의 축척과 로고를 그 위로 올립니다.
+   자리를 인라인 스타일로 정해 두어 !important가 필요합니다 */
+@media (width < 801px) {
+  #map > div:nth-child(2) {
+    bottom: 66px !important;
+  }
 }
 
 /* 수집할 수 있는 원 아래의 안내 */

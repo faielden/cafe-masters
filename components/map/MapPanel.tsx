@@ -49,7 +49,7 @@ function CafeDock() {
           if (direction === 'down') closeCafe();
         }}
         /* 얇게 보이지만 누르는 영역은 패널의 제목 위까지 이어집니다 */
-        className="-mb-5 h-11"
+        className="-mb-7 h-11"
       />
       <div className="min-h-0 overflow-y-auto overscroll-contain">
         <CafePanel />

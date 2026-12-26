@@ -25,7 +25,7 @@ export interface IMapPins {
   onPreviewAction?: (pin: IPin) => void;
 }
 
-interface IDrawnPin {
+export interface IDrawnPin {
   placeId: string;
   overlay: IKakaoOverlay;
   element: HTMLButtonElement;

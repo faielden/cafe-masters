@@ -46,7 +46,8 @@ export default function BookmarkButton({
       aria-pressed={isBookmarked}
       disabled={authStatus === 'checking' || isListPending}
       onClick={handleClick}
-      className="flex size-11 shrink-0 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-45"
+      /* 휴대폰의 손잡이와 겹치는 모서리에서도 이 버튼이 눌립니다 */
+      className="relative z-1 flex size-11 shrink-0 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-45"
     >
       <Bookmark
         aria-hidden

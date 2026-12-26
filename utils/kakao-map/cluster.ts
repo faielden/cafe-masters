@@ -42,8 +42,12 @@ export const clusterPoints = (
   { level, pickedId }: { level: number; pickedId: string | null },
 ): ICluster[] => {
   const clusters: ICluster[] = [];
+  /* 고른 핀을 먼저 놓습니다. 제자리에 남고, 같은 자리의 다른 핀이 옆으로 비켜납니다 */
+  const ordered = points.toSorted(
+    (a, b) => Number(b.id === pickedId) - Number(a.id === pickedId),
+  );
 
-  for (const point of points) {
+  for (const point of ordered) {
     const group =
       level > UNGROUPED_LEVEL && point.id !== pickedId
         ? clusters.find(
