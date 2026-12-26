@@ -1,6 +1,13 @@
 'use client';
 
-import React, { useId, useState } from 'react';
+import React, {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import {
   FieldError,
@@ -31,7 +38,8 @@ export interface IInputField
  * @props disabled 제출하는 동안처럼 잠깐 막을 때. 초점을 잃지 않도록 읽기 전용으로 만듭니다
  * @props hasXSSProtection XSS 보호 활성화 여부 (기본값: true)
  * @props ...props 나머지 인풋 속성
- * @description 소수점 입력시 스핀버튼 숨김 적용됨, XSS 보호 기능 내장
+ * @description 소수점 입력시 스핀버튼 숨김 적용됨, XSS 보호 기능 내장.
+ * 화면이 준비되기 전에 채운 값(자동 완성 포함)도 폼에 전합니다
  */
 const InputField = React.forwardRef<HTMLInputElement, IInputField>(
   (
@@ -58,6 +66,9 @@ const InputField = React.forwardRef<HTMLInputElement, IInputField>(
 
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
+    const inputRef = useRef<HTMLInputElement>(null);
+    useImperativeHandle(ref, () => inputRef.current!);
+
     const isPassword = type === 'password';
     const error = errorResponseMessage || isError;
 
@@ -72,6 +83,16 @@ const InputField = React.forwardRef<HTMLInputElement, IInputField>(
       );
     };
 
+    /* 준비되기 전에 채운 값은 화면에만 있고 폼은 비어 있습니다. 그대로 두면 제출할 때 지워집니다 */
+    const syncFilledValue = useEffectEvent(() => {
+      const input = inputRef.current;
+      if (input && props.value !== undefined && input.value !== props.value)
+        handleSecureChange({
+          target: input,
+        } as React.ChangeEvent<HTMLInputElement>);
+    });
+    useEffect(() => syncFilledValue(), []);
+
     return (
       <div className="w-full">
         {label && (
@@ -83,7 +104,7 @@ const InputField = React.forwardRef<HTMLInputElement, IInputField>(
           <input
             data-testid={dataTestId}
             {...props}
-            ref={ref}
+            ref={inputRef}
             type={isPassword && isPasswordVisible ? 'text' : type}
             id={inputId}
             readOnly={disabled || readOnly}

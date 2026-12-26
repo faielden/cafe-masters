@@ -78,6 +78,7 @@ export default function OnBoardingClient() {
         tier={getTier(0)}
       />
       <form
+        method="post"
         noValidate
         className="mt-[18px] flex flex-col gap-4"
         onSubmit={handleSubmit(onFormSubmit)}

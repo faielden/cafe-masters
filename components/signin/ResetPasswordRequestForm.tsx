@@ -37,6 +37,7 @@ export default function ResetPasswordRequestForm({
 
   return (
     <form
+      method="post"
       noValidate
       className="flex flex-col"
       onSubmit={handleSubmit(onFormSubmit)}

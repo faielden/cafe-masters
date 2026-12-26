@@ -34,6 +34,7 @@ export default function SignInForm({ onResetPasswordAction }: ISignInForm) {
   return (
     <>
       <form
+        method="post"
         noValidate
         className="flex flex-col gap-4"
         onSubmit={handleSubmit(onFormSubmit)}

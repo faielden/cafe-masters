@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { useIsHydrated } from '@/hooks/ui/useIsHydrated';
 import { cn } from '@/lib/cn';
 
 type ButtonVariant = 'default' | 'line' | 'ghost';
@@ -64,9 +65,14 @@ export default function Button({
   children,
   dataTestId,
 }: IButton | ILinkButton) {
+  const isHydrated = useIsHydrated();
+  /* 화면이 준비되기 전에는 제출하지 않습니다. 곧 풀리므로 모양은 그대로 둡니다 */
+  const isWaiting = type === 'submit' && !isHydrated;
+
   const className = cn(
     'cursor-pointer transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:cursor-not-allowed aria-disabled:opacity-45',
     VARIANT_CLASSES[variant],
+    isWaiting && !disabled && 'disabled:cursor-pointer disabled:opacity-100',
     customClassName,
   );
 
@@ -100,7 +106,7 @@ export default function Button({
       aria-busy={isPending || undefined}
       aria-disabled={isPending || undefined}
       data-testid={dataTestId}
-      disabled={disabled}
+      disabled={disabled || isWaiting}
       onClick={handleClick}
       className={className}
     >

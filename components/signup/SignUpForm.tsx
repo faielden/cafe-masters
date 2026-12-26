@@ -28,6 +28,7 @@ export default function SignUpForm() {
   return (
     <>
       <form
+        method="post"
         noValidate
         className="mb-3.5 flex flex-col gap-4"
         onSubmit={handleSubmit(data => signUp(data))}

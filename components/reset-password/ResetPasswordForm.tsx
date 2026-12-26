@@ -45,6 +45,7 @@ export default function ResetPasswordForm() {
       description="새로 쓸 비밀번호를 입력해 주세요."
     >
       <form
+        method="post"
         noValidate
         className="flex flex-col gap-4"
         onSubmit={handleSubmit(onFormSubmit)}

@@ -49,6 +49,7 @@ export default function SignUpVerifyClient() {
       description={`${userEmail}로 보낸 6자리 인증 코드를 입력해 주세요.`}
     >
       <form
+        method="post"
         noValidate
         className="flex flex-col gap-4"
         onSubmit={handleSubmit(({ otp }) =>
