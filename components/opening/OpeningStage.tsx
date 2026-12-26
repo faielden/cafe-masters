@@ -57,7 +57,8 @@ export default function OpeningStage({
           className="absolute inset-0 flex items-center justify-center bg-stage"
         >
           <span className="sr-only">팩을 준비하는 중입니다</span>
-          <div className="relative w-[250px]">
+          {/* 3D 팩이 나타날 자리와 크기에 맞춥니다. 세로로 긴 화면에서는 팩이 가운데보다 조금 아래에 있습니다 */}
+          <div className="relative w-[min(54vw,38dvh)] translate-y-[max(0px,calc((100dvh-164vw)*.24))]">
             <PackFront />
             <i
               aria-hidden
@@ -68,7 +69,7 @@ export default function OpeningStage({
       )}
 
       {isReady && !isTearing && (
-        <p className="pointer-events-none absolute inset-x-0 bottom-24 text-center text-lg font-[650]">
+        <p className="pointer-events-none absolute inset-x-0 bottom-[calc(max(1.375rem,env(safe-area-inset-bottom))+3.5rem)] text-center text-lg font-[650]">
           {/* 화면 폭이 아니라 손으로 미는 기기인지로 나눕니다. 태블릿은 폭이 데스크톱과 같습니다 */}
           <span className="hidden flex-col items-center gap-2 pointer-coarse:flex">
             <ArrowUp

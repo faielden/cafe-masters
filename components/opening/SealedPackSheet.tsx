@@ -68,7 +68,7 @@ export default function SealedPackSheet() {
       {card ? (
         <>
           <div className="flex items-center gap-5 pt-2 pb-5">
-            <div className="w-[95px] shrink-0">
+            <div aria-hidden className="w-[95px] shrink-0">
               <SealedPack name={card.name} />
             </div>
             <div className="min-w-0 text-[15px] text-ink-muted">
@@ -76,7 +76,11 @@ export default function SealedPackSheet() {
                 {card.name}
               </p>
               {distance !== null && <p>여기서 {formatDistance(distance)}</p>}
-              <p>카페 {COLLECT_RADIUS_M}m 안에 가면 열 수 있습니다</p>
+              <p>
+                {distance === null || isAway
+                  ? `카페 ${COLLECT_RADIUS_M}m 안에 가면 열 수 있습니다`
+                  : '지금 열 수 있습니다'}
+              </p>
             </div>
           </div>
           {distance === null && <LocationStep />}
