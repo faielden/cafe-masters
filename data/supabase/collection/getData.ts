@@ -37,6 +37,7 @@ export async function getCollectionCafes(offset: number = 0, limit: number = 4)
 
 /**
  * 수집한 카페 전체 목록 조회 (페이지네이션용)
+ * @description 방금 수집한 카드가 먼저 보이도록 최신순으로 돌려줍니다
  */
 export async function getAllCollectionCafes(): Promise<{ data: ISupabaseCollectionCafe[] }> {
     const { supabase, user } = await getAuthContext();
@@ -48,7 +49,7 @@ export async function getAllCollectionCafes(): Promise<{ data: ISupabaseCollecti
         .from('collection')
         .select('*')
         .eq('user_id', user_id)
-        .order('created_at', { ascending: true });
+        .order('created_at', { ascending: false });
 
     if (error) throw new Error(error.message);
 
