@@ -1,3 +1,4 @@
+import type { AvatarKey } from '@/types/supabase/user';
 import type { DrawnMaterial } from '@/utils/shared/material';
 
 const INTERNAL_PATHS = {
@@ -42,7 +43,10 @@ const IMAGE_PATHS = {
         CAFE_9: 'https://vsemazasjbizehcambul.supabase.co/storage/v1/object/public/cafe%20masters/fallback_thumbnails/fallback_thumb_9.avif',
     },
     PACK_GLB: 'https://vsemazasjbizehcambul.supabase.co/storage/v1/object/public/cafe%20masters/card_pack/card_pack.v4.glb',
-    CARD_ART: (material: DrawnMaterial) => `https://vsemazasjbizehcambul.supabase.co/storage/v1/object/public/cafe%20masters/card_pack/card_art/${material}.webp`,
+    /** 3D 카드의 앞면. 1년 동안 캐시되므로 다시 만들면 경로의 버전을 올립니다 */
+    CARD_ART: (material: DrawnMaterial) => `https://vsemazasjbizehcambul.supabase.co/storage/v1/object/public/cafe%20masters/card_pack/card_face.v2/${material}.webp`,
+    PACK_FRONT: 'https://vsemazasjbizehcambul.supabase.co/storage/v1/object/public/cafe%20masters/card_pack/pack_front.webp',
+    AVATAR: (avatar: AvatarKey) => `https://vsemazasjbizehcambul.supabase.co/storage/v1/object/public/cafe%20masters/avatars/${avatar}.png`,
 } as const;
 
 export { INTERNAL_PATHS, EXTERNAL_PATHS, IMAGE_PATHS };
