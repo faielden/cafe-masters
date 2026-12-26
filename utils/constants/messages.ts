@@ -4,7 +4,7 @@ import { COLLECT_RADIUS_M } from '@/utils/shared/geo';
 export const TOAST_SUCCESS = {
     CREATE_BOOKMARK: '북마크에 추가했습니다!',
     DELETE_BOOKMARK: '북마크에서 제거했습니다!',
-    EDIT_COLLECTION: '수집한 카페의 정보를 수정했습니다!',
+    EDIT_COLLECTION: '기록을 저장했습니다',
     CREATE_COLLECTION: '새로운 카페를 수집했습니다!',
     OPEN_COLLECTION: '카드를 개봉했어요!',
     UNOPENED_COLLECTION: `미개봉 팩으로 담았습니다. 카페 ${COLLECT_RADIUS_M}m 안에 가면 열 수 있습니다.`,
@@ -20,7 +20,7 @@ export const TOAST_ERROR = {
     BOOMARK_TOGGLE: '에러가 발생했습니다',
     CREATE_BOOKMARK: '북마크 추가에 실패했습니다',
     DELETE_BOOKMARK: '북마크 제거에 실패했습니다',
-    EDIT_COLLECTION: '수집한 카페의 수정에 실패했습니다',
+    EDIT_COLLECTION: '저장하지 못했습니다. 잠시 후 다시 시도해 주세요',
     OPEN_COLLECTION: '카드를 개봉하지 못했어요. 다시 시도해 주세요.',
     CREATE_RECOMMENDATION: '새로운 카페 추천에 실패했습니다',
     DELETE_RECOMMENDATION: '추천 카페 삭제에 실패했습니다',
@@ -58,5 +58,6 @@ export const CONSOLE_ERROR = {
     REQUEST_RESET_PASSWORD: '비밀번호 재설정 요청 중 에러:',
     CHECK_ADMIN: '관리자 권한 확인 중 에러:',
     UPDATE_PROFILE: '이름표 저장 중 에러:',
-    UPLOAD_IMAGE: '이미지 업로드 중 에러:'
+    UPLOAD_IMAGE: '이미지 업로드 중 에러:',
+    DELETE_IMAGE: '옛 사진 삭제 중 에러:',
 } as const;
