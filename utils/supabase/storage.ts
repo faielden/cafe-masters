@@ -55,7 +55,9 @@ export async function deleteImageFromStorage(filePath: string): Promise<void> {
 
   if (!bucket) throw new Error('스토리지 버킷이 설정되지 않았습니다.');
 
-  const { error } = await supabase.storage.from(bucket).remove([filePath]);
+  const { data, error } = await supabase.storage.from(bucket).remove([filePath]);
 
   if (error) throw new Error(`이미지 삭제 실패: ${error.message}`);
+  /* 지울 권한이 없거나 파일이 없으면 오류 없이 빈 목록이 옵니다 */
+  if (!data.length) throw new Error('이미지 삭제 실패: 지운 파일이 없습니다');
 }

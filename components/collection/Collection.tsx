@@ -357,7 +357,7 @@ function SignedOutCollection() {
           <p className="px-[18px] pt-2.5 pb-[7px] font-[650]">{title}</p>
           <BinderPage cards={[]} isLarge minSlots={4} onPickAction={() => {}} />
         </div>
-        <div className="absolute inset-x-[26px] top-[110px] flex flex-col gap-2.5 rounded-[20px] bg-panel px-[26px] pt-[30px] pb-6 text-center shadow-[0_14px_40px_rgba(28,34,51,.26)]">
+        <div className="absolute inset-x-[26px] top-[110px] flex flex-col gap-2.5 rounded-[20px] bg-panel px-[26px] pt-[30px] pb-6 text-center shadow-[0_14px_40px_rgba(28,34,51,.26)] ring-1 ring-line">
           <p className="mb-2.5 text-xl leading-[1.45] font-bold tracking-[-.015em]">
             로그인하면 모은 카드가
             <br />
