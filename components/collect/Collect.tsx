@@ -6,6 +6,7 @@ import CollectLayout, {
   HERO_POCKET_CLASS,
 } from '@/components/collect/CollectLayout';
 import CollectSkeleton from '@/components/collect/CollectSkeleton';
+import { getShownCafes } from '@/components/collect/getShownCafes';
 import {
   getCollectState,
   type TCollectState,
@@ -54,9 +55,6 @@ const picked: { placeId: string | null; coords: ICoordinates | null } = {
  * @description 실내에서 위치가 흔들리는 것은 보통 수십 m라 남고, 옆 카페로 옮기면 새 카페가 먼저 보입니다.
  */
 const FORGET_DISTANCE_M = 100;
-
-/** 고른 카페 아래에 보여 주는 다른 카페의 수 */
-const OTHER_CAFE_COUNT = 5;
 
 /** 수집 탭 */
 export default function Collect() {
@@ -175,19 +173,12 @@ export default function Collect() {
   }
 }
 
-/**
- * 고른 카페와 나머지 근처 카페
- * @description 고르지 않았으면 가장 가까운 카페입니다. 지도의 핀에서는 멀리 있는 카페도 고를 수 있습니다.
- */
+/** 고른 카페와 나머지 근처 카페 */
 function useSelectedCafe(cafes: TNearbyCafe[], coords: ICoordinates | null) {
   const selectedPlaceId = useCollectStore(state => state.selectedPlaceId);
   const selectCafe = useCollectStore(state => state.setSelectedPlaceId);
 
-  const selected = cafes.find(({ placeId }) => placeId === selectedPlaceId);
-  const cafe = selected ?? cafes[0] ?? null;
-  const others = cafes
-    .filter(({ placeId }) => placeId !== cafe?.placeId)
-    .slice(0, OTHER_CAFE_COUNT);
+  const { cafe, others } = getShownCafes(cafes, selectedPlaceId);
 
   /* 다른 곳으로 옮겨 가면 전에 고른 카페를 잊습니다. 남겨 두면 새 카페에 앉아서도 멀리 있는 카페가 보입니다.
      저장하는 동안에는 누른 카페를 그대로 보여 줍니다 */
