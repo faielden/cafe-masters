@@ -5,6 +5,7 @@ const INTERNAL_PATHS = {
     API_BOOKMARK: '/api/bookmark',
     API_COLLECTION: '/api/collection',
     API_RECOMMENDATION: '/api/recommendation',
+    API_UPLOAD_IMAGE: '/api/upload-image',
 } as const;
 
 /** 앱 화면의 주소. 이동은 utils/shared/navigation.ts와 Link로 합니다 */

@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import CollectSkeleton from '@/components/collect/CollectSkeleton';
 import CollectionSkeleton from '@/components/collection/CollectionSkeleton';
 import MapPanelSkeleton from '@/components/map/MapPanelSkeleton';
+import SealedPackSheet from '@/components/opening/SealedPackSheet';
 import ProfileSkeleton from '@/components/profile/ProfileSkeleton';
 import { ErrorBoundaryWrapper } from '@/components/shared/ErrorBoundaryWrapper';
 import { LocationSheet } from '@/components/shared/LocationGuide';
@@ -121,9 +122,10 @@ export default function AppShell() {
         </section>
       )}
 
-      {/* useSearchParams를 씁니다. 경계가 없으면 빌드가 이 화면을 정적으로 만들어 보다가 멈춥니다 */}
+      {/* 여러 탭에서 뜨는 창. useSearchParams를 씁니다. 경계가 없으면 빌드가 이 화면을 정적으로 만들어 보다가 멈춥니다 */}
       <Suspense>
         <LocationSheet />
+        <SealedPackSheet />
       </Suspense>
     </div>
   );

@@ -95,6 +95,7 @@ export default function TestSession() {
       userId: TEST_USER.id,
       userEmail: TEST_USER.email,
       userNickname: TEST_USER.nickname,
+      userAvatar: TEST_USER.avatar,
       isAdmin: options.isAdmin,
       isAuthReady: true,
     });
