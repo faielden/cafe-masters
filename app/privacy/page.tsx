@@ -79,15 +79,8 @@ export default function PrivacyPage() {
                 },
                 {
                   name: '구글, 카카오로 로그인할 때 넘어오는 정보',
-                  detail: (
-                    <>
-                      로그인과 계정 확인에 씁니다. 항목:{' '}
-                      <Unconfirmed>
-                        구글과 카카오의 동의 화면에 설정한 항목(이메일, 이름,
-                        프로필 사진 등)
-                      </Unconfirmed>
-                    </>
-                  ),
+                  detail:
+                    '구글은 이메일, 이름, 프로필 사진 주소, 계정 식별 번호이고, 카카오는 이메일, 닉네임, 프로필 사진 주소, 계정 식별 번호입니다. 로그인과 계정 확인에 쓰며, 앱 화면에서는 이메일 외에 쓰지 않습니다.',
                 },
                 {
                   name: '닉네임, 캐릭터',
@@ -112,10 +105,11 @@ export default function PrivacyPage() {
                   name: '접속할 때 자동으로 생기는 정보',
                   detail: (
                     <>
-                      IP 주소, 브라우저와 기기 종류, 접속 시각, 화면을 여는 데
-                      걸린 시간입니다. 오류를 찾고 속도를 개선하는 데 씁니다.{' '}
+                      IP 주소, 브라우저와 기기 종류, 접속 시각, 연 화면의 주소,
+                      화면을 여는 데 걸린 시간입니다. 요청을 전달하고, 보안을
+                      지키고, 오류를 찾고, 방문 수와 속도를 재는 데 씁니다.{' '}
                       <Unconfirmed>
-                        호스팅과 인증 서비스가 실제로 남기는 로그 항목
+                        맡긴 회사들이 실제로 남기는 로그 항목
                       </Unconfirmed>
                     </>
                   ),
@@ -188,33 +182,30 @@ export default function PrivacyPage() {
                   name: 'Supabase',
                   detail: (
                     <>
-                      데이터베이스, 로그인, 인증 메일 발송, 사진 보관. 처리하는
-                      나라: <Unconfirmed>Supabase 프로젝트의 지역</Unconfirmed>
+                      데이터베이스, 로그인, 사진 보관을 맡깁니다. 정보는
+                      대한민국 서울에 있습니다. 인증 메일과 비밀번호 재설정
+                      메일을 보내는 곳:{' '}
+                      <Unconfirmed>인증 메일의 발송 경로</Unconfirmed>
                     </>
                   ),
                 },
                 {
                   name: 'Vercel',
-                  detail: (
-                    <>
-                      웹사이트 호스팅, 화면 속도 측정. 처리하는 나라:{' '}
-                      <Unconfirmed>
-                        Vercel 함수의 지역과 로그 보관 국가
-                      </Unconfirmed>
-                    </>
-                  ),
+                  detail:
+                    '웹사이트 호스팅과 화면 속도 측정을 맡깁니다. 서버 기능은 대한민국 서울에서 실행하고, 전달망과 로그는 해외에 있습니다.',
+                },
+                {
+                  name: 'Cloudflare',
+                  detail:
+                    '웹사이트로 가는 모든 요청의 전달과 보안, 쿠키를 쓰지 않는 방문 측정을 맡깁니다. 해외 거점에서도 요청을 처리합니다.',
                 },
                 {
                   name: '카카오',
                   detail:
-                    '지도 표시와 장소 검색. 검색어, 검색에 쓰는 위치, IP 주소가 전송됩니다.',
+                    '지도 표시와 장소 검색을 맡깁니다. 검색어, 검색에 쓰는 위치, IP 주소가 전송됩니다.',
                 },
               ]}
             />
-            <p>
-              해외에서 처리하는 정보와 옮기는 방법, 거부하는 방법:{' '}
-              <Unconfirmed>국외 이전 안내에 넣을 내용</Unconfirmed>
-            </p>
             <p>
               구글이나 카카오로 로그인하면 그 회사의 로그인 화면을 거칩니다.
               의견 보내기와 버그 제보는 구글 설문으로 연결되며, 설문에 적은
@@ -222,8 +213,90 @@ export default function PrivacyPage() {
             </p>
           </Section>
 
-          <Section title="5. 쿠키와 기기에 저장하는 정보">
-            <p>광고나 방문 추적을 위한 쿠키는 쓰지 않습니다.</p>
+          <Section title="5. 해외로 옮기는 정보">
+            <p>
+              아래 두 회사에 맡긴 일은 일부가 해외에서 처리됩니다. 서비스 제공
+              계약을 이행하는 데 필요한 처리위탁과 보관이며, 개인정보 보호법
+              제28조의8 제1항 제3호에 따라 이 처리방침에 공개합니다.
+            </p>
+            <h3 className="mt-2 font-bold">Cloudflare</h3>
+            <Items
+              items={[
+                {
+                  name: '옮기는 항목',
+                  detail:
+                    'IP 주소, 브라우저와 기기 종류, 접속 시각, 연 화면의 주소. 웹사이트로 가는 요청이 모두 거쳐 가므로, 앱에서 저장하는 내용과 로그인 쿠키, 수집할 때의 위치도 전달하는 과정에서 지나갑니다.',
+                },
+                {
+                  name: '나라, 시기와 방법',
+                  detail: (
+                    <>
+                      해외 거점. 미국을 거치는 것을 확인했습니다. 앱을 열거나 쓸
+                      때마다 네트워크로 전송됩니다. 그 외 나라:{' '}
+                      <Unconfirmed>
+                        Cloudflare가 요청을 처리하는 나라
+                      </Unconfirmed>
+                    </>
+                  ),
+                },
+                {
+                  name: '이용 목적',
+                  detail: '요청의 전달과 보안, 쿠키를 쓰지 않는 방문 측정',
+                },
+                {
+                  name: '보유 기간',
+                  detail: (
+                    <Unconfirmed>
+                      Cloudflare의 로그와 측정값 보유 기간
+                    </Unconfirmed>
+                  ),
+                },
+              ]}
+            />
+            <h3 className="mt-2 font-bold">Vercel</h3>
+            <Items
+              items={[
+                {
+                  name: '옮기는 항목',
+                  detail:
+                    'IP 주소, 브라우저와 기기 종류, 접속 시각, 연 화면의 주소, 화면을 여는 데 걸린 시간. 전달망을 거치는 요청의 내용도 전달하는 과정에서 지나갑니다.',
+                },
+                {
+                  name: '나라, 시기와 방법',
+                  detail: (
+                    <>
+                      해외의 전달망과 로그 보관 장소. 앱을 열거나 쓸 때마다
+                      네트워크로 전송됩니다. 나라:{' '}
+                      <Unconfirmed>
+                        Vercel의 전달망과 로그가 있는 나라
+                      </Unconfirmed>
+                    </>
+                  ),
+                },
+                {
+                  name: '이용 목적',
+                  detail: '화면의 전달, 오류 확인, 화면 속도 측정',
+                },
+                {
+                  name: '보유 기간',
+                  detail: (
+                    <Unconfirmed>Vercel의 로그와 측정값 보유 기간</Unconfirmed>
+                  ),
+                },
+              ]}
+            />
+            <p>
+              옮기는 것을 원하지 않으면 앱을 쓰지 않거나, 7번의 방법으로 계정
+              삭제를 요청할 수 있습니다. 웹사이트로 가는 요청이 모두 두 회사를
+              거치므로, 거부하면 서비스를 이용할 수 없습니다.
+            </p>
+          </Section>
+
+          <Section title="6. 쿠키와 기기에 저장하는 정보">
+            <p>
+              광고나 방문 추적을 위한 쿠키는 쓰지 않습니다. 방문 수와 화면
+              속도는 쿠키 없이 잽니다.
+            </p>
             <Items
               items={[
                 {
@@ -245,7 +318,7 @@ export default function PrivacyPage() {
             />
           </Section>
 
-          <Section title="6. 이용자의 권리">
+          <Section title="7. 이용자의 권리">
             <p>
               자기 개인정보를 보거나, 고치거나, 삭제하거나, 처리를 멈추도록
               요청할 수 있습니다. 카드 기록과 캐릭터는 앱에서 직접 고칠 수
@@ -261,7 +334,7 @@ export default function PrivacyPage() {
             </p>
           </Section>
 
-          <Section title="7. 문의">
+          <Section title="8. 문의">
             <p>
               개인정보 보호책임자: <Unconfirmed>이름과 연락처</Unconfirmed>
             </p>
@@ -271,7 +344,7 @@ export default function PrivacyPage() {
             </p>
           </Section>
 
-          <Section title="8. 내용이 바뀔 때">
+          <Section title="9. 내용이 바뀔 때">
             <p>
               이 처리방침이 바뀌면 시행하기 전에 이 페이지에 바뀐 내용과
               시행일을 알립니다.
