@@ -1,31 +1,35 @@
 import { z } from 'zod';
 
-/** 카페 수집 폼 데이터 스키마
- * @description 사용자가 카페를 수집할 때 입력하는 데이터의 유효성을 검증합니다.
- * 코멘트와 먹은 메뉴는 필수가 아닙니다. 카드는 수집 시점에 이미 만들어져 있고,
- * 이 폼은 그 카드를 채우는 선택적 기록이기 때문입니다.
- */
-export const collectionFormSchema = z.object({
-  rating: z
+/** 카드에 적는 기록의 규칙. 입력 폼과 서버 액션이 함께 씁니다 */
+const recordFields = {
+  ratings: z
     .number()
-    .min(1, '별점을 선택해주세요')
-    .max(5, '별점은 1-5 사이여야 합니다'),
+    .int()
+    .min(1, '별점을 매기면 저장할 수 있습니다')
+    .max(5, '별점은 1~5점입니다'),
+
+  comment: z.string().max(500, '코멘트는 500자까지 적을 수 있습니다'),
+
+  eaten_menus: z.string().max(200, '먹은 메뉴는 200자까지 적을 수 있습니다'),
 
   categories: z.array(z.string()),
+};
 
-  comment: z.string().max(500, '코멘트는 500자 이하로 입력해주세요'),
+/** 기록 입력 폼
+ * @description 별점만 필수입니다. 카드는 수집할 때 이미 만들어져 있고, 이 폼은 그 카드를 채우는 기록입니다.
+ */
+export const collectionFormSchema = z.object({
+  ...recordFields,
 
-  eaten_menus: z.string().max(200, '먹은 메뉴는 200자 이하로 입력해주세요'),
-
-  pros: z
-    .string()
-    .max(300, '좋은 점은 300자 이하로 입력해주세요'),
-
-  cons: z
-    .string()
-    .max(300, '아쉬운 점은 300자 이하로 입력해주세요'),
-
-  customImage: z.instanceof(File).optional(),
+  /** 저장된 사진의 주소, 새로 고른 파일, 또는 사진 없음 */
+  image: z.union([z.string(), z.instanceof(File)]).nullable(),
 });
 
 export type CollectionFormData = z.infer<typeof collectionFormSchema>;
+
+/** 저장할 기록. 바꿀 항목만 넣습니다 */
+export const collectionRecordSchema = z
+  .object({ ...recordFields, image: z.string().nullable() })
+  .partial();
+
+export type CollectionRecord = z.infer<typeof collectionRecordSchema>;

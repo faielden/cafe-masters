@@ -4,6 +4,18 @@ export function getImageUrl(path: string) {
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${process.env.NEXT_PUBLIC_STORAGE_BUCKET}/${path}`;
 }
 
+/**
+ * 이 사용자가 올린 사진이면 Storage 안의 경로를 돌려줍니다
+ * @param url DB에 저장된 사진 주소
+ * @returns 본인 폴더의 파일이 아니면 null
+ */
+export function getOwnImagePath(url: string, userId: string): string | null {
+  const root = getImageUrl('');
+  return url.startsWith(`${root}collection/${userId}/`)
+    ? url.slice(root.length)
+    : null;
+}
+
 /** Supabase Storage 이미지 업로드
  * @description 사용자별 폴더(`collection/{userId}/`)에만 올립니다. Storage 정책이 이 폴더를 본인에게만 열어 둡니다.
  * @param file - 업로드할 파일 (Buffer 형태)
@@ -35,7 +47,7 @@ export async function uploadImageToStorage(
 }
 
 /** Supabase Storage에서 이미지 삭제
- * @param filePath - 삭제할 파일 경로 (예: collection/abc-123.webp)
+ * @param filePath - 삭제할 파일 경로 (예: collection/{userId}/abc-123.webp)
  */
 export async function deleteImageFromStorage(filePath: string): Promise<void> {
   const supabase = await createServerSupabaseClient();

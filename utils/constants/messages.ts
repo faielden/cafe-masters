@@ -5,7 +5,7 @@ export const TOAST_SUCCESS = {
     CREATE_BOOKMARK: '북마크에 추가했습니다!',
     DELETE_BOOKMARK: '북마크에서 제거했습니다!',
     RESET_PASSWORD: '비밀번호를 재설정했습니다!',
-    EDIT_COLLECTION: '수집한 카페의 정보를 수정했습니다!',
+    EDIT_COLLECTION: '기록을 저장했습니다',
     CREATE_COLLECTION: '새로운 카페를 수집했습니다!',
     OPEN_COLLECTION: '카드를 개봉했어요!',
     UNOPENED_COLLECTION: '미개봉 카드로 수집했어요. 카페 근처에서 카드를 눌러 개봉해 주세요.',
@@ -20,7 +20,7 @@ export const TOAST_ERROR = {
     BOOMARK_TOGGLE: '에러가 발생했습니다',
     CREATE_BOOKMARK: '북마크 추가에 실패했습니다',
     DELETE_BOOKMARK: '북마크 제거에 실패했습니다',
-    EDIT_COLLECTION: '수집한 카페의 수정에 실패했습니다',
+    EDIT_COLLECTION: '저장하지 못했습니다. 잠시 후 다시 시도해 주세요',
     OPEN_COLLECTION: '카드를 개봉하지 못했어요. 다시 시도해 주세요.',
     CREATE_RECOMMENDATION: '새로운 카페 추천에 실패했습니다',
     DELETE_RECOMMENDATION: '추천 카페 삭제에 실패했습니다',
@@ -55,5 +55,6 @@ export const CONSOLE_ERROR = {
     DELETE_RECOMMENDATION_CAFE: '추천 카페 삭제 중 에러:',
     REQUEST_RESET_PASSWORD: '비밀번호 재설정 요청 중 에러:',
     CHECK_ADMIN: '관리자 권한 확인 중 에러:',
-    UPLOAD_IMAGE: '이미지 업로드 중 에러:'
+    UPLOAD_IMAGE: '이미지 업로드 중 에러:',
+    DELETE_IMAGE: '옛 사진 삭제 중 에러:',
 } as const;
