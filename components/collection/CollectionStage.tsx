@@ -105,7 +105,7 @@ export default function CollectionStage() {
           {material ? (
             <CardRecord
               card={shownCard}
-              isBeside
+              isLeftAligned
               isReadOnly={isCollectionRecord}
             />
           ) : (

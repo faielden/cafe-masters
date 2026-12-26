@@ -14,8 +14,8 @@ import { pushPath } from '@/utils/shared/navigation';
 
 export interface ICardRecord {
   card: ISupabaseCollectionCafe;
-  /** 큰 카드 옆에 놓일 때(1201px부터) 왼쪽으로 맞춥니다 */
-  isBeside?: boolean;
+  /** 데스크톱의 오른쪽 칸에서는 카페 이름과 함께 왼쪽으로 맞춥니다 */
+  isLeftAligned?: boolean;
   /** 기록을 적는 동안. 별점을 여기서 바꾸면 입력 중인 값과 엇갈립니다 */
   isReadOnly?: boolean;
 }
@@ -23,24 +23,24 @@ export interface ICardRecord {
 /** 카드에 적은 기록. 비어 있는 항목은 자리를 만들지 않습니다 */
 export default function CardRecord({
   card,
-  isBeside = false,
+  isLeftAligned = false,
   isReadOnly = false,
 }: ICardRecord) {
   return (
     <div
       className={cn(
-        'flex flex-col items-center text-center',
-        isBeside && 'lg:items-start lg:text-left',
+        'flex flex-col',
+        isLeftAligned ? 'items-start' : 'items-center text-center',
       )}
     >
       {isReadOnly ? (
         <Stars ratings={card.ratings ?? 0} />
       ) : (
-        <RatingInput card={card} isBeside={isBeside} />
+        <RatingInput card={card} isLeftAligned={isLeftAligned} />
       )}
 
       {card.comment && (
-        <p className="mt-3 max-w-full px-2 text-lg leading-normal font-[550] whitespace-pre-line lg:px-0">
+        <p className="mt-3 max-w-full text-lg leading-normal font-[550] whitespace-pre-line">
           {card.comment}
         </p>
       )}
@@ -49,8 +49,8 @@ export default function CardRecord({
         <ul
           aria-label="분위기"
           className={cn(
-            'mt-3.5 flex flex-wrap justify-center gap-[7px]',
-            isBeside && 'lg:justify-start',
+            'mt-3.5 flex flex-wrap gap-[7px]',
+            !isLeftAligned && 'justify-center',
           )}
         >
           {card.categories.map(category => (
@@ -122,8 +122,8 @@ export function CardLinks({
 /** 누르는 즉시 저장하는 별점 */
 function RatingInput({
   card,
-  isBeside,
-}: Required<Pick<ICardRecord, 'card' | 'isBeside'>>) {
+  isLeftAligned,
+}: Required<Pick<ICardRecord, 'card' | 'isLeftAligned'>>) {
   const { updateCollectionCafe } = useUpdateCollectionCafe();
 
   const hasRatings = !!card.ratings;
@@ -147,7 +147,7 @@ function RatingInput({
           className={cn(
             '[&_svg]:transition-[width,height] motion-reduce:[&_svg]:transition-none',
             hasRatings && '[&_svg]:size-[30px]',
-            isBeside && 'lg:-ml-1.5',
+            isLeftAligned && (hasRatings ? '-ml-[9px]' : '-ml-1'),
           )}
         />
       </div>
@@ -159,7 +159,7 @@ function RatingInput({
           </p>
           <Button
             variant="line"
-            text="코멘트 남기기"
+            text={card.comment ? '기록 수정' : '코멘트 남기기'}
             customClassName="mt-[22px]"
             onClick={() => pushPath(APP_PATHS.COLLECTION_RECORD(card.id))}
           />

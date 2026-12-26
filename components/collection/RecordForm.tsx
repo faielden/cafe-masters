@@ -171,7 +171,7 @@ export default function RecordForm({ card }: IRecordForm) {
                 errorId={errors.ratings && 'record-ratings-error'}
                 isInvalid={!!errors.ratings}
                 isRequired
-                className="-ml-1.5"
+                className="-ml-1"
               />
             )}
           />

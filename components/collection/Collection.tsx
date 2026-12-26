@@ -173,6 +173,11 @@ export default function Collection() {
 
       event.preventDefault();
       openDetail(next);
+      /* 누른 카드에 있던 초점도 함께 옮깁니다. 남겨 두면 Enter가 앞의 카드로 되돌립니다 */
+      if (document.activeElement?.closest('[aria-current=true]'))
+        document
+          .getElementById(getCardElementId(next.id))
+          ?.focus({ preventScroll: true });
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -342,11 +347,14 @@ function CollectionHeader({ count, onSearchAction }: ICollectionHeader) {
 
 /** 로그인 전. 카드가 꽂힐 자리 위에 로그인 안내를 놓습니다 */
 function SignedOutCollection() {
+  const [{ title }] = withThisMonth([]);
+
   return (
     <>
       <CollectionHeader />
       <div className="relative min-h-0 flex-1 overflow-y-auto">
-        <div aria-hidden inert className="pt-10 opacity-75">
+        <div aria-hidden inert className="opacity-75">
+          <p className="px-[18px] pt-2.5 pb-[7px] font-[650]">{title}</p>
           <BinderPage cards={[]} isLarge minSlots={4} onPickAction={() => {}} />
         </div>
         <div className="absolute inset-x-[26px] top-[110px] flex flex-col gap-2.5 rounded-[20px] bg-panel px-[26px] pt-[30px] pb-6 text-center shadow-[0_14px_40px_rgba(28,34,51,.26)]">

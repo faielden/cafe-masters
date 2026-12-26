@@ -35,7 +35,7 @@ export default function PhotoDialog({ card }: IPhotoDialog) {
       aria-label={`${card.name} 사진`}
       onClick={closeOverlay}
       onClose={handleClose}
-      className="fixed inset-0 m-0 size-full max-h-none max-w-none bg-[rgba(16,20,31,.95)] backdrop:bg-transparent"
+      className="fixed inset-0 m-0 size-full max-h-none max-w-none bg-[#10141f] backdrop:bg-transparent"
     >
       {isOpen && card.image && (
         <>
