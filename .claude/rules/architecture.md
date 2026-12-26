@@ -4,10 +4,10 @@
 
 지도 기반 서비스로, Shell Container가 현재 라우트에 맞는 기능별 Presenter를 렌더링합니다.
 
-- **Shell Container**: `components/shared/sidebar/SideBar.tsx`, `components/shared/sliding-drawer/SlidingDrawer.tsx` — 레이아웃·내비게이션
+- **Shell Container**: `components/shared/shell/AppShell.tsx`, `components/shared/shell/BottomTabs.tsx` — 레이아웃·내비게이션
   - 현재 라우트에 따라 Presenter를 조건부 렌더링합니다.
   - 라우트 판정은 `hooks/ui/usePathMatcher.ts`로 추상화합니다.
-- **Presenter**: `components/{search,collection,bookmark,recommendation}/` — 데이터 페칭·상태 동기화·UI 렌더링
+- **Presenter**: `components/{collect,collection,map,profile}/` — 데이터 페칭·상태 동기화·UI 렌더링
   - `hooks/`의 비동기 커스텀 훅을 사용합니다.
 
 ## State Management (3 Layers)

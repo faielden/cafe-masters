@@ -30,6 +30,7 @@ import {
   TOAST_SUCCESS,
   TOAST_WARN,
 } from '@/utils/constants/messages';
+import type { ISupabaseCollectionCafe } from '@/types/supabase/collection';
 import type { ICardFace } from '@/utils/shared/cardFace';
 import type { DrawnMaterial } from '@/utils/shared/material';
 import { pushPath, replacePath } from '@/utils/shared/navigation';
@@ -71,6 +72,8 @@ interface IAttempt {
   pathname: string;
   /** 위치를 재는 동안 창을 여닫았는지 보는 값 */
   search: string;
+  /** 서버가 정한 재질. 저장이 끝난 후에 있습니다 */
+  drawn?: Pick<ISupabaseCollectionCafe, 'id' | 'material' | 'drawn_at'>;
   /** 결과 화면이 뜰 때 시작한 다시 읽기. 성공하면 true입니다 */
   refreshing?: Promise<boolean>;
 }
@@ -162,10 +165,25 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
     setDrawnCard(null);
   }, []);
 
-  /** 목록을 다시 읽습니다. 성공했는지를 돌려줍니다 */
+  /**
+   * 목록을 다시 읽습니다. 성공했는지를 돌려줍니다
+   * @description 개봉한 팩은 읽는 동안에도 카드로 보이도록 받은 재질을 먼저 적습니다. 미개봉으로 남아 있으면
+   * 기록 화면이 열리지 않습니다. 돌고 있던 읽기는 invalidateQueries가 취소하므로 옛 목록이 덮어쓰지 않습니다.
+   * 개봉 창이 화면을 가린 후에만 부릅니다. 먼저 부르면 창이 뜨기 전에 재질이 보입니다.
+   */
   const readCollection = useCallback(
-    async (targetUserId: string) => {
+    async ({ userId: targetUserId, drawn }: IAttempt) => {
       const queryKey = collectionCafeQuery.all(targetUserId);
+      if (drawn)
+        queryClient.setQueryData<{ data: ISupabaseCollectionCafe[] }>(
+          queryKey,
+          saved =>
+            saved && {
+              data: saved.data.map(card =>
+                card.id === drawn.id ? { ...card, ...drawn } : card,
+              ),
+            },
+        );
       await queryClient.invalidateQueries({ queryKey });
       return queryClient.getQueryState(queryKey)?.status !== 'error';
     },
@@ -174,8 +192,8 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
 
   /** 저장 결과를 화면에 반영합니다. 다시 읽기 실패는 저장 실패가 아니므로 안내만 합니다 */
   const refreshCollection = useCallback(
-    async ({ userId: targetUserId, refreshing }: IAttempt) => {
-      const isRefreshed = await (refreshing ?? readCollection(targetUserId));
+    async (attempt: IAttempt) => {
+      const isRefreshed = await (attempt.refreshing ?? readCollection(attempt));
       if (!isRefreshed) toast.warning(TOAST_WARN.REFETCH_AFTER_SAVE);
     },
     [readCollection],
@@ -207,6 +225,8 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
       material: DrawnMaterial,
     ) => {
       const date = new Date().toISOString();
+      if (attemptRef.current)
+        attemptRef.current.drawn = { id, material, drawn_at: date };
       setDrawnCard({ id, name, address, date, material });
       setPhase('playing');
       openOverlay('opening');
@@ -387,7 +407,7 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
   const reveal = useCallback(() => {
     const attempt = attemptRef.current;
     if (!attempt || attempt.refreshing) return;
-    attempt.refreshing = readCollection(attempt.userId);
+    attempt.refreshing = readCollection(attempt);
     setPhase('revealed');
   }, [readCollection]);
 

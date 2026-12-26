@@ -69,8 +69,8 @@ const EXTERNAL_PATHS = {
 
 ```typescript
 const IMAGE_PATHS = {
-  LOGO_IMG:
-    'https://vsemazasjbizehcambul.supabase.co/storage/v1/object/public/cafe%20masters//card_logo.avif',
+  PACK_FRONT:
+    'https://vsemazasjbizehcambul.supabase.co/storage/v1/object/public/cafe%20masters/card_pack/pack_front.webp',
   // ...
 } as const;
 ```
@@ -93,5 +93,5 @@ src: `utils/constants/messages.ts`
 
 React Compiler가 켜져 있으므로 `useMemo`·`useCallback`·`memo`를 새로 추가하지 않습니다.
 
-- 예외: effect 의존성으로 쓰여 참조가 유지되어야 하는 값. 커스텀 훅의 반환값은 사용처의 effect가 의존할 수 있습니다. (예: `usePathMatcher`, `useCafeClick`, `hooks/supabase`의 목록 훅은 `KaKaoMap.tsx`의 effect가 의존)
+- 예외: effect 의존성으로 쓰여 참조가 유지되어야 하는 값. 커스텀 훅의 반환값은 사용처의 effect가 의존할 수 있습니다. (예: `usePathMatcher`, `hooks/supabase`의 목록 훅은 `KaKaoMap.tsx`의 effect가 의존)
 - 기존 메모이제이션을 제거할 때는 그 값이 다른 파일의 의존성 배열에 쓰이는지 먼저 확인합니다.

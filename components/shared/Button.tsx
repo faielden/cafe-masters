@@ -4,13 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/cn';
 
-type ButtonVariant =
-  | 'default'
-  | 'line'
-  | 'ghost'
-  | 'cancel'
-  | 'disabled'
-  | 'auth';
+type ButtonVariant = 'default' | 'line' | 'ghost';
 
 export interface IButtonBase {
   ariaLabel?: string;
@@ -41,20 +35,12 @@ export interface ILinkButton extends IButtonBase {
   pendingText?: never;
 }
 
-const LEGACY_CLASSES =
-  'px-4 py-2 rounded-lg bg-button font-semibold text-button-text hover:bg-button-hover disabled:bg-button-disabled disabled:cursor-not-allowed hover-button';
-
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   default:
     'w-full h-14 px-4 rounded-[10px] bg-cta flex items-center justify-center gap-2 text-lg font-bold text-cta-ink',
   line: 'w-full h-14 px-4 rounded-[10px] border-[1.5px] border-hair flex items-center justify-center gap-2 text-lg font-bold text-ink',
   ghost:
     'w-full h-12 px-4 flex items-center justify-center gap-2 text-base font-[550] text-ink-muted',
-
-  /* 아래 셋은 옛 화면이 남아 있는 동안만 씁니다 */
-  cancel: `border border-main bg-transparent text-button hover:text-button-text ${LEGACY_CLASSES}`,
-  disabled: `bg-button-disabled ${LEGACY_CLASSES}`,
-  auth: 'w-full py-4 rounded-xl shadow-md bg-main flex justify-center font-semibold text-white text-2xl transition duration-150 ease-in hover:bg-main-600 disabled:opacity-50 disabled:cursor-not-allowed sm:py-2 sm:text-lg',
 };
 
 /**
@@ -114,7 +100,7 @@ export default function Button({
       aria-busy={isPending || undefined}
       aria-disabled={isPending || undefined}
       data-testid={dataTestId}
-      disabled={disabled || variant === 'disabled'}
+      disabled={disabled}
       onClick={handleClick}
       className={className}
     >
