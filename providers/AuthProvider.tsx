@@ -43,6 +43,13 @@ export default function AuthProvider({ children }: IAuthProvider) {
   };
 
   useEffect(() => {
+    /* /test/session이 넣은 가짜 사용자를 지우지 않습니다 */
+    if (
+      process.env.NODE_ENV === 'development' &&
+      document.cookie.includes('testSession=')
+    )
+      return;
+
     const initializeUser = async () => {
       if (isInitialized.current) return;
 

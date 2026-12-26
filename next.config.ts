@@ -68,6 +68,16 @@ const nextConfig: NextConfig = {
       { source: '/bookmark/detail/:id', destination: '/map/detail/:id' },
       { source: '/recommendation', destination: '/map?layer=recommendation' },
       { source: '/recommendation/detail/:id', destination: '/map/detail/:id' },
+      /* 시험 세션(/test/session)에서 카드 상세를 새로고침할 때. 배포본에는 없습니다 */
+      ...(process.env.NODE_ENV === 'development'
+        ? [
+            {
+              source: '/collection/detail/:path*',
+              has: [{ type: 'cookie' as const, key: 'testSession' }],
+              destination: '/test/session?to=/collection/detail/:path*',
+            },
+          ]
+        : []),
     ].map(redirect => ({ ...redirect, permanent: false })),
   webpack: (
     config,

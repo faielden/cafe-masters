@@ -37,7 +37,8 @@ const toPath = ({ pathname, search }: URL): string => pathname + search;
 const hasOverlay = (): boolean =>
   new URLSearchParams(window.location.search).has('overlay');
 
-const openOverlay = (name: TOverlay, target?: string): void => {
+/** 창을 엽니다. 주소만 다루므로 훅을 쓸 수 없는 곳에서도 부를 수 있습니다 */
+export const openOverlay = (name: TOverlay, target?: string): void => {
   const isOpen = hasOverlay();
   const url = getPathWithoutOverlay();
   url.searchParams.set('overlay', name);
@@ -55,7 +56,7 @@ let isClosing = false;
  * 닫기와 뒤로 가기가 같은 동작입니다. 주소를 바로 열어 앞 화면이 없으면 쿼리만 뺍니다
  * @description 이미 닫혔거나 닫는 중이면 아무것도 하지 않습니다. 연달아 불러도 창 뒤의 화면까지 넘어가지 않습니다.
  */
-const closeOverlay = (): void => {
+export const closeOverlay = (): void => {
   if (isClosing || !hasOverlay()) return;
 
   goBack(toPath(getPathWithoutOverlay()));

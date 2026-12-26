@@ -14,13 +14,13 @@ import { usePathname } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import { useUserStore } from '@/stores';
+import { useLocationStore } from '@/stores/location';
 import {
   useCreateCollectionCafe,
   useOpenCollectionCafe,
 } from '@/hooks/supabase/collection';
 import { collectionCafeQuery } from '@/queries/supabase/collection';
-import { getCurrentCoordinates } from '@/utils/shared/geolocation';
-import { isWithinRadius } from '@/utils/shared/geo';
+import { isWithinRadius, type ICoordinates } from '@/utils/shared/geo';
 import { PLACE_PROVIDER } from '@/utils/constants/place';
 import {
   CONSOLE_ERROR,
@@ -34,11 +34,15 @@ import PackOpeningModal from '@/components/opening/PackOpeningModal';
 /** 개봉할 미개봉 카드. 좌표는 서버가 다시 검증하며 여기서는 빠른 안내에만 씁니다 */
 export interface IOpenTarget {
   id: number;
+  name: string;
+  address: string;
+  /** 담은 날 */
+  created_at: string;
   coordX: number;
   coordY: number;
 }
 
-/** 1탭으로 수집할 카페. 약관상 저장할 수 있는 필드만 받습니다 */
+/** 수집하거나 담을 카페. 약관상 저장할 수 있는 필드만 받습니다 */
 export interface ICollectTarget {
   placeId: string | number;
   name: string;
@@ -63,7 +67,10 @@ interface IPackOpeningContext {
   /** 진행 중인 대상에 띄울 문구 */
   busyLabel: string | null;
   openCard: (card: IOpenTarget) => void;
+  /** 지금 있는 카페의 수집 */
   collectCafe: (cafe: ICollectTarget) => void;
+  /** 미개봉 팩으로 담기. 위치를 재지 않고 항상 미개봉으로 저장합니다 */
+  saveSealedPack: (cafe: ICollectTarget) => void;
 }
 
 const PackOpeningContext = createContext<IPackOpeningContext | null>(null);
@@ -85,6 +92,7 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const pathname = usePathname();
   const userId = useUserStore(state => state.session?.user?.id ?? '');
+  const locate = useLocationStore(state => state.locate);
 
   const { createCollectionCafe } = useCreateCollectionCafe();
   const { openCollectionCafe } = useOpenCollectionCafe();
@@ -157,7 +165,7 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
     const attempt = begin('open', getCardBusyKey(card.id));
     if (!attempt) return;
 
-    const userCoords = await getCurrentCoordinates();
+    const userCoords = await locate();
     if (!isCurrent(attempt)) return reset();
     if (!userCoords) {
       toast.warning(TOAST_WARN.LOCATION_UNAVAILABLE);
@@ -192,16 +200,10 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
       return;
     }
     play(drawn);
-  }, [begin, isCurrent, reset, refreshCollection, openCollectionCafe, play]);
+  }, [begin, locate, isCurrent, reset, refreshCollection, openCollectionCafe, play]);
 
-  const collectCafe = useCallback(async (cafe: ICollectTarget) => {
-    const attempt = begin('create', getPlaceBusyKey(cafe.placeId));
-    if (!attempt) return;
-
-    /* 위치를 얻지 못해도 미개봉 카드로 저장합니다 */
-    const userCoords = await getCurrentCoordinates();
-    if (!isCurrent(attempt)) return reset();
-
+  /** 위치를 함께 보내면 서버가 거리를 판정해 재질을 정하고, 없으면 미개봉으로 저장합니다 */
+  const save = useCallback(async (attempt: IAttempt, cafe: ICollectTarget, userCoords: ICoordinates | null) => {
     setPhase('saving');
     let created: Awaited<ReturnType<typeof createCollectionCafe>>;
     try {
@@ -218,8 +220,6 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
           categories: JSON.stringify([]),
           comment: '',
           eaten_menus: '',
-          pros: '',
-          cons: '',
         },
         userCoords,
       });
@@ -255,7 +255,23 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
     }
     attemptRef.current = { ...attempt, kind: resultKind };
     play(created.material);
-  }, [begin, isCurrent, reset, refreshCollection, createCollectionCafe, play]);
+  }, [isCurrent, reset, refreshCollection, createCollectionCafe, play]);
+
+  const collectCafe = useCallback(async (cafe: ICollectTarget) => {
+    const attempt = begin('create', getPlaceBusyKey(cafe.placeId));
+    if (!attempt) return;
+
+    /* 위치를 얻지 못해도 미개봉 카드로 저장합니다 */
+    const userCoords = await locate();
+    if (!isCurrent(attempt)) return reset();
+
+    await save(attempt, cafe, userCoords);
+  }, [begin, locate, isCurrent, reset, save]);
+
+  const saveSealedPack = useCallback(async (cafe: ICollectTarget) => {
+    const attempt = begin('create', getPlaceBusyKey(cafe.placeId));
+    if (attempt) await save(attempt, cafe, null);
+  }, [begin, save]);
 
   /** 연출 끝·건너뛰기·닫기·Esc가 겹쳐도 한 번만 처리합니다 */
   const complete = useCallback(() => {
@@ -281,8 +297,8 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
     phase === 'locating' || phase === 'saving' ? BUSY_LABEL[kind][phase] : null;
 
   const value = useMemo(
-    () => ({ busyKey, busyLabel, openCard, collectCafe }),
-    [busyKey, busyLabel, openCard, collectCafe],
+    () => ({ busyKey, busyLabel, openCard, collectCafe, saveSealedPack }),
+    [busyKey, busyLabel, openCard, collectCafe, saveSealedPack],
   );
 
   return (

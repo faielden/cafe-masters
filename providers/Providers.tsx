@@ -11,6 +11,8 @@ import 'react-toastify/dist/ReactToastify.css';
 
 const ReactQueryDevtools = dynamic(() => import('@tanstack/react-query-devtools').then(mod => mod.ReactQueryDevtools), { ssr: false });
 const ToastContainer = dynamic(() => import('react-toastify').then(mod => mod.ToastContainer), { ssr: false });
+/** /test/session의 고정 데이터와 가짜 사용자 */
+const TestSession = dynamic(() => import('@/app/test/session/TestSession'), { ssr: false });
 const AppShell = dynamic(() => import('@/components/shared/shell/AppShell'));
 
 /** 재설계 전의 앱이 남긴 항목. mapStore에는 마지막으로 본 카페의 좌표가 들어 있습니다 */
@@ -79,6 +81,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
           />
 
           {process.env.NODE_ENV === 'development' && (<ReactQueryDevtools initialIsOpen={false} />)}
+          {process.env.NODE_ENV === 'development' && <TestSession />}
         </QueryClientProvider>
       </LazyProvider>
     </main>
