@@ -13,7 +13,7 @@ export default function LocateAgainButton() {
       text="위치 다시 찾기"
       pendingText="위치 확인 중…"
       isPending={status === 'locating'}
-      onClick={() => void locate()}
+      onClick={() => void locate({ isFresh: true })}
     />
   );
 }

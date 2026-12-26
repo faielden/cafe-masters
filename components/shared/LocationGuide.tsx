@@ -113,7 +113,7 @@ export function LocationFailure({ onRetry }: ILocationFailure) {
           text="위치 다시 찾기"
           pendingText="위치 확인 중…"
           isPending={status === 'locating'}
-          onClick={onRetry ?? (() => void locate())}
+          onClick={onRetry ?? (() => void locate({ isFresh: true }))}
         />
       )}
     </div>
