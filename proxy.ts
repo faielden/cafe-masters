@@ -3,9 +3,9 @@ import { createMiddlewareSupabaseClient } from '@/utils/supabase/middleware';
 
 const AUTH_ROUTES = {
     RECOVERY_ROUTES: ['/reset-password', '/reset-password/complete'],
-    REQUIRE_AUTH: ['/collection/detail', '/bookmark/detail'],
+    REQUIRE_AUTH: ['/collection/detail'],
     BLOCK_IF_AUTH: ['/signin', '/signup', '/signup/confirm', '/reset-password', '/reset-password/complete'],
-    REQUIRE_PROFILE: ['/main', '/search', '/collection', '/bookmark', '/recommendation'],
+    REQUIRE_PROFILE: ['/main', '/collection', '/map', '/profile'],
 };
 
 export async function proxy(request: NextRequest) {
@@ -54,15 +54,14 @@ export async function proxy(request: NextRequest) {
     const isOnboardingPage = pathname.startsWith('/onboarding');
 
     if (requiresProfile && user && !isOnboardingPage) {
-        const { data: userData } = await supabase
+        const { data: userData, error } = await supabase
             .from('user')
-            .select('nickname, gender')
+            .select('nickname')
             .eq('user_id', user.id)
             .maybeSingle();
 
-        if (!userData?.nickname || !userData?.gender) {
-            return NextResponse.redirect(new URL('/onboarding/profile-setup', request.url));
-        }
+        /* 조회하지 못한 것은 닉네임이 없는 것이 아닙니다. 이미 이름표가 있는 사용자를 돌려보내지 않습니다 */
+        if (!error && !userData?.nickname) return NextResponse.redirect(new URL('/onboarding/profile-setup', request.url));
     }
 
     return response;

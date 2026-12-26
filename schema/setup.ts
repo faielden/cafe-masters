@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import { AVATAR_KEYS } from '@/utils/constants/avatars';
 
+/** 이름표 스키마. 서버 액션도 이 규칙으로 다시 검사합니다 */
 export const profileSetupSchema = z.object({
     nickname: z
         .string()
@@ -9,9 +11,7 @@ export const profileSetupSchema = z.object({
             /^[가-힣a-zA-Z0-9]+$/,
             '닉네임은 한글, 영문, 숫자만 입력 가능합니다'
         ),
-    gender: z.enum(['male', 'female'], {
-        required_error: '성별을 선택해주세요',
-    }),
+    avatar: z.enum(AVATAR_KEYS),
 });
 
 export type ProfileSetupData = z.infer<typeof profileSetupSchema>;
