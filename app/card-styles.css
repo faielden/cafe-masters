@@ -505,6 +505,24 @@
   background-size: 160%;
 }
 
+/* 흑요석 - color-dodge는 어두운 바탕을 거의 밝히지 못해 1~4점이 구분되지 않습니다.
+   이 재질만 무늬를 더하는 방식(screen)으로 얹고, 단계가 오를수록 화려해지도록 3점부터 세기를 올립니다 */
+.card-base-obsidian .card-gloss::after {
+  mix-blend-mode: screen;
+}
+
+.card-base-obsidian .card-gloss-3 {
+  opacity: .8;
+}
+
+.card-base-obsidian .card-gloss-4 {
+  opacity: 1;
+}
+
+.card-base-obsidian .card-gloss-5 {
+  opacity: .85;
+}
+
 /*
 * 깜빡임 — 크게 보는 카드에만 얹는 층
 * 별점과 떼어 두어 1점부터 5점까지 똑같이 깜빡입니다. 밝은 점만 있고 나머지는 검은 무늬라서,
