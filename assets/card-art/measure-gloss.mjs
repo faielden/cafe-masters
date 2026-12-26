@@ -14,7 +14,7 @@
  *    기준은 가장 센 단계가 가장 약한 단계의 1.5배 이하입니다
  * 4. 깜빡임 층을 얹은 순간의 ΔE. 1번과 크게 다르지 않아야 합니다
  */
-import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { chromium, webkit } from '@playwright/test';
 import sharp from 'sharp';
 
@@ -42,7 +42,8 @@ const IMAGES = [
   '/image/card-style/gloss_foil.webp',
   '/image/card-style/gloss_diagonal.webp',
   '/image/card-style/material_labradorite.webp',
-  '/image/card-style/texture_ancient.avif',
+  '/image/card-style/material_obsidian.webp',
+  '/image/card-style/material_mica.svg',
 ];
 /** 36프레임 가운데 고르게 뽑아 잽니다 */
 const FRAMES = Array.from({ length: 12 }, (_, index) => index * 3);
@@ -135,24 +136,23 @@ const openCards = async (browser, isAnimated) => {
         body: renderPage(isAnimated),
       });
 
-    const isStylesheet = pathname.endsWith('.css');
-    const body = await readFile(
-      new URL(isStylesheet ? 'app/card-styles.css' : `public${pathname}`, root),
+    const path = fileURLToPath(
+      new URL(
+        pathname.endsWith('.css') ? 'app/card-styles.css' : `public${pathname}`,
+        root,
+      ),
     );
 
     /* 애니메이션 파일은 재생 시점을 고를 수 없으므로 프레임 하나를 낱장으로 내보냅니다 */
     if (searchParams.has('frame'))
       return route.fulfill({
         contentType: 'image/png',
-        body: await sharp(body, { page: Number(searchParams.get('frame')) })
+        body: await sharp(path, { page: Number(searchParams.get('frame')) })
           .png()
           .toBuffer(),
       });
 
-    return route.fulfill({
-      contentType: isStylesheet ? 'text/css' : undefined,
-      body,
-    });
+    return route.fulfill({ path });
   });
 
   await page.goto('http://card-art.local/');

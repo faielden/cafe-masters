@@ -1,5 +1,5 @@
 /**
- * 라브라도라이트의 바탕을 한 장으로 합치고, 3D 카드의 앞면을 화면 카드의 CSS 그대로 찍고,
+ * 흑요석과 라브라도라이트의 바탕을 한 장으로 합치고, 3D 카드의 앞면을 화면 카드의 CSS 그대로 찍고,
  * 팩 인쇄면에서 앞면을 잘라 냅니다.
  *
  *   node assets/card-art/bake.mjs
@@ -11,7 +11,6 @@
  * 이름 · 날짜 · 지역은 카드마다 다르므로 찍지 않고 웹이 위에 그립니다.
  * 모서리는 GLB의 메시가 자르므로 직사각형 그대로 둡니다.
  */
-import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
@@ -55,16 +54,21 @@ const renderPage = (materials, head = '') => `
     )
     .join('')}`;
 
-/* 라브라도라이트는 합친 이미지가 아니라 원본 CSS에서 찍습니다. 두 번 압축되지 않습니다 */
-const LABRADORITE_SOURCE =
-  '<link rel="stylesheet" href="/assets/card-art/labradorite.css" />';
+/** 혼합이 엔진마다 다르게 그려져 한 장으로 합쳐 쓰는 재질. 원본은 이 폴더의 <재질>.css입니다 */
+const COMPOSITED = ['labradorite', 'obsidian'];
+
+/* 카드 면도 합친 이미지가 아니라 원본 CSS에서 찍습니다. 두 번 압축되지 않습니다 */
+const SOURCES = COMPOSITED.map(
+  material =>
+    `<link rel="stylesheet" href="/assets/card-art/${material}.css" />`,
+).join('');
 
 const PAGES = {
-  '/faces': renderPage(MATERIALS, LABRADORITE_SOURCE),
+  '/faces': renderPage(MATERIALS, SOURCES),
   /* 안쪽 테두리선은 화면 카드가 따로 그립니다 */
-  '/labradorite': renderPage(
-    ['labradorite'],
-    `${LABRADORITE_SOURCE}<style>.cafe-card::after { content: none; }</style>`,
+  '/composited': renderPage(
+    COMPOSITED,
+    `${SOURCES}<style>.cafe-card::after { content: none; }</style>`,
   ),
 };
 
@@ -77,12 +81,12 @@ await page.route('**/*', async route => {
   if (pathname in PAGES)
     return route.fulfill({ contentType: 'text/html', body: PAGES[pathname] });
 
-  const isStylesheet = pathname.endsWith('.css');
-
   return route.fulfill({
-    contentType: isStylesheet ? 'text/css' : undefined,
-    body: await readFile(
-      new URL(isStylesheet ? `.${pathname}` : `public${pathname}`, root),
+    path: fileURLToPath(
+      new URL(
+        pathname.endsWith('.css') ? `.${pathname}` : `public${pathname}`,
+        root,
+      ),
     ),
   });
 });
@@ -96,11 +100,12 @@ const bake = async (material, output) => {
   console.log(`${output} ${width}x${height} ${Math.round(size / 1024)}KB`);
 };
 
-await page.goto('http://card-art.local/labradorite');
-await bake(
-  'labradorite',
-  '../../public/image/card-style/material_labradorite.webp',
-);
+await page.goto('http://card-art.local/composited');
+for (const material of COMPOSITED)
+  await bake(
+    material,
+    `../../public/image/card-style/material_${material}.webp`,
+  );
 
 await page.goto('http://card-art.local/faces');
 for (const material of MATERIALS) await bake(material, `${material}.webp`);

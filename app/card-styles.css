@@ -3,9 +3,9 @@
 * 카드 · 팩 · 포켓
 *
 * 층 순서(아래에서 위로)
-*   재질 바탕(background) → 재질의 결(::before) → 광택(자식 요소)
-*   → 안쪽 테두리선(::after) → 이름 · 사진 · 띠
-* 앞의 넷은 z-index가 같아 문서 순서대로 쌓이고, 글자만 한 단계 위에 둡니다.
+*   재질(background) → 광택과 깜빡임(자식 요소) → 안쪽 테두리선(::after)
+*   → 이름 · 사진 · 띠
+* 앞의 셋은 z-index가 같아 문서 순서대로 쌓이고, 글자만 한 단계 위에 둡니다.
 *
 * 크기는 모두 em입니다. 카드는 폭 10em, 높이 14em이고 1em은 칸 폭의 10%입니다.
 * ======================================================
@@ -33,27 +33,12 @@
   overflow: hidden;
 }
 
-/* 운모 - 얇은 판이 겹친 반투명 광물. 주기가 다른 두 층리를 포개 규칙성을 지웁니다.
-   층리는 무채색입니다. 색이 들어가면 별점 광택과 뭉칩니다 */
+/* 운모 - 얇은 판이 여러 장 겹친 반투명 광물 */
 .card-base-mica {
   background:
-    repeating-linear-gradient(174deg,
-      transparent 0 5px,
-      rgba(255, 255, 255, .11) 5px 6px,
-      transparent 6px 11px,
-      rgba(24, 32, 46, .09) 11px 12px),
-    repeating-linear-gradient(174deg,
-      transparent 0 17px,
-      rgba(255, 255, 255, .07) 17px 19px),
-    linear-gradient(to bottom right,
-      #f9fafb,
-      #e5e7eb,
-      #d1d5db,
-      #9ca3af,
-      #6b7280,
-      #4b5563,
-      #374151);
-  color: black;
+    url("/image/card-style/material_mica.svg") 0 0 / 100% 100%,
+    linear-gradient(150deg, #dcdfd3, #b9c2b4 36%, #8f9d90 68%, #64736a);
+  color: #141a15;
 }
 
 /* 호박 - 나무 수지의 화석. 내부에 갇힌 기포가 금과 구분되는 지점입니다 */
@@ -129,15 +114,11 @@
   color: #12022a;
 }
 
-/* 흑요석 - 최고 등급. 어두운 바탕일수록 광택이 극적으로 보입니다 */
+/* 흑요석 - 최고 등급. 어두운 바탕일수록 광택이 극적으로 보입니다.
+   광물 가운데 유일하게 인간이 가공해 온 돌이라(석기 · 흑요석 거울) 각인이 있습니다.
+   각인의 혼합이 엔진마다 다르게 그려지므로 미리 합친 이미지를 씁니다(assets/card-art/obsidian.css) */
 .card-base-obsidian {
-  background: linear-gradient(to bottom right,
-      #4a4d55,
-      #33363d,
-      #26282e,
-      #1e2025,
-      #141519,
-      #0b0c0e);
+  background: url("/image/card-style/material_obsidian.webp") 50% 50% / 100% 100% no-repeat;
   color: white;
 }
 
@@ -157,19 +138,6 @@
     repeating-linear-gradient(2deg, rgba(255, 255, 255, .1) 0 1px, transparent 1px 7px),
     linear-gradient(135deg, #efe7d6, #d9caaf 45%, #b7a17f);
   color: #3a3125;
-}
-
-/* 흑요석의 각인 - 광물 가운데 유일하게 인간이 가공해 온 돌입니다(석기 · 흑요석 거울).
-   이미지가 3:2라서 높이를 기준으로 키워야 세로로 긴 카드를 다 덮습니다 */
-.card-base-obsidian::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  opacity: .3;
-  background: url("/image/card-style/texture_ancient.avif") 50% 50% / auto 105% no-repeat;
-  pointer-events: none;
-  mix-blend-mode: color-dodge;
 }
 
 /*
