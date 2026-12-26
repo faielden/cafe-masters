@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   getCardBusyKey,
   usePackOpening,
 } from '@/components/opening/PackOpeningProvider';
+import LocateAgainButton from '@/components/opening/LocateAgainButton';
 import BottomSheet from '@/components/shared/BottomSheet';
 import Button from '@/components/shared/Button';
 import SealedPack from '@/components/shared/card/SealedPack';
@@ -16,6 +17,7 @@ import { useCollectionCafes } from '@/hooks/supabase/collection';
 import { useAuthStatus } from '@/hooks/ui/useAuthStatus';
 import { useCurrentLocation } from '@/hooks/ui/useCurrentLocation';
 import { useOverlay } from '@/hooks/ui/useOverlay';
+import { useRestoreFocus } from '@/hooks/ui/useRestoreFocus';
 import { APP_PATHS, EXTERNAL_PATHS } from '@/lib/paths';
 import type { ISupabaseCollectionCafe } from '@/types/supabase/collection';
 import {
@@ -55,6 +57,11 @@ export default function SealedPackSheet() {
       : null;
   const isAway = distance !== null && distance > COLLECT_RADIUS_M;
 
+  /* 위치를 얻으면 누른 버튼이 '팩 열기'나 '지도에서 보기'로 바뀝니다 */
+  const infoRef = useRef<HTMLDivElement>(null);
+  const step = distance === null ? 'location' : isAway ? 'away' : 'near';
+  useRestoreFocus(infoRef, card ? step : null);
+
   return (
     <BottomSheet
       isOpen={isOpen && !isGone}
@@ -71,7 +78,11 @@ export default function SealedPackSheet() {
             <div aria-hidden className="w-[95px] shrink-0">
               <SealedPack name={card.name} />
             </div>
-            <div className="min-w-0 text-[15px] text-ink-muted">
+            <div
+              ref={infoRef}
+              tabIndex={-1}
+              className="min-w-0 text-[15px] text-ink-muted outline-none"
+            >
               <p className="mb-2 text-[19px] leading-[1.35] font-bold text-ink">
                 {card.name}
               </p>
@@ -99,7 +110,7 @@ function LocationStep() {
   const { failure, hasAllowed } = useCurrentLocation();
 
   if (failure) return <LocationFailure />;
-  if (!hasAllowed) return <LocationReason />;
+  if (!hasAllowed) return <LocationReason buttonText="내 위치 확인하기" />;
   return (
     <p role="status" className="py-4 text-center text-ink-muted">
       위치 확인 중…
@@ -140,6 +151,7 @@ function SealedPackActions({
         href={EXTERNAL_PATHS.KAKAO_MAP_PLACE(card.place_id)}
         text="카카오맵에서 보기"
       />
+      <LocateAgainButton />
     </>
   );
 }

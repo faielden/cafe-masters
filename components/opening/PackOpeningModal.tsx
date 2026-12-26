@@ -34,7 +34,11 @@ export default function PackOpeningModal({
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (isOpen && !dialog.open) dialog.showModal();
+    if (isOpen && !dialog.open) {
+      dialog.showModal();
+      /* 첫 버튼(건너뛰기)에 초점이 가면, 준비되기 전에 스페이스를 눌렀을 때 건너뛰어집니다 */
+      dialog.focus();
+    }
     if (!isOpen && dialog.open) dialog.close();
   }, [isOpen]);
 
@@ -57,11 +61,12 @@ export default function PackOpeningModal({
   return (
     <dialog
       ref={dialogRef}
+      tabIndex={-1}
       aria-label={isRevealed ? '뽑은 카드' : '카드팩 개봉'}
       onClose={handleClose}
       /* 컬렉션의 window 방향키 핸들러가 배경을 움직이지 않게 막습니다 */
       onKeyDown={event => event.stopPropagation()}
-      className="fixed inset-0 m-0 size-full max-h-none max-w-none bg-stage"
+      className="fixed inset-0 m-0 size-full max-h-none max-w-none bg-stage outline-none"
     >
       {card &&
         (isRevealed ? (

@@ -56,7 +56,8 @@ export interface ICollectTarget {
 }
 
 type TPhase = 'idle' | 'locating' | 'saving' | 'playing' | 'revealed';
-type TAttemptKind = 'open' | 'create';
+/** seal은 미개봉 팩으로 담기 */
+type TAttemptKind = 'open' | 'create' | 'seal';
 
 /** 방금 뽑은 카드 */
 export interface IDrawnCard extends ICardFace {
@@ -98,6 +99,7 @@ const BUSY_LABEL: Record<
 > = {
   open: { locating: '위치 확인 중…', saving: '개봉 준비 중…' },
   create: { locating: '위치 확인 중…', saving: '수집 중…' },
+  seal: { locating: '담는 중…', saving: '담는 중…' },
 };
 
 const getOverlayInAddress = () =>
@@ -212,6 +214,16 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  /** 이 화면에서 뽑은 적이 없는데 한도에 걸렸으면 다른 기기에서 뽑은 것입니다. 목록을 다시 읽어 그 카드를 보여 줍니다 */
+  const handleLimit = useCallback(
+    (attempt: IAttempt) => {
+      toast.warning(TOAST_WARN.DAILY_DRAW_LIMIT);
+      reset();
+      void refreshCollection(attempt);
+    },
+    [reset, refreshCollection],
+  );
+
   const openCard = useCallback(
     async (card: IOpenTarget) => {
       if (attemptRef.current) return;
@@ -251,12 +263,13 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
 
       if (drawn === null) {
         closeSealedSheet();
-        toast.warning(TOAST_WARN.DAILY_DRAW_LIMIT);
-        return reset();
+        return handleLimit(attempt);
       }
       if (!isCurrent(attempt)) {
+        const isSameUser = userIdRef.current === attempt.userId;
         reset();
         void refreshCollection(attempt);
+        if (isSameUser) toast.success(TOAST_SUCCESS.OPEN_COLLECTION);
         return;
       }
       play(card, drawn);
@@ -268,6 +281,7 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
       isCurrent,
       reset,
       refreshCollection,
+      handleLimit,
       openCollectionCafe,
       play,
     ],
@@ -308,10 +322,7 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      if (created === null) {
-        toast.warning(TOAST_WARN.DAILY_DRAW_LIMIT);
-        return reset();
-      }
+      if (created === null) return handleLimit(attempt);
       /* 담아 둔 미개봉 카드를 대신 개봉했으면 카드 수는 그대로이고 안내도 개봉으로 합니다 */
       const resultKind: TAttemptKind = created.isNew ? 'create' : 'open';
 
@@ -332,7 +343,14 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
       attemptRef.current = { ...attempt, kind: resultKind };
       play({ ...cafe, id: created.id }, created.material);
     },
-    [isCurrent, reset, refreshCollection, createCollectionCafe, play],
+    [
+      isCurrent,
+      reset,
+      refreshCollection,
+      handleLimit,
+      createCollectionCafe,
+      play,
+    ],
   );
 
   const collectCafe = useCallback(
@@ -359,7 +377,7 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
 
   const saveSealedPack = useCallback(
     async (cafe: ICollectTarget) => {
-      const attempt = begin('create', getPlaceBusyKey(cafe.placeId));
+      const attempt = begin('seal', getPlaceBusyKey(cafe.placeId));
       if (attempt) await save(attempt, cafe, null);
     },
     [begin, save],
@@ -388,16 +406,23 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
     );
   }, [reset, refreshCollection]);
 
-  /* 결과 화면에서 나갈 때는 개봉 창의 기록이 다음 화면으로 바뀝니다. 뒤로 가도 개봉 창이 나오지 않습니다 */
+  /* 결과 화면에서 나갈 때는 개봉 창의 기록이 다음 화면으로 바뀝니다. 뒤로 가도 개봉 창이 나오지 않습니다.
+     이미 그 화면에서 연 창이면 기록이 겹치므로 바꾸지 않습니다 */
   const handlePlace = () => {
-    replacePath(APP_PATHS.COLLECTION);
+    if (window.location.pathname !== APP_PATHS.COLLECTION)
+      replacePath(APP_PATHS.COLLECTION);
     closeOpening();
   };
 
   const handleRecord = () => {
     if (!drawnCard) return;
-    replacePath(APP_PATHS.COLLECTION_DETAIL(drawnCard.id));
-    pushPath(APP_PATHS.COLLECTION_RECORD(drawnCard.id));
+    const detailPath = APP_PATHS.COLLECTION_DETAIL(drawnCard.id);
+    const recordPath = APP_PATHS.COLLECTION_RECORD(drawnCard.id);
+    if (window.location.pathname === detailPath) replacePath(recordPath);
+    else {
+      replacePath(detailPath);
+      pushPath(recordPath);
+    }
     closeOpening();
   };
 
