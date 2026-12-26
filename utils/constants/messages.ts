@@ -20,7 +20,6 @@ export const TOAST_ERROR = {
     BOOMARK_TOGGLE: '에러가 발생했습니다',
     CREATE_BOOKMARK: '북마크 추가에 실패했습니다',
     DELETE_BOOKMARK: '북마크 제거에 실패했습니다',
-    NO_DATA_FOR_EDIT_COLLECTION: '편집할 카페의 정보가 없습니다',
     EDIT_COLLECTION: '수집한 카페의 수정에 실패했습니다',
     OPEN_COLLECTION: '카드를 개봉하지 못했어요. 다시 시도해 주세요.',
     CREATE_RECOMMENDATION: '새로운 카페 추천에 실패했습니다',
@@ -39,12 +38,12 @@ export const TOAST_WARN = {
     OPEN_OUT_OF_RADIUS: `카페 반경 ${COLLECT_RADIUS_M}m 안에서 개봉할 수 있어요.`,
     COLLECT_RESULT_UNKNOWN: '저장 여부를 확인하지 못했어요. 컬렉션을 확인해 주세요.',
     REFETCH_AFTER_SAVE: '카드는 저장됐어요. 화면을 새로고침해 다시 확인해 주세요.',
-    NO_DATA_FOR_RECOMMEND: '추천할 카페 정보가 없습니다. 다시 시도해주세요.'
 } as const;
 
 // 개발자 확인용 콘솔 ========================
 export const CONSOLE_ERROR = {
     CREATE_METADATA: '메타데이터 생성 중 에러:',
+    LOAD_KAKAO_MAP: '카카오 지도를 불러오는 중 에러:',
     RESET_PASSWORD: '비밀번호 재설정 중 에러:',
     SIGNOUT: '로그아웃 중 에러:',
     CREATE_BOOKMARK_CAFE: '북마크 추가 중 에러:',
@@ -55,7 +54,6 @@ export const CONSOLE_ERROR = {
     CREATE_RECOMMENDATION_CAFE: '새로운 카페 추천 중 에러:',
     DELETE_RECOMMENDATION_CAFE: '추천 카페 삭제 중 에러:',
     REQUEST_RESET_PASSWORD: '비밀번호 재설정 요청 중 에러:',
-    PARSE_CATEGORIES: '카테고리 파싱 중 에러:',
     CHECK_ADMIN: '관리자 권한 확인 중 에러:',
     UPLOAD_IMAGE: '이미지 업로드 중 에러:'
 } as const;

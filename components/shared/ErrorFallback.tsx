@@ -18,11 +18,15 @@ export function ErrorFallback({ featureName, message, error }: IErrorFallback) {
 
   const handleRetry = () => {
     console.error(`${featureName} 에러:`, error);
+    /* 화면의 코드 파일을 받지 못한 오류는 React가 기억하고 있어 다시 그려도 같습니다. 페이지를 새로 엽니다 */
+    if (error.message.startsWith('Failed to load chunk'))
+      return window.location.reload();
     resetBoundary();
   };
 
   return (
-    <>
+    /* 휴대폰의 지도 탭처럼 누르기를 통과시키는 칸에서도 읽고 누를 수 있어야 합니다 */
+    <div className="pointer-events-auto bg-ground">
       <StateMessage title={message} onRetryAction={handleRetry}>
         <Button
           variant="ghost"
@@ -38,6 +42,6 @@ export function ErrorFallback({ featureName, message, error }: IErrorFallback) {
           <pre className="mt-2 overflow-auto text-left">{error.message}</pre>
         </details>
       )}
-    </>
+    </div>
   );
 }

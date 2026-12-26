@@ -17,7 +17,6 @@ export function useCreateBookmarkCafe() {
         mutationFn: async (detail: Omit<BookmarkRowInsert, 'user_id'>) => await createBookmarkCafe(detail),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: bookmarkCafeQuery.all(userId) });
-            queryClient.invalidateQueries({ queryKey: bookmarkCafeQuery.counts(userId) });
         },
         onError: error => {
             console.error(CONSOLE_ERROR.CREATE_BOOKMARK_CAFE, error);

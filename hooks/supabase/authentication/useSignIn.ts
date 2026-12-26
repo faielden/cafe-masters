@@ -2,7 +2,6 @@
 
 import { createBrowserSupabaseClient } from '@/utils/supabase/client';
 import { useRouter } from 'next/navigation';
-import { useFilterStore } from '@/stores';
 import { useMutation } from '@tanstack/react-query';
 import { getAuthErrorMessage } from '@/utils/shared/authError';
 import { toast } from 'react-toastify';
@@ -24,8 +23,6 @@ export function useSignIn() {
         toast.error(errorMessage);
         return;
       }
-
-      useFilterStore.setState({ keyword: '' });
 
       await supabase.auth.refreshSession();
       router.replace('/main');

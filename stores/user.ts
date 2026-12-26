@@ -6,6 +6,8 @@ import { Tier } from '@/types/shared/tier';
 interface IUserStore {
   // 인증 상태
   session: Session | null;
+  /** 앱을 연 후 첫 세션 확인을 마쳤는지. 저장하지 않습니다 */
+  isAuthReady: boolean;
 
   // 유저 정보 상태
   userId: string;
@@ -17,6 +19,7 @@ interface IUserStore {
 
   // 인증 액션
   setSession: (session: Session | null) => void;
+  setIsAuthReady: (isAuthReady: boolean) => void;
 
   // 유저 정보 액션
   setUserId: (userId: string) => void;
@@ -35,6 +38,7 @@ export const useUserStore = create<IUserStore>()(
     set => ({
       // 인증 상태 초기값
       session: null,
+      isAuthReady: false,
 
       // 유저 상태 초기값
       userId: '',
@@ -46,6 +50,7 @@ export const useUserStore = create<IUserStore>()(
 
       // 인증 설정
       setSession: session => set({ session }),
+      setIsAuthReady: isAuthReady => set({ isAuthReady }),
 
       // 유저 정보 설정
       setUserId: userId => set({ userId }),

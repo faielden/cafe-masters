@@ -4,31 +4,27 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useUIStore } from '@/stores';
 import { useCreateRecommendationCafe } from '@/hooks/supabase/recommendation/useCreateRecommendationCafe';
-import { useRecommendationStore } from '@/stores/recommendation';
 import {
   recommendationFormSchema,
   RecommendationFormData,
 } from '@/schema/recommendation';
 import { RecommendationRowInsert } from '@/actions/supabase/recommendation';
-import {
-  TOAST_SUCCESS,
-  TOAST_ERROR,
-  TOAST_WARN,
-} from '@/utils/constants/messages';
+import { TOAST_SUCCESS, TOAST_ERROR } from '@/utils/constants/messages';
 import { toast } from 'react-toastify';
-import CategorySelector from '@/components/shared/sliding-drawer/CategorySelector';
+import CategoryPicker from '@/components/shared/CategoryPicker';
 import Button from '@/components/shared/Button';
 
-export default function FormForRecommend({
-  setIsRecommendFormOpenAction,
-}: {
-  setIsRecommendFormOpenAction: (open: boolean) => void;
-}) {
-  const isDarkTheme = useUIStore(state => state.isDarkTheme);
+export interface IFormForRecommend {
+  /** 추천할 카페. id는 장소 ID입니다 */
+  cafe: Omit<RecommendationRowInsert, 'categories'>;
+  onCloseAction: () => void;
+}
 
-  const targetCafeForRecommend = useRecommendationStore(
-    state => state.targetCafeForRecommend,
-  );
+export default function FormForRecommend({
+  cafe,
+  onCloseAction,
+}: IFormForRecommend) {
+  const isDarkTheme = useUIStore(state => state.isDarkTheme);
 
   const { createRecommendationCafe } = useCreateRecommendationCafe();
 
@@ -44,24 +40,13 @@ export default function FormForRecommend({
   });
 
   const onFormSubmit = async (data: RecommendationFormData) => {
-    if (!targetCafeForRecommend) {
-      toast.warning(TOAST_WARN.NO_DATA_FOR_RECOMMEND);
-      return;
-    }
-
-    const recommendationData: RecommendationRowInsert = {
-      id: targetCafeForRecommend.id,
-      name: targetCafeForRecommend.name,
-      address: targetCafeForRecommend.address,
-      coordX: targetCafeForRecommend.coordX,
-      coordY: targetCafeForRecommend.coordY,
-      categories: JSON.stringify(data.categories),
-    };
-
     try {
-      await createRecommendationCafe(recommendationData);
+      await createRecommendationCafe({
+        ...cafe,
+        categories: JSON.stringify(data.categories),
+      });
       toast.success(TOAST_SUCCESS.CREATE_RECOMMENDATION);
-      setIsRecommendFormOpenAction(false);
+      onCloseAction();
     } catch {
       toast.error(TOAST_ERROR.CREATE_RECOMMENDATION);
     }
@@ -76,28 +61,26 @@ export default function FormForRecommend({
     >
       <div className="flex items-center justify-between">
         <p className="text-2xl font-semibold">
-          {targetCafeForRecommend?.name || '카페 추천'}
+          {cafe.name}
         </p>
         <Button
           type="button"
           aria-label="추천 취소 버튼"
           text="Back"
-          onClick={() => setIsRecommendFormOpenAction(false)}
+          onClick={onCloseAction}
         />
       </div>
 
       {/* 카페 정보 표시 */}
-      {targetCafeForRecommend && (
-        <div
-          className={`rounded-lg p-3 ${isDarkTheme ? 'bg-case-dark' : 'bg-case'}`}
+      <div
+        className={`rounded-lg p-3 ${isDarkTheme ? 'bg-case-dark' : 'bg-case'}`}
+      >
+        <p
+          className={`text-sm ${isDarkTheme ? 'text-gray-400' : 'text-gray-600'}`}
         >
-          <p
-            className={`text-sm ${isDarkTheme ? 'text-gray-400' : 'text-gray-600'}`}
-          >
-            {targetCafeForRecommend.address}
-          </p>
-        </div>
-      )}
+          {cafe.address}
+        </p>
+      </div>
 
       {/* 카테고리 선택 */}
       <div className="flex flex-col gap-2">
@@ -105,7 +88,7 @@ export default function FormForRecommend({
           name="categories"
           control={control}
           render={({ field }) => (
-            <CategorySelector
+            <CategoryPicker
               selectedCategories={field.value}
               setSelectedCategoriesAction={field.onChange}
             />

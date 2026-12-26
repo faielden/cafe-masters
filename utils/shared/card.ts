@@ -59,16 +59,23 @@ export const isDrawnToday = ({
   formatCollectedDate(drawn_at) ===
     formatCollectedDate(new Date().toISOString());
 
+/** 짧은 시·도 이름. 강원특별자치도 → 강원, 서울특별시 → 서울 */
+export const formatProvince = (address: string): string =>
+  address
+    .trim()
+    .split(/\s+/)[0]
+    .replace(/(특별자치도|특별자치시|특별시|광역시)$/, '');
+
 /**
  * 카드에 적는 짧은 지역 이름
  * @description 서울은 구만(관악구), 그 외에는 앞의 두 마디(대구 동구, 강원 강릉시)입니다.
  * 세종은 구와 군이 없어 두 번째 마디가 길 이름이므로 뺍니다.
  */
 export const formatRegion = (address: string): string => {
-  const [first = '', second = ''] = address.trim().split(/\s+/);
-  const province = first.replace(/(특별자치도|특별자치시|특별시|광역시)$/, '');
+  const province = formatProvince(address);
+  const district = address.trim().split(/\s+/)[1];
 
-  if (province === '세종' || !second) return province;
+  if (province === '세종' || !district) return province;
 
-  return province === '서울' ? second : `${province} ${second}`;
+  return province === '서울' ? district : `${province} ${district}`;
 };

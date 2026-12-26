@@ -1,116 +1,36 @@
 'use client';
 
-import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useFilterStore, useUserStore } from '@/stores';
-import { fetchJson } from '@/utils/shared/fetchJson';
 import { INTERNAL_PATHS } from '@/lib/paths';
-import { ISupabaseCollectionCafe } from '@/types/supabase/collection';
 import { collectionCafeQuery } from '@/queries/supabase/collection';
+import { useUserStore } from '@/stores';
+import type { ISupabaseCollectionCafe } from '@/types/supabase/collection';
+import { fetchJson } from '@/utils/shared/fetchJson';
 
-interface ICollectionCafes {
-  collectionCafes: ISupabaseCollectionCafe[];
-  filteredCollectionCafes: ISupabaseCollectionCafe[];
-  paginatedData: ISupabaseCollectionCafe[];
-  totalPages: number;
-  totalFilteredCount: number;
-  hasNextPage: boolean;
-  hasPreviousPage: boolean;
-}
+/** 불러오기 전에도 참조가 같아야 이 목록에 기대는 effect가 다시 돌지 않습니다 */
+const EMPTY: ISupabaseCollectionCafe[] = [];
 
-/**
- * 페이지네이션을 포함한 수집 카페 조회 훅
- * @param userId 유저 ID
- * @param currentPage 현재 페이지 (1부터 시작)
- * @param itemsPerPage 페이지당 아이템 수
- * @param isActive 활성화 여부
- * @returns 수집 카페 데이터와 페이지네이션 정보
- */
-export function useCollectionCafes(
-  userId: string,
-  currentPage: number = 1,
-  itemsPerPage: number = 8,
-  isActive: boolean = true
-): ICollectionCafes & {
-  isPending: boolean;
-  isError: boolean;
-  error: Error | null;
-} {
-  const { selectedRegion, selectedRating, searchTermInCollectionCafe } = useFilterStore();
+/** 내가 모은 카드 전체. 거르기와 정렬은 화면에서 합니다 */
+export function useCollectionCafes() {
   const session = useUserStore(state => state.session);
 
-  const queryData = useQuery({
-    enabled: isActive && !!session,
-    queryKey: collectionCafeQuery.all(session?.user?.id ?? ''),
-    queryFn: () => fetchJson<{ data: ISupabaseCollectionCafe[] }>(INTERNAL_PATHS.API_COLLECTION),
-  });
-
-  const paginationData = useMemo((): ICollectionCafes => {
-    if (!queryData.data?.data) {
-      return {
-        collectionCafes: [],
-        filteredCollectionCafes: [],
-        paginatedData: [],
-        totalPages: 0,
-        totalFilteredCount: 0,
-        hasNextPage: false,
-        hasPreviousPage: false,
-      };
-    }
-
-    const collectionCafes = queryData.data.data;
-
-    const filteredCollectionCafes = collectionCafes.filter((cafe: ISupabaseCollectionCafe) => {
-      // 검색어 필터링
-      const matchesSearch =
-        !searchTermInCollectionCafe ||
-        cafe.name?.toLowerCase().includes(searchTermInCollectionCafe.toLowerCase());
-
-      // 지역 필터링
-      const matchesRegion =
-        selectedRegion === 'all' ||
-        (cafe.address && cafe.address.split(' ')[0] === selectedRegion);
-
-      // 별점 필터링
-      const matchesRating =
-        selectedRating === 'all' || cafe.ratings === selectedRating;
-
-      return matchesSearch && matchesRegion && matchesRating;
+  const { data, isPending, fetchStatus, isFetching, isError, error, refetch } =
+    useQuery({
+      enabled: !!session,
+      queryKey: collectionCafeQuery.all(session?.user?.id ?? ''),
+      queryFn: () =>
+        fetchJson<{ data: ISupabaseCollectionCafe[] }>(
+          INTERNAL_PATHS.API_COLLECTION,
+        ),
     });
 
-    // 페이지네이션 계산
-    const totalFilteredCount = filteredCollectionCafes.length;
-    const totalPages = Math.ceil(totalFilteredCount / itemsPerPage);
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    const paginatedData = filteredCollectionCafes.slice(startIndex, endIndex);
-
-    // 페이지네이션 상태
-    const hasNextPage = currentPage < totalPages;
-    const hasPreviousPage = currentPage > 1;
-
-    return {
-      collectionCafes,
-      filteredCollectionCafes,
-      paginatedData,
-      totalPages,
-      totalFilteredCount,
-      hasNextPage,
-      hasPreviousPage,
-    };
-  }, [
-    queryData.data,
-    selectedRegion,
-    selectedRating,
-    searchTermInCollectionCafe,
-    currentPage,
-    itemsPerPage,
-  ]);
-
   return {
-    ...paginationData,
-    isPending: queryData.isPending && queryData.fetchStatus !== 'idle',
-    isError: queryData.isError,
-    error: queryData.error
+    collectionCafes: data?.data ?? EMPTY,
+    /* 로그인 전에는 조회하지 않으므로 기다리는 상태가 아닙니다 */
+    isPending: isPending && fetchStatus !== 'idle',
+    isFetching,
+    isError,
+    error,
+    refetch,
   };
 }

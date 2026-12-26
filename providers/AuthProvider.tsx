@@ -13,6 +13,7 @@ export default function AuthProvider({ children }: IAuthProvider) {
   const supabase = useMemo(() => createBrowserSupabaseClient(), []);
 
   const setSession = useUserStore(state => state.setSession);
+  const setIsAuthReady = useUserStore(state => state.setIsAuthReady);
   const setUserId = useUserStore(state => state.setUserId);
   const setUserEmail = useUserStore(state => state.setUserEmail);
   const setUserNickname = useUserStore(state => state.setUserNickname);
@@ -51,12 +52,13 @@ export default function AuthProvider({ children }: IAuthProvider) {
         setSession(session);
         setUserId(session.user.id);
         setUserEmail(session.user.email ?? '');
+        setIsAuthReady(true);
 
         const userInfo = await checkUserInfo(session.user.id);
         setIsAdmin(userInfo.admin);
         setUserNickname(userInfo.nickname);
         setUserGender(userInfo.gender);
-      }
+      } else setIsAuthReady(true);
 
       isInitialized.current = true;
     };
@@ -86,7 +88,7 @@ export default function AuthProvider({ children }: IAuthProvider) {
     return () => {
       authListener.unsubscribe();
     };
-  }, [supabase, setSession, setUserId, setUserEmail, setUserNickname, setUserGender, setIsAdmin, resetUser]);
+  }, [supabase, setSession, setIsAuthReady, setUserId, setUserEmail, setUserNickname, setUserGender, setIsAdmin, resetUser]);
 
   return children;
 }

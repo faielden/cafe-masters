@@ -3,36 +3,36 @@
 import { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { usePathname } from 'next/navigation';
 import { useUIStore } from '@/stores';
-import { useCollectionStore } from '@/stores/collection';
 import { collectionFormSchema, CollectionFormData } from '@/schema/collection';
 import { useUpdateCollectionCafe } from '@/hooks/supabase/collection/useUpdateCollectionCafe';
 import { CONSOLE_ERROR, TOAST_ERROR, TOAST_SUCCESS } from '@/utils/constants/messages';
 import { toast } from 'react-toastify';
 import InputField from '@/components/shared/InputField';
-import CategorySelector from '@/components/shared/sliding-drawer/CategorySelector';
-import RatingsSelector from '@/components/shared/sliding-drawer/RatingsSelector';
+import CategoryPicker from '@/components/shared/CategoryPicker';
+import { StarsInput } from '@/components/shared/Stars';
 import FileUploadField from '@/components/shared/sliding-drawer/FileUploadField';
 import Button from '@/components/shared/Button';
+import type { ISupabaseCollectionCafe } from '@/types/supabase/collection';
+
+export interface IFormForCollect {
+  card: ISupabaseCollectionCafe;
+  onCloseAction: () => void;
+}
 
 /**
  * 수집한 카드의 기록·별점·사진 수정 폼
  * @description 새 수집은 폼 없이 1탭으로 합니다(CollectButton). 이 폼은 컬렉션 상세의 수정에서만 열립니다.
  */
-export default function FormForCollect() {
-  const pathname = usePathname();
-
+export default function FormForCollect({
+  card,
+  onCloseAction,
+}: IFormForCollect) {
   const isDarkTheme = useUIStore(state => state.isDarkTheme);
-  const editingCafe = useCollectionStore(state => state.editingCafe);
-  const setIsCollectFormOpen = useUIStore(state => state.setIsCollectFormOpen);
-  const clearEditingCafe = useCollectionStore(state => state.clearEditingCafe);
 
   const { updateCollectionCafe } = useUpdateCollectionCafe();
 
   const [isUploading, setIsUploading] = useState(false);
-
-  const isEditMode = pathname?.startsWith('/collection/detail/') && editingCafe;
 
   const {
     control,
@@ -41,25 +41,15 @@ export default function FormForCollect() {
     formState: { errors, isSubmitting },
   } = useForm<CollectionFormData>({
     resolver: zodResolver(collectionFormSchema),
-    defaultValues: isEditMode
-      ? {
-        rating: editingCafe?.ratings || 0,
-        categories: editingCafe?.categories || [],
-        comment: editingCafe?.comment || '',
-        eaten_menus: editingCafe?.eaten_menus || '',
-        pros: '',
-        cons: '',
-        customImage: undefined,
-      }
-      : {
-        rating: 0,
-        categories: [],
-        comment: '',
-        eaten_menus: '',
-        pros: '',
-        cons: '',
-        customImage: undefined,
-      },
+    defaultValues: {
+      rating: card.ratings || 0,
+      categories: card.categories || [],
+      comment: card.comment || '',
+      eaten_menus: card.eaten_menus || '',
+      pros: '',
+      cons: '',
+      customImage: undefined,
+    },
   });
 
   // 이미지 업로드 핸들러
@@ -96,12 +86,6 @@ export default function FormForCollect() {
 
   // 수정 핸들러
   const onFormSubmit = async (data: CollectionFormData) => {
-    /* 대상이 없으면 사진을 올리기 전에 멈춥니다. 올린 뒤에 멈추면 쓰이지 않는 파일이 남습니다 */
-    if (!isEditMode || !editingCafe) {
-      toast.error(TOAST_ERROR.NO_DATA_FOR_EDIT_COLLECTION);
-      return;
-    }
-
     // 커스텀 이미지 업로드 처리
     let uploadedImageUrl: string | null = null;
     if (data.customImage) {
@@ -115,14 +99,13 @@ export default function FormForCollect() {
       comment: data.comment,
       eaten_menus: data.eaten_menus,
       // 새로 올리지 않으면 기존 사진을 유지합니다
-      image: uploadedImageUrl ?? editingCafe.image,
+      image: uploadedImageUrl ?? card.image,
     };
 
     try {
-      await updateCollectionCafe(updateData);
+      await updateCollectionCafe({ id: card.id, cafe: updateData });
       toast.success(TOAST_SUCCESS.EDIT_COLLECTION);
-      clearEditingCafe();
-      setIsCollectFormOpen(false);
+      onCloseAction();
     } catch (error) {
       console.error(CONSOLE_ERROR.EDIT_COLLECTION_CAFE, error);
       toast.error(
@@ -140,16 +123,13 @@ export default function FormForCollect() {
     >
       <div className="flex items-center justify-between">
         <p className="text-2xl font-semibold">
-          {editingCafe?.name}
+          {card.name}
         </p>
         <Button
           type="button"
           aria-label="카드 수정 취소 버튼"
           text="Back"
-          onClick={() => {
-            clearEditingCafe();
-            setIsCollectFormOpen(false);
-          }}
+          onClick={onCloseAction}
         />
       </div>
 
@@ -161,11 +141,10 @@ export default function FormForCollect() {
             name="rating"
             control={control}
             render={({ field }) => (
-              <RatingsSelector
-                ariaLabel="카페의 별점을 매기는 라디오 그룹"
-                dataTestId="ratings-selector"
+              <StarsInput
+                ariaLabel="별점"
                 value={field.value}
-                onChange={field.onChange}
+                onChangeAction={field.onChange}
               />
             )}
           />
@@ -208,7 +187,7 @@ export default function FormForCollect() {
           name="categories"
           control={control}
           render={({ field }) => (
-            <CategorySelector
+            <CategoryPicker
               selectedCategories={field.value}
               setSelectedCategoriesAction={field.onChange}
             />

@@ -3,11 +3,22 @@ import type { DrawnMaterial } from '@/utils/shared/material';
 
 const INTERNAL_PATHS = {
     API_BOOKMARK: '/api/bookmark',
-    API_BOOKMARK_COUNTS: '/api/bookmark/counts',
     API_COLLECTION: '/api/collection',
-    API_COLLECTION_COUNTS: '/api/collection/counts',
     API_RECOMMENDATION: '/api/recommendation',
-    API_RECOMMENDATION_COUNTS: '/api/recommendation/counts',
+} as const;
+
+/** 앱 화면의 주소. 이동은 utils/shared/navigation.ts와 Link로 합니다 */
+const APP_PATHS = {
+    COLLECT: '/main',
+    COLLECTION: '/collection',
+    COLLECTION_DETAIL: (cardId: string | number) => `/collection/detail/${cardId}`,
+    COLLECTION_RECORD: (cardId: string | number) => `/collection/detail/${cardId}/record`,
+    MAP: '/map',
+    MAP_SEARCH: (keyword = '') => keyword ? `/map/search?q=${encodeURIComponent(keyword)}` : '/map/search',
+    /** 장소 ID만으로는 카페를 찾을 수 없어 이름을 함께 넣습니다. 공유하는 주소도 같습니다 */
+    MAP_DETAIL: (placeId: string | number, name: string) => `/map/detail/${placeId}?name=${encodeURIComponent(name)}`,
+    PROFILE: '/profile',
+    PRIVACY: '/privacy',
 } as const;
 
 const EXTERNAL_PATHS = {
@@ -49,4 +60,4 @@ const IMAGE_PATHS = {
     AVATAR: (avatar: AvatarKey) => `https://vsemazasjbizehcambul.supabase.co/storage/v1/object/public/cafe%20masters/avatars/${avatar}.png`,
 } as const;
 
-export { INTERNAL_PATHS, EXTERNAL_PATHS, IMAGE_PATHS };
+export { INTERNAL_PATHS, APP_PATHS, EXTERNAL_PATHS, IMAGE_PATHS };

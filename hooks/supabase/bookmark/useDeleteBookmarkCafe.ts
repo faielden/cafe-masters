@@ -17,7 +17,6 @@ export function useDeleteBookmarkCafe() {
         mutationFn: async (cafeId: number) => await deleteBookmarkCafe(cafeId),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: bookmarkCafeQuery.all(userId) });
-            queryClient.invalidateQueries({ queryKey: bookmarkCafeQuery.counts(userId) });
         },
         onError: error => {
             console.error(CONSOLE_ERROR.DELETE_BOOKMARK_CAFE, error);

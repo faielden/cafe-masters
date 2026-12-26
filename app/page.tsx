@@ -5,7 +5,7 @@ import HeroSection from '@/components/landing/HeroSection';
 // import CategorySection from '@/components/landing/CategorySection';
 import MoreInfoSection from '@/components/landing/MoreInfoSection';
 import FooterSection from '@/components/landing/FooterSection';
-import ThemeToggleButton from '@/components/shared/sidebar/ThemeToggleButton';
+import ThemeToggleButton from '@/components/shared/ThemeToggleButton';
 import PersistentBackgroundCards from '@/components/shared/PersistentBackgroundCards';
 
 export default function Home() {

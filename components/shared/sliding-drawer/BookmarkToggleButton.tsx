@@ -4,7 +4,7 @@ import {
   useCreateBookmarkCafe,
   useDeleteBookmarkCafe,
 } from '@/hooks/supabase/bookmark';
-import { useCurrentCafeStore, useUserStore } from '@/stores';
+import { useUserStore } from '@/stores';
 import { TOAST_ERROR, TOAST_SUCCESS } from '@/utils/constants/messages';
 import { Bookmark } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -20,16 +20,16 @@ interface IBookmarkData {
 
 interface IBookmarkToggleButton {
   bookmarkData: IBookmarkData;
+  isBookmarked: boolean;
   className?: string;
 }
 
 export default function BookmarkToggleButton({
   bookmarkData,
+  isBookmarked,
   className = '',
 }: IBookmarkToggleButton) {
   const session = useUserStore(state => state.session);
-  const isBookmarked = useCurrentCafeStore(state => state.isBookmarked);
-  const setIsBookmarked = useCurrentCafeStore(state => state.setIsBookmarked);
 
   const { createBookmarkCafe } = useCreateBookmarkCafe();
   const { deleteBookmarkCafe } = useDeleteBookmarkCafe();
@@ -44,7 +44,6 @@ export default function BookmarkToggleButton({
       if (isBookmarked) {
         await deleteBookmarkCafe(bookmarkData.id);
         toast.success(TOAST_SUCCESS.DELETE_BOOKMARK);
-        setIsBookmarked(false);
       } else {
         await createBookmarkCafe({
           id: bookmarkData.id,
@@ -54,7 +53,6 @@ export default function BookmarkToggleButton({
           address: bookmarkData.address,
         });
         toast.success(TOAST_SUCCESS.CREATE_BOOKMARK);
-        setIsBookmarked(true);
       }
     } catch {
       toast.error(TOAST_ERROR.BOOMARK_TOGGLE);

@@ -121,18 +121,11 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
 
   /** 저장 결과를 다시 읽습니다. 다시 읽기 실패는 저장 실패가 아니므로 안내만 합니다 */
   const refreshCollection = useCallback(
-    async (targetUserId: string, withCounts: boolean) => {
-      const queryKeys = [
-        collectionCafeQuery.all(targetUserId),
-        ...(withCounts ? [collectionCafeQuery.counts(targetUserId)] : []),
-      ];
-      await Promise.all(
-        queryKeys.map(queryKey => queryClient.invalidateQueries({ queryKey })),
-      );
-      const isRefetchFailed = queryKeys.some(
-        queryKey => queryClient.getQueryState(queryKey)?.status === 'error',
-      );
-      if (isRefetchFailed) toast.warning(TOAST_WARN.REFETCH_AFTER_SAVE);
+    async (targetUserId: string) => {
+      const queryKey = collectionCafeQuery.all(targetUserId);
+      await queryClient.invalidateQueries({ queryKey });
+      if (queryClient.getQueryState(queryKey)?.status === 'error')
+        toast.warning(TOAST_WARN.REFETCH_AFTER_SAVE);
     },
     [queryClient],
   );
@@ -185,7 +178,7 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
       console.error(CONSOLE_ERROR.OPEN_COLLECTION_CAFE, error);
       toast.error(TOAST_ERROR.OPEN_COLLECTION);
       reset();
-      void refreshCollection(attempt.userId, false);
+      void refreshCollection(attempt.userId);
       return;
     }
 
@@ -195,7 +188,7 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
     }
     if (!isCurrent(attempt)) {
       reset();
-      void refreshCollection(attempt.userId, false);
+      void refreshCollection(attempt.userId);
       return;
     }
     play(drawn);
@@ -235,7 +228,7 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
       console.error(CONSOLE_ERROR.CREATE_COLLECTION_CAFE, error);
       toast.warning(TOAST_WARN.COLLECT_RESULT_UNKNOWN);
       reset();
-      void refreshCollection(attempt.userId, true);
+      void refreshCollection(attempt.userId);
       return;
     }
 
@@ -249,7 +242,7 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
     if (created.material === null || !isCurrent(attempt)) {
       const isSameUser = userIdRef.current === attempt.userId;
       reset();
-      void refreshCollection(attempt.userId, created.isNew);
+      void refreshCollection(attempt.userId);
       if (isSameUser)
         toast.success(
           created.material === null
@@ -269,7 +262,7 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
     const attempt = attemptRef.current;
     if (!attempt) return;
     reset();
-    void refreshCollection(attempt.userId, attempt.kind === 'create');
+    void refreshCollection(attempt.userId);
     toast.success(
       attempt.kind === 'create'
         ? TOAST_SUCCESS.CREATE_COLLECTION
