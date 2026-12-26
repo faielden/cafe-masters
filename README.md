@@ -255,7 +255,7 @@ user {
 > 지도 기반 서비스에 최적화된 컴포넌트 아키텍처
 
 카페 마스터즈는 직관적이고 몰입감 있는 UX를 제공하는 것이 중요한 지도 기반 서비스입니다.
-따라서 SideBar와 SlidingDrawer가 UI 컨테이너를 전담하는 구조가 목적에 매우 적합하다고 생각했습니다. 
+따라서 AppShell과 BottomTabs가 UI 컨테이너를 전담하는 구조가 목적에 매우 적합하다고 생각했습니다. 
 두 컴포넌트는 경로별 동적 렌더링을 담당하는 Shell Container로서의 역할을 하고, 각 경로의 Feature을 책임지는 Presenter 컴포넌트가 조건부로 활성화되어 렌더링하는 구조로 아키텍처를 설계했습니다.<br>
 
 - Shell: 네비게이션과 경로별 Presenter 조건부 렌더링을 담당하는 컨테이너 역할
@@ -308,22 +308,20 @@ export function ErrorBoundaryWrapper({
 선언형 프로그래밍을 사용하여 Shell Container에 에러 UI를 제공하기 위해 구현했습니다.
 
 ```tsx
-// @providers/Providers.tsx
-{!shouldHideComponents && (
-    <ErrorBoundaryWrapper
-        featureName="사이드바"
-        message="사이드바를 불러오는 중 에러가 발생했습니다."
-    >
-      <SideBar />
-    </ErrorBoundaryWrapper>
-)}
-
-// @components/shared/SideBar.tsx
+// @components/shared/shell/AppShell.tsx
 <ErrorBoundaryWrapper
-    featureName="상세 정보"
-    message="상세 정보를 불러오는 중 에러가 발생했습니다."
+    key={name}
+    featureName={name}
+    message="화면을 불러오는 중 문제가 생겼습니다"
 >
-    <SlidingDrawer />
+    {presenter}
+</ErrorBoundaryWrapper>
+
+<ErrorBoundaryWrapper
+    featureName="지도"
+    message="지도를 불러오는 중 문제가 생겼습니다"
+>
+    <KaKaoMap />
 </ErrorBoundaryWrapper>
 ```
 
