@@ -12,7 +12,7 @@ export interface IPocket {
   className?: string;
 }
 
-/** 카드나 팩을 꽂는 투명 포켓. 반사가 카드 위를 지나가지만 누르기를 막지 않습니다 */
+/** 카드나 팩을 꽂는 투명 포켓. 반사가 꽂힌 카드 위를 지나가지만 누르기를 막지 않습니다 */
 export default function Pocket({
   children,
   isEmpty = false,
@@ -23,13 +23,14 @@ export default function Pocket({
     <div
       className={cn(
         'pocket rounded-[10px] p-2 pb-2.5',
-        isEmpty && 'pocket-empty',
+        isEmpty && 'pocket-empty isolate',
         isPicked && 'pocket-picked',
         className,
       )}
     >
       {isEmpty ? (
-        <div className="cafe-card-frame flex flex-col items-center justify-center gap-3.5 text-center text-ink-muted">
+        /* 글은 반사보다 위에 둡니다. 아래에 두면 반사가 지나는 자리에서 읽기 어렵습니다 */
+        <div className="cafe-card-frame relative z-1 flex flex-col items-center justify-center gap-3.5 text-center">
           {children}
         </div>
       ) : (
