@@ -6,7 +6,7 @@ import { z } from 'zod';
 export const signInFormSchema = z.object({
   email: z
     .string()
-    .min(1, '이메일을 입력해주세요')
+    .min(1, '이메일을 입력해 주세요')
     .email('유효하지 않은 이메일 형식입니다'),
   password: z
     .string()
@@ -19,7 +19,7 @@ export const signInFormSchema = z.object({
 export const signUpFormSchema = z.object({
   email: z
     .string()
-    .min(1, '이메일을 입력해주세요')
+    .min(1, '이메일을 입력해 주세요')
     .email('유효하지 않은 이메일 형식입니다'),
   password: z
     .string()
@@ -47,8 +47,8 @@ export const otpFormSchema = z.object({
 export const resetPasswordRequestSchema = z.object({
   email: z
     .string()
-    .min(1, '이메일을 입력해주세요')
-    .email('올바른 이메일 형식을 입력해주세요'),
+    .min(1, '이메일을 입력해 주세요')
+    .email('올바른 이메일 형식을 입력해 주세요'),
 });
 
 /** 비밀번호 재설정 폼 스키마

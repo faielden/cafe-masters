@@ -26,7 +26,7 @@ export const TOAST_ERROR = {
     UPLOAD_IMAGE_SIZE: '이미지 크기는 2MB 이하여야 합니다',
     UPLOAD_IMAGE_TYPE: '이미지 파일만 업로드 가능합니다',
     UPLOAD_IMAGE_FAILED: '이미지 업로드에 실패했습니다',
-    RETRY: '다시 시도해주세요',
+    RETRY: '다시 시도해 주세요',
     SIGNOUT: '로그아웃에 실패했습니다',
     DUPLICATED_NICKNAME: '이미 사용 중인 닉네임입니다',
     UPDATE_PROFILE: '이름표를 저장하지 못했습니다. 다시 시도해 주세요',

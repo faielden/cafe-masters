@@ -19,7 +19,7 @@ export function useRequestResetPassword() {
         redirectTo: `${process.env.NEXT_PUBLIC_BASE_URL}/auth/callback?type=recovery`,
       });
       if (error) throw error;
-      return '이메일의 보관함을 확인해주세요.';
+      return '이메일의 보관함을 확인해 주세요.';
     },
 
     onError: error => {
