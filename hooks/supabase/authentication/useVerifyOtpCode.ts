@@ -32,5 +32,6 @@ export function useVerifyOtpCode() {
     },
   });
 
-  return { verifyOtpCode: verifyOtpCode.mutate, verifyOtpPending: verifyOtpCode.isPending };
+  /* 끝난 후에도 화면이 바뀔 때까지 막습니다 */
+  return { verifyOtpCode: verifyOtpCode.mutate, verifyOtpPending: verifyOtpCode.isPending || verifyOtpCode.isSuccess };
 }

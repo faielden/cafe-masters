@@ -13,6 +13,7 @@ export const TEST_USER = {
   id: '00000000-0000-4000-8000-000000000000',
   email: 'test@example.com',
   nickname: '시험하는 탐험가',
+  avatar: 'explorer' as const,
 };
 
 /** 시험할 때 쓰는 내 위치. 첫 번째 카페와 미개봉 팩 하나가 200m 안에 있습니다 */

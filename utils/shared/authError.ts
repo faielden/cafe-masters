@@ -52,6 +52,9 @@ export function getAuthErrorMessage(error: IAuthError | Error | string | unknown
     case 'weak_password':
       return '비밀번호가 너무 약합니다. 더 강한 비밀번호를 설정해주세요.';
 
+    case 'same_password':
+      return '지금 쓰는 비밀번호와 다르게 정해 주세요.';
+
     case 'user_already_exists':
       return '이미 가입된 이메일입니다. 로그인을 시도해주세요.';
 

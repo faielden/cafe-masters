@@ -6,25 +6,20 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { createBrowserSupabaseClient } from '@/utils/supabase/client';
 import { resetPasswordFormSchema, ResetPasswordFormData } from '@/schema/auth';
 import { useFinishResetPassword } from '@/hooks/supabase/authentication';
-import { CONSOLE_ERROR, TOAST_SUCCESS } from '@/utils/constants/messages';
-import { toast } from 'react-toastify';
+import AuthShell from '@/components/shared/AuthShell';
 import Button from '@/components/shared/Button';
 import InputField from '@/components/shared/InputField';
-import Logo from '@/components/shared/Logo';
-import { useUIStore } from '@/stores';
 
 export default function ResetPasswordForm() {
   const supabase = createBrowserSupabaseClient();
   const router = useRouter();
 
-  const isDarkTheme = useUIStore(state => state.isDarkTheme);
-
-  const { finishResetPassword } = useFinishResetPassword();
+  const { finishResetPassword, isPending } = useFinishResetPassword();
 
   const {
     control,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<ResetPasswordFormData>({
     resolver: zodResolver(resetPasswordFormSchema),
     defaultValues: {
@@ -33,15 +28,11 @@ export default function ResetPasswordForm() {
     },
   });
 
-  const onFormSubmit = async (data: ResetPasswordFormData) => {
-    try {
-      finishResetPassword(data.newPassword);
-      toast.success(TOAST_SUCCESS.RESET_PASSWORD);
-      router.push('/reset-password/complete');
-    } catch (error) {
-      console.error(CONSOLE_ERROR.RESET_PASSWORD, error);
-    }
-  };
+  const onFormSubmit = ({ newPassword }: ResetPasswordFormData) =>
+    finishResetPassword(newPassword, {
+      /* 바꾼 후에는 로그아웃되어 이 화면으로 돌아와도 다시 바꿀 수 없습니다 */
+      onSuccess: () => router.replace('/reset-password/complete'),
+    });
 
   const handleCancel = async () => {
     await supabase.auth.signOut();
@@ -49,74 +40,53 @@ export default function ResetPasswordForm() {
   };
 
   return (
-    <main className="area flex h-screen w-screen flex-col items-center justify-center">
-      <section className="relative z-10 flex flex-col items-center gap-8 px-6">
-        <Logo />
-        <div className="auth-form-card">
-          <form
-            className="flex w-80 max-w-(--breakpoint-lg) flex-col gap-4 sm:w-96"
-            onSubmit={handleSubmit(onFormSubmit)}
-          >
-            <p
-              className={`text-center text-3xl font-bold ${isDarkTheme ? 'text-white' : 'text-text-primary'}`}
-            >
-              비밀번호 재설정
-            </p>
-            <p
-              className={`text-center text-sm text-gray-600 ${isDarkTheme ? 'text-white' : 'text-text-primary'}`}
-            >
-              새로운 비밀번호를 설정해주세요.
-            </p>
-
-            <Controller
-              name="newPassword"
-              control={control}
-              render={({ field }) => (
-                <InputField
-                  {...field}
-                  id="new-password"
-                  type="password"
-                  label="새 비밀번호"
-                  placeholder="영문+숫자 6자 이상"
-                  disabled={isSubmitting}
-                  isError={errors.newPassword?.message}
-                />
-              )}
+    <AuthShell
+      title="비밀번호 재설정"
+      description="새로 쓸 비밀번호를 입력해 주세요."
+    >
+      <form
+        noValidate
+        className="flex flex-col gap-4"
+        onSubmit={handleSubmit(onFormSubmit)}
+      >
+        <Controller
+          name="newPassword"
+          control={control}
+          render={({ field }) => (
+            <InputField
+              {...field}
+              type="password"
+              label="새 비밀번호"
+              placeholder="영문과 숫자 6자 이상"
+              autoComplete="new-password"
+              disabled={isPending}
+              isError={errors.newPassword?.message}
             />
-
-            <Controller
-              name="newPasswordConfirm"
-              control={control}
-              render={({ field }) => (
-                <InputField
-                  {...field}
-                  id="confirm-password"
-                  type="password"
-                  label="비밀번호 확인"
-                  placeholder="비밀번호를 다시 입력하세요"
-                  disabled={isSubmitting}
-                  isError={errors.newPasswordConfirm?.message}
-                />
-              )}
+          )}
+        />
+        <Controller
+          name="newPasswordConfirm"
+          control={control}
+          render={({ field }) => (
+            <InputField
+              {...field}
+              type="password"
+              label="비밀번호 확인"
+              placeholder="비밀번호를 한 번 더 입력"
+              autoComplete="new-password"
+              disabled={isPending}
+              isError={errors.newPasswordConfirm?.message}
             />
-
-            <Button
-              type="submit"
-              ariaLabel="완료 버튼, 재설정 완료 화면으로 이동합니다"
-              disabled={isSubmitting}
-              text={isSubmitting ? '변경 중...' : '완료'}
-            />
-
-            <Button
-              type="button"
-              ariaLabel="취소 버튼, 초기 화면으로 돌아갑니다"
-              onClick={handleCancel}
-              customClassName="bg-gray-500"
-              text="취소"
-            />
-          </form>
-        </div>
-      </section>
-    </main>
+          )}
+        />
+        <Button
+          type="submit"
+          text="비밀번호 바꾸기"
+          pendingText="바꾸는 중…"
+          isPending={isPending}
+        />
+      </form>
+      <Button variant="ghost" text="취소" onClick={handleCancel} />
+    </AuthShell>
   );
 }

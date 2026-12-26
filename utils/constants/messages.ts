@@ -4,7 +4,6 @@ import { COLLECT_RADIUS_M } from '@/utils/shared/geo';
 export const TOAST_SUCCESS = {
     CREATE_BOOKMARK: '북마크에 추가했습니다!',
     DELETE_BOOKMARK: '북마크에서 제거했습니다!',
-    RESET_PASSWORD: '비밀번호를 재설정했습니다!',
     EDIT_COLLECTION: '수집한 카페의 정보를 수정했습니다!',
     CREATE_COLLECTION: '새로운 카페를 수집했습니다!',
     OPEN_COLLECTION: '카드를 개봉했어요!',
@@ -13,6 +12,7 @@ export const TOAST_SUCCESS = {
     CREATE_RECOMMENDATION: '새로운 카페를 추천했습니다!',
     COPY_TO_CLIPBOARD: '클립보드에 복사했습니다!',
     SIGNOUT: '로그아웃되었습니다',
+    CREATE_NAME_TAG: '이름표를 만들었습니다!',
 } as const;
 
 export const TOAST_ERROR = {
@@ -30,6 +30,8 @@ export const TOAST_ERROR = {
     RETRY: '다시 시도해주세요',
     SIGNOUT: '로그아웃에 실패했습니다',
     DUPLICATED_NICKNAME: '이미 사용 중인 닉네임입니다',
+    UPDATE_PROFILE: '이름표를 저장하지 못했습니다. 다시 시도해 주세요',
+    SIGNIN_REQUIRED: '로그인이 필요합니다',
 } as const;
 
 export const TOAST_WARN = {
@@ -55,5 +57,6 @@ export const CONSOLE_ERROR = {
     DELETE_RECOMMENDATION_CAFE: '추천 카페 삭제 중 에러:',
     REQUEST_RESET_PASSWORD: '비밀번호 재설정 요청 중 에러:',
     CHECK_ADMIN: '관리자 권한 확인 중 에러:',
+    UPDATE_PROFILE: '이름표 저장 중 에러:',
     UPLOAD_IMAGE: '이미지 업로드 중 에러:'
 } as const;
