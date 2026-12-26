@@ -54,13 +54,14 @@ export async function proxy(request: NextRequest) {
     const isOnboardingPage = pathname.startsWith('/onboarding');
 
     if (requiresProfile && user && !isOnboardingPage) {
-        const { data: userData } = await supabase
+        const { data: userData, error } = await supabase
             .from('user')
             .select('nickname')
             .eq('user_id', user.id)
             .maybeSingle();
 
-        if (!userData?.nickname) return NextResponse.redirect(new URL('/onboarding/profile-setup', request.url));
+        /* 조회하지 못한 것은 닉네임이 없는 것이 아닙니다. 이미 이름표가 있는 사용자를 돌려보내지 않습니다 */
+        if (!error && !userData?.nickname) return NextResponse.redirect(new URL('/onboarding/profile-setup', request.url));
     }
 
     return response;

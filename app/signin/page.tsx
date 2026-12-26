@@ -9,6 +9,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function SignIn() {
-  return <SignInClient />;
+export default async function SignIn({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
+
+  return <SignInClient hasSocialError={error === 'social'} />;
 }

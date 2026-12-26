@@ -5,8 +5,14 @@ import ResetPasswordRequestForm from '@/components/signin/ResetPasswordRequestFo
 import SignInForm from '@/components/signin/SignInForm';
 import AuthShell from '@/components/shared/AuthShell';
 import Button from '@/components/shared/Button';
+import { FieldError } from '@/components/shared/Field';
 
-export default function SignInClient() {
+export interface ISignInClient {
+  /** 구글이나 카카오 로그인을 마치지 못하고 돌아왔는지 */
+  hasSocialError: boolean;
+}
+
+export default function SignInClient({ hasSocialError }: ISignInClient) {
   const [view, setView] = useState<'signIn' | 'resetRequest' | 'resetSent'>(
     'signIn',
   );
@@ -38,6 +44,13 @@ export default function SignInClient() {
 
   return (
     <AuthShell title="로그인">
+      {hasSocialError && (
+        <div className="-mt-2 pb-5">
+          <FieldError id="social-signin-error">
+            로그인하지 못했습니다. 다시 시도해 주세요.
+          </FieldError>
+        </div>
+      )}
       <SignInForm onResetPasswordAction={() => setView('resetRequest')} />
     </AuthShell>
   );
