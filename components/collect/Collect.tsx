@@ -165,7 +165,7 @@ function useSelectedCafe(cafes: TNearbyCafe[], coords: ICoordinates | null) {
   return { cafe, others, selectCafe };
 }
 
-interface INearbyCafe {
+export interface INearbyCafe {
   state: Extract<TCollectState, 'collectedToday' | 'collectable' | 'away'>;
   cafe: TNearbyCafe;
   others: TNearbyCafe[];
@@ -296,7 +296,7 @@ function SearchByNameButton() {
   );
 }
 
-interface INotice {
+export interface INotice {
   title: string;
   description: string;
   /** 오류. 화면 낭독기가 바로 읽습니다 */

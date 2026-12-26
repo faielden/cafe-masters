@@ -59,7 +59,7 @@ type TPhase = 'idle' | 'locating' | 'saving' | 'playing' | 'revealed';
 type TAttemptKind = 'open' | 'create';
 
 /** 방금 뽑은 카드 */
-interface IDrawnCard extends ICardFace {
+export interface IDrawnCard extends ICardFace {
   id: number;
 }
 

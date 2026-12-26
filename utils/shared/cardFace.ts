@@ -28,14 +28,47 @@ const loadImage = (src: string): Promise<HTMLImageElement> =>
 const getFontFamily = (variable: string): string =>
   getComputedStyle(document.body).getPropertyValue(variable);
 
-/** 재질마다 다른 이름의 색. 화면 카드와 같은 클래스에서 읽습니다 */
-const getNameColor = (material: DrawnMaterial): string => {
-  const probe = document.createElement('i');
-  probe.className = getMaterialClass(material);
-  document.body.append(probe);
-  const { color } = getComputedStyle(probe);
-  probe.remove();
-  return color;
+/**
+ * 이름을 화면 카드의 CSS로 놓아 보고, 브라우저가 나눈 줄과 글자색을 읽습니다
+ * @description 줄을 바꾸는 자리(word-break: keep-all)가 브라우저마다 달라 직접 계산하면 화면 카드와 어긋납니다.
+ */
+const layOutName = (
+  name: string,
+  material: DrawnMaterial,
+  em: number,
+): { lines: string[]; color: string } => {
+  const card = document.createElement('div');
+  card.className = `cafe-card ${getMaterialClass(material)}`;
+  card.style.cssText = `position: fixed; visibility: hidden; font-size: ${em}px`;
+
+  const text = document.createElement('p');
+  text.className = 'cafe-card-name';
+  text.style.webkitLineClamp = 'none';
+  text.textContent = name.trim().replace(/\s+/g, ' ');
+  card.append(text);
+  document.body.append(card);
+
+  const range = document.createRange();
+  const lines: string[] = [];
+  let lineBottom = -Infinity;
+  let offset = 0;
+  for (const letter of text.textContent) {
+    range.setStart(text.firstChild!, offset);
+    offset += letter.length;
+    range.setEnd(text.firstChild!, offset);
+    /* 줄이 바뀐 자리에서는 상자가 두 줄에 하나씩 나올 수 있습니다. 글자는 마지막 상자에 있고,
+       줄 끝의 띄어쓰기는 다음 줄에도 상자가 있어 줄을 가리는 데 쓰지 않습니다 */
+    const box = [...range.getClientRects()].at(-1);
+    if (letter !== ' ' && box && box.top >= lineBottom - em / 2) {
+      lines.push('');
+      lineBottom = box.bottom;
+    }
+    lines[lines.length - 1] += letter;
+  }
+
+  const { color } = getComputedStyle(text);
+  card.remove();
+  return { lines, color };
 };
 
 /** 줄의 위쪽에서 글자의 기준선까지. CSS처럼 글자를 줄 높이의 가운데에 놓습니다 */
@@ -48,56 +81,24 @@ const getBaseline = (
   return (lineHeight - ascent - descent) / 2 + ascent;
 };
 
-/** 끝에 …를 붙이고, 넘치면 글자를 줄입니다 */
-const addEllipsis = (
+/**
+ * 글자를 줄이고 끝에 …를 붙여 그립니다
+ * @description …는 따로 그립니다. 한글에 이어서 그리면 글꼴이 점을 가운데로 올려 화면 카드와 달라집니다.
+ */
+const fillTruncatedText = (
   context: CanvasRenderingContext2D,
   text: string,
+  x: number,
+  y: number,
   maxWidth: number,
-): string => {
+): void => {
   const letters = [...text.trimEnd()];
-  while (
-    letters.length &&
-    context.measureText(`${letters.join('')}…`).width > maxWidth
-  )
-    letters.pop();
-  return `${letters.join('')}…`;
-};
+  const getWidth = () => context.measureText(letters.join('')).width;
+  const ellipsisWidth = context.measureText('…').width;
+  while (letters.length && getWidth() + ellipsisWidth > maxWidth) letters.pop();
 
-/**
- * 이름을 줄로 나눕니다
- * @description CafeCard와 같은 규칙입니다. 띄어쓰기와 붙임표 뒤에서만 줄을 바꾸고(word-break: keep-all),
- * 한 단어가 한 줄보다 길 때만 단어 안에서 자릅니다(overflow-wrap: anywhere).
- */
-const wrapName = (
-  context: CanvasRenderingContext2D,
-  name: string,
-  maxWidth: number,
-): string[] => {
-  const isFit = (line: string) =>
-    context.measureText(line.trimEnd()).width <= maxWidth;
-  const words = name.trim().match(/\S+?(?:-(?=[^\s\d])|\s+|$)/g) ?? [];
-
-  const lines = words.reduce<string[]>(
-    (wrapped, word) => {
-      const line = wrapped[wrapped.length - 1];
-      if (isFit(line + word)) return [...wrapped.slice(0, -1), line + word];
-
-      const next = line ? [...wrapped, ''] : wrapped;
-      for (const letter of word) {
-        if (!isFit(next[next.length - 1] + letter)) next.push('');
-        next[next.length - 1] += letter;
-      }
-      return next;
-    },
-    [''],
-  );
-
-  if (lines.length <= NAME_MAX_LINES) return lines;
-  const shown = lines.slice(0, NAME_MAX_LINES);
-  return [
-    ...shown.slice(0, -1),
-    addEllipsis(context, shown[NAME_MAX_LINES - 1], maxWidth),
-  ];
+  context.fillText(letters.join(''), x, y);
+  context.fillText('…', x + getWidth(), y);
 };
 
 /**
@@ -139,12 +140,16 @@ export const drawCardFace = async ({
   const nameSize = 1.13 * em;
   const nameLineHeight = 1.28 * nameSize;
   const nameLeft = 0.7 * nameSize;
+  const { lines, color } = layOutName(name, material, em);
   context.font = `${nameSize}px ${pixelFont}`;
-  context.fillStyle = getNameColor(material);
+  context.fillStyle = color;
   const nameBaseline = 0.72 * nameSize + getBaseline(context, nameLineHeight);
-  wrapName(context, name, canvas.width - nameLeft * 2).forEach((line, index) =>
-    context.fillText(line, nameLeft, nameBaseline + index * nameLineHeight),
-  );
+  lines.slice(0, NAME_MAX_LINES).forEach((line, index) => {
+    const y = nameBaseline + index * nameLineHeight;
+    const isCut = index === NAME_MAX_LINES - 1 && lines.length > NAME_MAX_LINES;
+    if (!isCut) return context.fillText(line, nameLeft, y);
+    fillTruncatedText(context, line, nameLeft, y, canvas.width - nameLeft * 2);
+  });
 
   /* 띠. 날짜와 지역은 기준선을 맞춥니다 */
   const lineHeight = 1.45;
@@ -182,14 +187,17 @@ export const drawCardFace = async ({
   context.font = placeFont;
   context.letterSpacing = `${-0.01 * placeSize}px`;
   context.fillStyle = '#4b545b';
-  context.textAlign = 'right';
-  context.fillText(
-    context.measureText(place).width > placeMaxWidth
-      ? addEllipsis(context, place, placeMaxWidth)
-      : place,
-    placeRight,
-    bandBaseline,
-  );
+  const placeWidth = context.measureText(place).width;
+  if (placeWidth <= placeMaxWidth)
+    context.fillText(place, placeRight - placeWidth, bandBaseline);
+  else
+    fillTruncatedText(
+      context,
+      place,
+      placeRight - placeMaxWidth,
+      bandBaseline,
+      placeMaxWidth,
+    );
 
   return canvas;
 };
