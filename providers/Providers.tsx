@@ -5,6 +5,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import dynamic from 'next/dynamic';
 import LazyProvider from '@/providers/LazyProvider';
 import { PackOpeningProvider } from '@/components/opening/PackOpeningProvider';
+/* dynamic으로 나누지 않습니다. 서버에서도 그리는 컴포넌트를 나누면 React가 hydration을 다시 할 때
+   useId의 값이 서버와 어긋나, 이름을 id로 잇는 창과 입력칸을 화면 낭독기가 읽지 못합니다 */
+import AppShell from '@/components/shared/shell/AppShell';
 import { usePathMatcher } from '@/hooks/ui/usePathMatcher';
 import { useUIStore } from '@/stores/ui';
 import 'react-toastify/dist/ReactToastify.css';
@@ -13,7 +16,6 @@ const ReactQueryDevtools = dynamic(() => import('@tanstack/react-query-devtools'
 const ToastContainer = dynamic(() => import('react-toastify').then(mod => mod.ToastContainer), { ssr: false });
 /** /test/session의 고정 데이터와 가짜 사용자 */
 const TestSession = dynamic(() => import('@/app/test/session/TestSession'), { ssr: false });
-const AppShell = dynamic(() => import('@/components/shared/shell/AppShell'));
 
 /** 재설계 전의 앱이 남긴 항목. mapStore에는 마지막으로 본 카페의 좌표가 들어 있습니다 */
 const LEGACY_STORAGE_KEYS = ['mapStore', 'searchResultStore', 'filterStore'];
