@@ -51,13 +51,15 @@ export const getCardDate = ({
 }: Pick<ISupabaseCollectionCafe, 'drawn_at' | 'created_at'>): string =>
   drawn_at ?? created_at;
 
-/** 오늘(KST) 뽑은 카드인지. 같은 카페는 하루에 한 번만 뽑을 수 있습니다 */
-export const isDrawnToday = ({
-  drawn_at,
-}: Pick<ISupabaseCollectionCafe, 'drawn_at'>): boolean =>
-  !!drawn_at &&
-  formatCollectedDate(drawn_at) ===
-    formatCollectedDate(new Date().toISOString());
+/**
+ * 오늘(KST) 뽑은 카드인지. 같은 카페는 하루에 한 번만 뽑을 수 있습니다
+ * @description 안에서 시각을 읽으면 React Compiler가 결과를 기억해 자정이 지나도 바뀌지 않습니다.
+ * @param today useToday의 값
+ */
+export const isDrawnToday = (
+  { drawn_at }: Pick<ISupabaseCollectionCafe, 'drawn_at'>,
+  today: string,
+): boolean => !!drawn_at && formatCollectedDate(drawn_at) === today;
 
 /** 짧은 시·도 이름. 강원특별자치도 → 강원, 서울특별시 → 서울 */
 export const formatProvince = (address: string): string =>
