@@ -223,7 +223,6 @@ recommendation {
 user {
     user_id: UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
     admin: BOOLEAN NOT NULL DEFAULT false,
-    gender: VARCHAR NOT NULL DEFAULT false,
     nickname: VARCHAR NOT NULL DEFAULT false,
     created_at: TIMESTAMPTZ DEFAULT NOW()
 };
