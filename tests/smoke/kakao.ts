@@ -35,7 +35,7 @@ const skipAsUnreachable = (unfinished: Request[]): void => {
 
 /**
  * 카카오로 나간 요청을 지켜보고, 지도가 뜨지 않은 이유를 판정합니다
- * @description page.goto보다 먼저 부릅니다.
+ * @description 부른 후에 나간 요청만 봅니다. page.goto나 검색처럼 요청이 나가는 동작보다 먼저 부릅니다.
  */
 export const watchKakao = (page: Page) => {
   const cspViolations: string[] = [];
@@ -50,6 +50,11 @@ export const watchKakao = (page: Page) => {
   });
   page.on('request', request => unfinished.add(request));
   page.on('requestfinished', request => unfinished.delete(request));
+  /* 지도를 옮기거나 화면을 떠날 때 브라우저가 취소한 요청은 연결 문제가 아닙니다 */
+  page.on('requestfailed', request => {
+    if (request.failure()?.errorText === 'net::ERR_ABORTED')
+      unfinished.delete(request);
+  });
   page.on('response', response => {
     if (
       response.status() >= 400 &&
@@ -86,7 +91,7 @@ export const watchKakao = (page: Page) => {
       if (kakao.length) skipAsUnreachable(kakao);
 
       throw new Error(
-        `카카오 지도가 준비되지 않음. 받지 못한 요청: ${summarize(pending) || '없음'}`,
+        `지도나 검색 결과가 나오지 않음. 받지 못한 요청: ${summarize(pending) || '없음'}`,
       );
     }
   };

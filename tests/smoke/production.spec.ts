@@ -10,7 +10,9 @@ import { watchKakao } from '@/tests/smoke/kakao';
 /* 카카오가 답하지 않으면 load가 오지 않아, 이유를 나누기 전에 시간 초과로 실패합니다 */
 const GOTO_OPTIONS = { waitUntil: 'domcontentloaded' } as const;
 
-test('옛 검색 주소가 새 화면으로 이어지고 지도가 뜬다', async ({ page }) => {
+test('옛 검색 주소가 새 화면으로 이어지고 지도와 장소 검색이 동작한다', async ({
+  page,
+}) => {
   const kakao = watchKakao(page);
 
   await page.goto('/search', GOTO_OPTIONS);
@@ -24,7 +26,11 @@ test('옛 검색 주소가 새 화면으로 이어지고 지도가 뜬다', asyn
     ),
   );
 
-  /* 이름으로 찾기 화면이 생기면 여기에서 검색 결과를 확인합니다 */
+  /* 지도에서 멈춘 요청을 검색이 실패한 이유로 보지 않도록 새로 지켜봅니다 */
+  const search = watchKakao(page);
+  await page.getByRole('textbox', { name: '카페 이름' }).fill('성수 카페');
+  await page.keyboard.press('Enter');
+  await search.waitFor(() => !!document.querySelector('li button'));
 
   expect(kakao.cspViolations).toEqual([]);
 });
