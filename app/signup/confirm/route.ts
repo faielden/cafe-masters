@@ -11,5 +11,6 @@ export async function GET(request: Request) {
     if (!error) return NextResponse.redirect(`${requestUrl.origin}/main`);
   }
 
-  return NextResponse.redirect(`${requestUrl.origin}/signup`);
+  /* 다른 기기에서 열면 여기서 로그인할 수는 없지만 이메일 인증은 끝나 있습니다 */
+  return NextResponse.redirect(`${requestUrl.origin}/signin?error=confirm`);
 }

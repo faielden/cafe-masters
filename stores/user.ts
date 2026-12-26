@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Session } from '@supabase/supabase-js';
-import { Tier } from '@/types/shared/tier';
+import type { AvatarKey } from '@/types/supabase/user';
+import { DEFAULT_AVATAR } from '@/utils/constants/avatars';
 
 interface IUserStore {
   // 인증 상태
@@ -13,8 +14,7 @@ interface IUserStore {
   userId: string;
   userEmail: string;
   userNickname: string | null;
-  userGender: 'male' | 'female' | null;
-  userTier: Tier;
+  userAvatar: AvatarKey;
   isAdmin: boolean;
 
   // 인증 액션
@@ -25,8 +25,7 @@ interface IUserStore {
   setUserId: (userId: string) => void;
   setUserEmail: (userEmail: string) => void;
   setUserNickname: (nickname: string | null) => void;
-  setUserGender: (gender: 'male' | 'female' | null) => void;
-  setUserTier: (userTier: Tier) => void;
+  setUserAvatar: (avatar: AvatarKey) => void;
   setIsAdmin: (isAdmin: boolean) => void;
 
   // 유저 정보 초기화
@@ -44,8 +43,7 @@ export const useUserStore = create<IUserStore>()(
       userId: '',
       userEmail: '',
       userNickname: null,
-      userGender: null,
-      userTier: 'BEGINNER',
+      userAvatar: DEFAULT_AVATAR,
       isAdmin: false,
 
       // 인증 설정
@@ -56,8 +54,7 @@ export const useUserStore = create<IUserStore>()(
       setUserId: userId => set({ userId }),
       setUserEmail: userEmail => set({ userEmail }),
       setUserNickname: nickname => set({ userNickname: nickname }),
-      setUserGender: gender => set({ userGender: gender }),
-      setUserTier: userTier => set({ userTier }),
+      setUserAvatar: avatar => set({ userAvatar: avatar }),
       setIsAdmin: isAdmin => set({ isAdmin }),
 
       // 유저 정보 초기화 (로그아웃 시 사용)
@@ -66,8 +63,7 @@ export const useUserStore = create<IUserStore>()(
         userId: '',
         userEmail: '',
         userNickname: null,
-        userGender: null,
-        userTier: 'BEGINNER',
+        userAvatar: DEFAULT_AVATAR,
         isAdmin: false,
       }),
     }),
@@ -78,8 +74,7 @@ export const useUserStore = create<IUserStore>()(
         userId: state.userId,
         userEmail: state.userEmail,
         userNickname: state.userNickname,
-        userGender: state.userGender,
-        userTier: state.userTier,
+        userAvatar: state.userAvatar,
         isAdmin: state.isAdmin,
       }),
     },

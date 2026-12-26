@@ -12,18 +12,12 @@ export function useSignIn() {
 
   const signIn = useMutation({
     mutationFn: async ({ email, password }: { email: string; password: string }) => {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
 
-      return { session: data.session, error };
+      if (error) throw error;
     },
 
-    onSuccess: async result => {
-      if (result.error) {
-        const errorMessage = getAuthErrorMessage(result.error);
-        toast.error(errorMessage);
-        return;
-      }
-
+    onSuccess: async () => {
       await supabase.auth.refreshSession();
       router.replace('/main');
     },
@@ -34,5 +28,6 @@ export function useSignIn() {
     },
   });
 
-  return { signIn: signIn.mutate, isPending: signIn.isPending };
+  /* 끝난 후에도 화면이 바뀔 때까지 막습니다 */
+  return { signIn: signIn.mutate, isPending: signIn.isPending || signIn.isSuccess };
 }
