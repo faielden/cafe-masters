@@ -23,6 +23,8 @@
   --cta-ink: #ede6d0;
   /* 포켓 위에서는 대비가 4.5에 못 미치므로 오류 문구를 두지 않습니다 */
   --danger: oklch(48% .17 25);
+  /* 개봉 화면의 바탕. 다크에서는 남색 팩이 묻히지 않게 한 단계 밝습니다 */
+  --stage: var(--ground);
 
   /* 포켓의 테두리 빛, 반사의 세기, 안쪽 그늘 (app/card-styles.css) */
   --pocket-rim: rgba(255, 255, 255, .9);
@@ -45,6 +47,7 @@
   --cta: #ede6d0;
   --cta-ink: #1c2233;
   --danger: oklch(76% .13 25);
+  --stage: oklch(33% .042 268);
 
   --pocket-rim: rgba(255, 255, 255, .3);
   --pocket-shine: .17;
@@ -64,6 +67,7 @@
   --color-cta: var(--cta);
   --color-cta-ink: var(--cta-ink);
   --color-danger: var(--danger);
+  --color-stage: var(--stage);
 
   /* 아래에서 올라오는 창 (BottomSheet) */
   --animate-sheet-up: sheet-up .22s ease-out;

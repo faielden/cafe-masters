@@ -1,38 +1,46 @@
 'use client';
 
-import { Suspense, useRef, type UIEvent } from 'react';
+import { Suspense, useEffect, useRef, type UIEvent } from 'react';
 import { Canvas, invalidate } from '@react-three/fiber';
 import { AgXToneMapping } from 'three';
 import PackScene from '@/components/opening/PackScene';
-import { ErrorBoundaryWrapper } from '@/components/shared/ErrorBoundaryWrapper';
-import type { DrawnMaterial } from '@/utils/shared/material';
+import { cn } from '@/lib/cn';
+import type { ICardFace } from '@/utils/shared/cardFace';
 
 export interface IPackOpeningViewer {
-  /** 서버가 뽑은 재질. 카드 앞면을 이 재질로 교체합니다 */
-  material: DrawnMaterial;
-  /** 진행도 100% 도달, 스킵, 로드 실패 시 1회 호출됩니다 */
-  onComplete: () => void;
+  /** 서버가 뽑은 카드. 3D 카드의 앞면에 그립니다 */
+  card: ICardFace;
+  /** 팩과 카드 면이 준비됐는지. 그 전에는 스크롤을 막습니다 */
+  isReady: boolean;
+  /** 팩과 카드 면을 화면에 처음 그린 후 1회 */
+  onReadyAction: () => void;
+  /** 스크롤할 때마다. 처음으로 되돌리면 false입니다 */
+  onTearAction: (isTearing: boolean) => void;
+  /** 끝까지 뜯었을 때 1회 */
+  onCompleteAction: () => void;
 }
 
 /**
  * 카드팩 개봉 뷰어
  * @description 스크롤 진행도가 곧 애니메이션 프레임입니다. 진행도의 출처는 스크롤 위치 하나뿐이고
- * ref로만 다뤄 리렌더가 없습니다. 스크롤할 때만 invalidate()하므로 손을 떼면 렌더도 멈춥니다.
- * 건너뛰기는 버튼으로만 합니다. 화면 탭으로 건너뛰면 실수 탭에 연출이 끝나 버립니다.
+ * ref로만 다룹니다. 스크롤할 때만 invalidate()하므로 손을 떼면 렌더도 멈춥니다.
+ * 안내, 건너뛰기, 닫기, 불러오기 실패는 이 청크를 받지 못해도 동작해야 하므로 OpeningStage가 맡습니다.
  */
 export default function PackOpeningViewer({
-  material,
-  onComplete,
+  card,
+  isReady,
+  onReadyAction,
+  onTearAction,
+  onCompleteAction,
 }: IPackOpeningViewer) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef(0);
-  const completedRef = useRef(false);
+  const isCompletedRef = useRef(false);
 
-  const complete = () => {
-    if (completedRef.current) return;
-    completedRef.current = true;
-    onComplete();
-  };
+  /* 방향키와 스페이스로도 뜯을 수 있게 합니다 */
+  useEffect(() => {
+    if (isReady) scrollRef.current?.focus({ preventScroll: true });
+  }, [isReady]);
 
   const handleScroll = (event: UIEvent<HTMLDivElement>) => {
     const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
@@ -44,42 +52,39 @@ export default function PackOpeningViewer({
         : Math.min(Math.max(scrollTop / scrollable, 0), 1);
     progressRef.current = progress;
     invalidate();
-    if (progress === 1) complete();
-  };
+    onTearAction(progress > 0);
 
-  /* 스크롤을 끝으로 보냅니다. 진행도는 handleScroll이 스크롤 위치에서 다시 계산합니다 */
-  const handleSkip = () =>
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+    if (progress < 1 || isCompletedRef.current) return;
+    isCompletedRef.current = true;
+    onCompleteAction();
+  };
 
   return (
     <div
       ref={scrollRef}
-      className="relative size-full overflow-y-auto overscroll-contain"
+      role="region"
+      aria-label="팩 뜯기"
+      tabIndex={0}
+      className={cn(
+        'relative size-full overscroll-contain outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-hair',
+        isReady ? 'overflow-y-auto' : 'overflow-hidden',
+      )}
       onScroll={handleScroll}
     >
       <div className="sticky top-0 h-full">
-        <ErrorBoundaryWrapper
-          featureName="PackOpeningViewer"
-          message="개봉 연출을 불러오지 못했습니다."
-          onError={complete}
+        <Canvas
+          frameloop="demand"
+          dpr={[1, 2]}
+          onCreated={({ gl }) => (gl.toneMapping = AgXToneMapping)}
         >
-          <Canvas
-            frameloop="demand"
-            dpr={[1, 2]}
-            onCreated={({ gl }) => (gl.toneMapping = AgXToneMapping)}
-          >
-            <Suspense fallback={null}>
-              <PackScene material={material} progressRef={progressRef} />
-            </Suspense>
-          </Canvas>
-        </ErrorBoundaryWrapper>
-        <button
-          type="button"
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-white/15 px-3 py-1.5 text-sm text-white hover:cursor-pointer"
-          onClick={handleSkip}
-        >
-          건너뛰기
-        </button>
+          <Suspense fallback={null}>
+            <PackScene
+              card={card}
+              progressRef={progressRef}
+              onReadyAction={onReadyAction}
+            />
+          </Suspense>
+        </Canvas>
       </div>
       <div className="h-[220vh]" aria-hidden />
     </div>

@@ -19,6 +19,8 @@ import {
   useCreateCollectionCafe,
   useOpenCollectionCafe,
 } from '@/hooks/supabase/collection';
+import { closeOverlay, openOverlay } from '@/hooks/ui/useOverlay';
+import { APP_PATHS } from '@/lib/paths';
 import { collectionCafeQuery } from '@/queries/supabase/collection';
 import { isWithinRadius, type ICoordinates } from '@/utils/shared/geo';
 import { PLACE_PROVIDER } from '@/utils/constants/place';
@@ -28,7 +30,9 @@ import {
   TOAST_SUCCESS,
   TOAST_WARN,
 } from '@/utils/constants/messages';
+import type { ICardFace } from '@/utils/shared/cardFace';
 import type { DrawnMaterial } from '@/utils/shared/material';
+import { pushPath, replacePath } from '@/utils/shared/navigation';
 import PackOpeningModal from '@/components/opening/PackOpeningModal';
 
 /** 개봉할 미개봉 카드. 좌표는 서버가 다시 검증하며 여기서는 빠른 안내에만 씁니다 */
@@ -51,14 +55,23 @@ export interface ICollectTarget {
   coordY: number;
 }
 
-type TPhase = 'idle' | 'locating' | 'saving' | 'playing';
+type TPhase = 'idle' | 'locating' | 'saving' | 'playing' | 'revealed';
 type TAttemptKind = 'open' | 'create';
+
+/** 방금 뽑은 카드 */
+interface IDrawnCard extends ICardFace {
+  id: number;
+}
 
 /** 진행 중인 시도. 늦게 온 응답이 다른 사용자·다른 화면에 반영되지 않도록 시작 시점을 기억합니다 */
 interface IAttempt {
   kind: TAttemptKind;
   userId: string;
   pathname: string;
+  /** 위치를 재는 동안 창을 여닫았는지 보는 값 */
+  search: string;
+  /** 결과 화면이 뜰 때 시작한 다시 읽기. 성공하면 true입니다 */
+  refreshing?: Promise<boolean>;
 }
 
 interface IPackOpeningContext {
@@ -66,8 +79,9 @@ interface IPackOpeningContext {
   busyKey: string | null;
   /** 진행 중인 대상에 띄울 문구 */
   busyLabel: string | null;
+  /** 미개봉 팩을 눌렀을 때. 열 수 없으면 이유를 보여 주는 창(SealedPackSheet)을 띄웁니다 */
   openCard: (card: IOpenTarget) => void;
-  /** 지금 있는 카페의 수집 */
+  /** 지금 있는 카페의 수집. 위치를 얻지 못하거나 200m 밖이면 저장하지 않습니다 */
   collectCafe: (cafe: ICollectTarget) => void;
   /** 미개봉 팩으로 담기. 위치를 재지 않고 항상 미개봉으로 저장합니다 */
   saveSealedPack: (cafe: ICollectTarget) => void;
@@ -78,15 +92,27 @@ const PackOpeningContext = createContext<IPackOpeningContext | null>(null);
 export const getCardBusyKey = (id: number) => `card-${id}`;
 export const getPlaceBusyKey = (placeId: string | number) => `place-${placeId}`;
 
-const BUSY_LABEL: Record<TAttemptKind, Record<'locating' | 'saving', string>> = {
+const BUSY_LABEL: Record<
+  TAttemptKind,
+  Record<'locating' | 'saving', string>
+> = {
   open: { locating: '위치 확인 중…', saving: '개봉 준비 중…' },
   create: { locating: '위치 확인 중…', saving: '수집 중…' },
 };
 
+const getOverlayInAddress = () =>
+  new URLSearchParams(window.location.search).get('overlay');
+
+/** 알림은 창 뒤에 가려지므로 먼저 닫습니다. 그사이 사용자가 연 다른 창은 그대로 둡니다 */
+const closeSealedSheet = () => {
+  if (getOverlayInAddress() === 'sealed') closeOverlay();
+};
+
 /**
  * 카드 개봉·1탭 수집의 공통 소유자
- * @description 앱 전체에서 한 번에 한 시도만 진행합니다. 저장은 모달을 열기 전에 끝나고,
- * 모달의 완료는 저장 결과를 화면에 반영하는 신호일 뿐입니다. 캐시는 완료 시점에 한 번만 무효화합니다.
+ * @description 앱 전체에서 한 번에 한 시도만 진행합니다. 저장은 개봉 창을 열기 전에 끝나고,
+ * 개봉 창은 저장된 결과를 보여 줄 뿐입니다. 목록은 결과 화면이 뜰 때, 그 전에 닫으면 닫을 때 한 번만 다시 읽습니다.
+ * 개봉 창은 주소의 overlay=opening과 함께 열리고 닫힙니다. 랜딩에서도 떠 있어 useOverlay 훅은 쓰지 않습니다.
  */
 export function PackOpeningProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
@@ -100,7 +126,7 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<TPhase>('idle');
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [kind, setKind] = useState<TAttemptKind>('open');
-  const [material, setMaterial] = useState<DrawnMaterial | null>(null);
+  const [drawnCard, setDrawnCard] = useState<IDrawnCard | null>(null);
 
   const attemptRef = useRef<IAttempt | null>(null);
   const userIdRef = useRef(userId);
@@ -111,7 +137,7 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
     pathnameRef.current = pathname;
   }, [userId, pathname]);
 
-  /** 시작한 뒤 사용자나 화면이 바뀌었으면 결과를 보여 주지 않습니다 */
+  /** 시작한 후 사용자나 화면이 바뀌었으면 결과를 보여 주지 않습니다 */
   const isCurrent = useCallback(
     (attempt: IAttempt) =>
       attemptRef.current === attempt &&
@@ -120,22 +146,37 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  /** 저장하기 전에는 창을 닫거나 다른 창을 연 것도 그만둔 것으로 봅니다 */
+  const isWaiting = useCallback(
+    (attempt: IAttempt) =>
+      isCurrent(attempt) && window.location.search === attempt.search,
+    [isCurrent],
+  );
+
   const reset = useCallback(() => {
     attemptRef.current = null;
     setPhase('idle');
     setBusyKey(null);
-    setMaterial(null);
+    setDrawnCard(null);
   }, []);
 
-  /** 저장 결과를 다시 읽습니다. 다시 읽기 실패는 저장 실패가 아니므로 안내만 합니다 */
-  const refreshCollection = useCallback(
+  /** 목록을 다시 읽습니다. 성공했는지를 돌려줍니다 */
+  const readCollection = useCallback(
     async (targetUserId: string) => {
       const queryKey = collectionCafeQuery.all(targetUserId);
       await queryClient.invalidateQueries({ queryKey });
-      if (queryClient.getQueryState(queryKey)?.status === 'error')
-        toast.warning(TOAST_WARN.REFETCH_AFTER_SAVE);
+      return queryClient.getQueryState(queryKey)?.status !== 'error';
     },
     [queryClient],
+  );
+
+  /** 저장 결과를 화면에 반영합니다. 다시 읽기 실패는 저장 실패가 아니므로 안내만 합니다 */
+  const refreshCollection = useCallback(
+    async ({ userId: targetUserId, refreshing }: IAttempt) => {
+      const isRefreshed = await (refreshing ?? readCollection(targetUserId));
+      if (!isRefreshed) toast.warning(TOAST_WARN.REFETCH_AFTER_SAVE);
+    },
+    [readCollection],
   );
 
   /** 진입 함수가 렌더 값을 붙잡지 않도록 사용자·경로는 ref에서 읽습니다 */
@@ -146,6 +187,7 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
         kind: attemptKind,
         userId: userIdRef.current,
         pathname: pathnameRef.current,
+        search: window.location.search,
       };
       attemptRef.current = attempt;
       setKind(attemptKind);
@@ -156,129 +198,189 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const play = useCallback((drawn: DrawnMaterial) => {
-    setMaterial(drawn);
-    setPhase('playing');
-  }, []);
+  /** 날짜는 담은 날이 아니라 방금 뽑은 날입니다 */
+  const play = useCallback(
+    (
+      { id, name, address }: Pick<IDrawnCard, 'id' | 'name' | 'address'>,
+      material: DrawnMaterial,
+    ) => {
+      const date = new Date().toISOString();
+      setDrawnCard({ id, name, address, date, material });
+      setPhase('playing');
+      openOverlay('opening');
+    },
+    [],
+  );
 
-  const openCard = useCallback(async (card: IOpenTarget) => {
-    const attempt = begin('open', getCardBusyKey(card.id));
-    if (!attempt) return;
+  const openCard = useCallback(
+    async (card: IOpenTarget) => {
+      if (attemptRef.current) return;
 
-    const userCoords = await locate();
-    if (!isCurrent(attempt)) return reset();
-    if (!userCoords) {
-      toast.warning(TOAST_WARN.LOCATION_UNAVAILABLE);
-      return reset();
-    }
-    /* 서버도 저장된 카드 좌표로 다시 판정합니다. 여기서는 헛걸음 요청만 줄입니다 */
-    if (!isWithinRadius(userCoords, { lat: card.coordY, lng: card.coordX })) {
-      toast.warning(TOAST_WARN.OPEN_OUT_OF_RADIUS);
-      return reset();
-    }
+      /* 이유를 보여 주기 전에는 권한 창을 띄우지 않습니다 */
+      const { status, hasAllowed } = useLocationStore.getState();
+      if (!hasAllowed && status === 'idle')
+        return openOverlay('sealed', String(card.id));
 
-    setPhase('saving');
-    let drawn: DrawnMaterial | null;
-    try {
-      drawn = await openCollectionCafe({ id: card.id, userCoords });
-    } catch (error) {
-      /* 다른 탭에서 먼저 개봉했을 수도 있으니 실제 상태를 다시 읽습니다. 재추첨하지 않습니다 */
-      console.error(CONSOLE_ERROR.OPEN_COLLECTION_CAFE, error);
-      toast.error(TOAST_ERROR.OPEN_COLLECTION);
-      reset();
-      void refreshCollection(attempt.userId);
-      return;
-    }
+      const attempt = begin('open', getCardBusyKey(card.id));
+      if (!attempt) return;
 
-    if (drawn === null) {
-      toast.warning(TOAST_WARN.DAILY_DRAW_LIMIT);
-      return reset();
-    }
-    if (!isCurrent(attempt)) {
-      reset();
-      void refreshCollection(attempt.userId);
-      return;
-    }
-    play(drawn);
-  }, [begin, locate, isCurrent, reset, refreshCollection, openCollectionCafe, play]);
+      const userCoords = await locate();
+      if (!isWaiting(attempt)) return reset();
+      /* 창의 내용은 지금 위치에 따라 정해집니다. 서버도 저장된 카드 좌표로 다시 판정합니다 */
+      if (
+        !userCoords ||
+        !isWithinRadius(userCoords, { lat: card.coordY, lng: card.coordX })
+      ) {
+        reset();
+        return openOverlay('sealed', String(card.id));
+      }
+
+      setPhase('saving');
+      let drawn: DrawnMaterial | null;
+      try {
+        drawn = await openCollectionCafe({ id: card.id, userCoords });
+      } catch (error) {
+        /* 다른 탭에서 먼저 개봉했을 수도 있으니 실제 상태를 다시 읽습니다. 재추첨하지 않습니다 */
+        console.error(CONSOLE_ERROR.OPEN_COLLECTION_CAFE, error);
+        closeSealedSheet();
+        toast.error(TOAST_ERROR.OPEN_COLLECTION);
+        reset();
+        void refreshCollection(attempt);
+        return;
+      }
+
+      if (drawn === null) {
+        closeSealedSheet();
+        toast.warning(TOAST_WARN.DAILY_DRAW_LIMIT);
+        return reset();
+      }
+      if (!isCurrent(attempt)) {
+        reset();
+        void refreshCollection(attempt);
+        return;
+      }
+      play(card, drawn);
+    },
+    [
+      begin,
+      locate,
+      isWaiting,
+      isCurrent,
+      reset,
+      refreshCollection,
+      openCollectionCafe,
+      play,
+    ],
+  );
 
   /** 위치를 함께 보내면 서버가 거리를 판정해 재질을 정하고, 없으면 미개봉으로 저장합니다 */
-  const save = useCallback(async (attempt: IAttempt, cafe: ICollectTarget, userCoords: ICoordinates | null) => {
-    setPhase('saving');
-    let created: Awaited<ReturnType<typeof createCollectionCafe>>;
-    try {
-      created = await createCollectionCafe({
-        cafe: {
-          place_provider: PLACE_PROVIDER,
-          place_id: String(cafe.placeId),
-          name: cafe.name,
-          address: cafe.address,
-          coordX: cafe.coordX,
-          coordY: cafe.coordY,
-          image: null,
-          ratings: 0,
-          categories: JSON.stringify([]),
-          comment: '',
-          eaten_menus: '',
-        },
-        userCoords,
-      });
-    } catch (error) {
-      /* 저장됐는데 응답만 잃었을 수 있습니다. 다시 INSERT하지 않고 목록을 다시 읽습니다 */
-      console.error(CONSOLE_ERROR.CREATE_COLLECTION_CAFE, error);
-      toast.warning(TOAST_WARN.COLLECT_RESULT_UNKNOWN);
-      reset();
-      void refreshCollection(attempt.userId);
-      return;
-    }
+  const save = useCallback(
+    async (
+      attempt: IAttempt,
+      cafe: ICollectTarget,
+      userCoords: ICoordinates | null,
+    ) => {
+      setPhase('saving');
+      let created: Awaited<ReturnType<typeof createCollectionCafe>>;
+      try {
+        created = await createCollectionCafe({
+          cafe: {
+            place_provider: PLACE_PROVIDER,
+            place_id: String(cafe.placeId),
+            name: cafe.name,
+            address: cafe.address,
+            coordX: cafe.coordX,
+            coordY: cafe.coordY,
+            image: null,
+            ratings: 0,
+            categories: JSON.stringify([]),
+            comment: '',
+            eaten_menus: '',
+          },
+          userCoords,
+        });
+      } catch (error) {
+        /* 저장됐는데 응답만 잃었을 수 있습니다. 다시 INSERT하지 않고 목록을 다시 읽습니다 */
+        console.error(CONSOLE_ERROR.CREATE_COLLECTION_CAFE, error);
+        toast.warning(TOAST_WARN.COLLECT_RESULT_UNKNOWN);
+        reset();
+        void refreshCollection(attempt);
+        return;
+      }
 
-    if (created === null) {
-      toast.warning(TOAST_WARN.DAILY_DRAW_LIMIT);
-      return reset();
-    }
-    /* 담아 둔 미개봉 카드를 대신 개봉했으면 카드 수는 그대로이고 안내도 개봉으로 합니다 */
-    const resultKind: TAttemptKind = created.isNew ? 'create' : 'open';
+      if (created === null) {
+        toast.warning(TOAST_WARN.DAILY_DRAW_LIMIT);
+        return reset();
+      }
+      /* 담아 둔 미개봉 카드를 대신 개봉했으면 카드 수는 그대로이고 안내도 개봉으로 합니다 */
+      const resultKind: TAttemptKind = created.isNew ? 'create' : 'open';
 
-    if (created.material === null || !isCurrent(attempt)) {
-      const isSameUser = userIdRef.current === attempt.userId;
-      reset();
-      void refreshCollection(attempt.userId);
-      if (isSameUser)
-        toast.success(
-          created.material === null
-            ? TOAST_SUCCESS.UNOPENED_COLLECTION
-            : resultKind === 'create'
-              ? TOAST_SUCCESS.CREATE_COLLECTION
-              : TOAST_SUCCESS.OPEN_COLLECTION,
-        );
-      return;
-    }
-    attemptRef.current = { ...attempt, kind: resultKind };
-    play(created.material);
-  }, [isCurrent, reset, refreshCollection, createCollectionCafe, play]);
+      if (created.material === null || !isCurrent(attempt)) {
+        const isSameUser = userIdRef.current === attempt.userId;
+        reset();
+        void refreshCollection(attempt);
+        if (isSameUser)
+          toast.success(
+            created.material === null
+              ? TOAST_SUCCESS.UNOPENED_COLLECTION
+              : resultKind === 'create'
+                ? TOAST_SUCCESS.CREATE_COLLECTION
+                : TOAST_SUCCESS.OPEN_COLLECTION,
+          );
+        return;
+      }
+      attemptRef.current = { ...attempt, kind: resultKind };
+      play({ ...cafe, id: created.id }, created.material);
+    },
+    [isCurrent, reset, refreshCollection, createCollectionCafe, play],
+  );
 
-  const collectCafe = useCallback(async (cafe: ICollectTarget) => {
-    const attempt = begin('create', getPlaceBusyKey(cafe.placeId));
-    if (!attempt) return;
+  const collectCafe = useCallback(
+    async (cafe: ICollectTarget) => {
+      const attempt = begin('create', getPlaceBusyKey(cafe.placeId));
+      if (!attempt) return;
 
-    /* 위치를 얻지 못해도 미개봉 카드로 저장합니다 */
-    const userCoords = await locate();
-    if (!isCurrent(attempt)) return reset();
+      /* 저장하지 않은 이유만 알립니다. 화면은 새로 잰 위치에 맞춰 저절로 바뀝니다 */
+      const userCoords = await locate();
+      if (!isWaiting(attempt)) return reset();
+      if (!userCoords) {
+        toast.warning(TOAST_WARN.COLLECT_WITHOUT_LOCATION);
+        return reset();
+      }
+      if (!isWithinRadius(userCoords, { lat: cafe.coordY, lng: cafe.coordX })) {
+        toast.warning(TOAST_WARN.COLLECT_OUT_OF_RADIUS);
+        return reset();
+      }
 
-    await save(attempt, cafe, userCoords);
-  }, [begin, locate, isCurrent, reset, save]);
+      await save(attempt, cafe, userCoords);
+    },
+    [begin, locate, isWaiting, reset, save],
+  );
 
-  const saveSealedPack = useCallback(async (cafe: ICollectTarget) => {
-    const attempt = begin('create', getPlaceBusyKey(cafe.placeId));
-    if (attempt) await save(attempt, cafe, null);
-  }, [begin, save]);
+  const saveSealedPack = useCallback(
+    async (cafe: ICollectTarget) => {
+      const attempt = begin('create', getPlaceBusyKey(cafe.placeId));
+      if (attempt) await save(attempt, cafe, null);
+    },
+    [begin, save],
+  );
 
-  /** 연출 끝·건너뛰기·닫기·Esc가 겹쳐도 한 번만 처리합니다 */
-  const complete = useCallback(() => {
+  /** 결과 화면으로 넘어갑니다. 다음 화면에 새 카드가 이미 있도록 목록을 바로 다시 읽습니다 */
+  const reveal = useCallback(() => {
+    const attempt = attemptRef.current;
+    if (!attempt || attempt.refreshing) return;
+    attempt.refreshing = readCollection(attempt.userId);
+    setPhase('revealed');
+  }, [readCollection]);
+
+  /** 닫기·Esc·뒤로 가기가 겹쳐도 한 번만 처리합니다. 결과 화면까지 봤으면 저장 안내를 하지 않습니다 */
+  const closeOpening = useCallback(() => {
     const attempt = attemptRef.current;
     if (!attempt) return;
     reset();
-    void refreshCollection(attempt.userId);
+    closeOverlay();
+    void refreshCollection(attempt);
+    if (attempt.refreshing) return;
     toast.success(
       attempt.kind === 'create'
         ? TOAST_SUCCESS.CREATE_COLLECTION
@@ -286,12 +388,32 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
     );
   }, [reset, refreshCollection]);
 
-  /* 모달이 화면을 덮고 있어 연출 중에 화면이 바뀌는 길은 뒤로 가기뿐입니다. 저장 결과만 반영하고 닫습니다 */
+  /* 결과 화면에서 나갈 때는 개봉 창의 기록이 다음 화면으로 바뀝니다. 뒤로 가도 개봉 창이 나오지 않습니다 */
+  const handlePlace = () => {
+    replacePath(APP_PATHS.COLLECTION);
+    closeOpening();
+  };
+
+  const handleRecord = () => {
+    if (!drawnCard) return;
+    replacePath(APP_PATHS.COLLECTION_DETAIL(drawnCard.id));
+    pushPath(APP_PATHS.COLLECTION_RECORD(drawnCard.id));
+    closeOpening();
+  };
+
+  /* 뒤로 가면 주소에서 overlay=opening이 빠집니다. 새로고침이나 앞으로 가기로 주소에만 남았으면 뺍니다 */
+  const isOpened = phase === 'playing' || phase === 'revealed';
   useEffect(() => {
-    if (phase !== 'playing') return;
-    window.addEventListener('popstate', complete);
-    return () => window.removeEventListener('popstate', complete);
-  }, [phase, complete]);
+    const followAddress = () => {
+      const isInAddress = getOverlayInAddress() === 'opening';
+      if (isInAddress && !isOpened) closeOverlay();
+      if (!isInAddress && isOpened) closeOpening();
+    };
+
+    followAddress();
+    window.addEventListener('popstate', followAddress);
+    return () => window.removeEventListener('popstate', followAddress);
+  }, [isOpened, closeOpening]);
 
   const busyLabel =
     phase === 'locating' || phase === 'saving' ? BUSY_LABEL[kind][phase] : null;
@@ -305,8 +427,12 @@ export function PackOpeningProvider({ children }: { children: ReactNode }) {
     <PackOpeningContext.Provider value={value}>
       {children}
       <PackOpeningModal
-        material={phase === 'playing' ? material : null}
-        onCloseAction={complete}
+        card={drawnCard}
+        isRevealed={phase === 'revealed'}
+        onRevealAction={reveal}
+        onCloseAction={closeOpening}
+        onPlaceAction={handlePlace}
+        onRecordAction={handleRecord}
       />
     </PackOpeningContext.Provider>
   );

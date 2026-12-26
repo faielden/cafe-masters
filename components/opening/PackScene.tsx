@@ -5,25 +5,25 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { invalidate, useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import {
   AnimationMixer,
+  CanvasTexture,
   LoopOnce,
   MeshStandardMaterial,
   Object3D,
   PerspectiveCamera,
   PMREMGenerator,
   SRGBColorSpace,
-  Texture,
-  TextureLoader,
   Vector3,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { IMAGE_PATHS } from '@/lib/paths';
-import type { DrawnMaterial } from '@/utils/shared/material';
+import { drawCardFace, type ICardFace } from '@/utils/shared/cardFace';
 
 /** Blender 카메라의 종횡비. 이보다 좁은 화면에서는 가로 화각을 이 기준으로 고정합니다 */
 const BLENDER_ASPECT = 0.75;
@@ -43,11 +43,17 @@ const LIGHTS = [
 const ENVIRONMENT_INTENSITY = 0.35;
 
 export interface IPackScene {
-  material: DrawnMaterial;
+  card: ICardFace;
   progressRef: RefObject<number>;
+  /** 카드 면까지 붙인 화면을 처음 그린 후 1회 */
+  onReadyAction: () => void;
 }
 
-export default function PackScene({ material, progressRef }: IPackScene) {
+export default function PackScene({
+  card,
+  progressRef,
+  onReadyAction,
+}: IPackScene) {
   const { scene, nodes, materials, animations } = useGLTF(IMAGE_PATHS.PACK_GLB);
 
   /* effect 의존성이라 참조가 유지되어야 합니다 */
@@ -78,7 +84,11 @@ export default function PackScene({ material, progressRef }: IPackScene) {
 
   usePackCamera(nodes.PackCamera as PerspectiveCamera);
   useRoomEnvironment();
-  useCardFace(materials.CardPlaceholder as MeshStandardMaterial, material);
+  useCardFace(
+    materials.CardPlaceholder as MeshStandardMaterial,
+    card,
+    onReadyAction,
+  );
 
   return (
     <>
@@ -142,51 +152,59 @@ function useRoomEnvironment() {
 }
 
 /**
- * 카드 앞면을 서버가 뽑은 재질로 교체합니다
- * @description 로드 전에는 GLB 기본 면(미개봉 면)이 보이므로 특정 재질이 먼저 보이지 않습니다.
- * useGLTF가 씬을 캐시하므로 언마운트 시 원래 면으로 되돌려야 다음 개봉에 이전 재질이 남지 않습니다.
+ * 카드 앞면을 서버가 뽑은 카드로 교체합니다
+ * @description 교체하기 전의 GLB 기본 면은 옛 디자인입니다. 준비됐다고 알리기 전까지 OpeningStage가 가립니다.
+ * useGLTF가 씬을 캐시하므로 언마운트 시 원래 면으로 되돌려야 다음 개봉에 이전 카드가 남지 않습니다.
  */
 function useCardFace(
   placeholder: MeshStandardMaterial,
-  material: DrawnMaterial,
+  { name, date, address, material }: ICardFace,
+  onReadyAction: () => void,
 ) {
-  const [error, setError] = useState<Error | null>(null);
+  const [error, setError] = useState<unknown>(null);
   if (error) throw error;
+
+  const statusRef = useRef<'drawing' | 'drawn' | 'notified'>('drawing');
 
   useEffect(() => {
     const original = placeholder.map;
     const originalToneMapped = placeholder.toneMapped;
-    let face: Texture | null = null;
-    let cancelled = false;
+    let face: CanvasTexture | null = null;
+    let isCancelled = false;
 
-    new TextureLoader().load(
-      IMAGE_PATHS.CARD_ART(material),
-      texture => {
-        if (cancelled) return texture.dispose();
-        texture.flipY = false;
-        texture.colorSpace = SRGBColorSpace;
-        face = texture;
-        placeholder.map = texture;
+    drawCardFace({ name, date, address, material })
+      .then(canvas => {
+        if (isCancelled) return;
+        face = new CanvasTexture(canvas);
+        face.flipY = false;
+        face.colorSpace = SRGBColorSpace;
+        placeholder.map = face;
         /* 톤매핑을 거치면 채도가 빠져 CSS 재질 색과 어긋납니다. 조명 음영은 그대로 받습니다 */
         placeholder.toneMapped = false;
         placeholder.needsUpdate = true;
+        statusRef.current = 'drawn';
         invalidate();
-      },
-      undefined,
-      () => {
-        if (cancelled) return;
-        setError(new Error(`card face load failed: ${material}`));
-      },
-    );
+      })
+      .catch(cause => {
+        if (!isCancelled) setError(cause);
+      });
 
     return () => {
-      cancelled = true;
+      isCancelled = true;
+      statusRef.current = 'drawing';
       placeholder.map = original;
       placeholder.toneMapped = originalToneMapped;
       placeholder.needsUpdate = true;
       face?.dispose();
     };
-  }, [placeholder, material]);
+  }, [placeholder, name, date, address, material]);
+
+  /* 이 콜백은 그리기 직전에 불립니다. 새 면이 화면에 나온 다음 프레임에 알립니다 */
+  useFrame(() => {
+    if (statusRef.current !== 'drawn') return;
+    statusRef.current = 'notified';
+    requestAnimationFrame(onReadyAction);
+  });
 }
 
 useGLTF.preload(IMAGE_PATHS.PACK_GLB);
