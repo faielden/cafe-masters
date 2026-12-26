@@ -24,8 +24,10 @@ export default function AuthShell({
       <div className="mx-auto w-full max-w-[390px] pb-10">
         <ScreenHeader title={title}>
           {hasClose && (
+            /* 로그인 전에 미리 받아 둔 수집 탭이 있으면, 로그인한 후의 이동이 그것을 쓸 수 있어 끕니다 */
             <Link
               href={APP_PATHS.COLLECT}
+              prefetch={false}
               aria-label="닫기"
               className="flex size-11 items-center justify-center"
             >

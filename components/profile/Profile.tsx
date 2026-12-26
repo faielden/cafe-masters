@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import MyNameTag from '@/components/profile/MyNameTag';
 import ProfileSettings from '@/components/profile/ProfileSettings';
 import ProfileSkeleton from '@/components/profile/ProfileSkeleton';
@@ -14,8 +13,6 @@ import { goBack } from '@/utils/shared/navigation';
 
 /** 로그인 전. 이름표 자리는 비어 있습니다 */
 function GuestNameTag() {
-  const router = useRouter();
-
   return (
     <>
       <Pocket className="rounded-[14px] p-[9px] pb-[11px]">
@@ -24,12 +21,8 @@ function GuestNameTag() {
         </p>
       </Pocket>
       <div className="flex flex-col gap-2.5 pt-[18px]">
-        <Button text="로그인" onClick={() => router.push('/signin')} />
-        <Button
-          variant="line"
-          text="회원가입"
-          onClick={() => router.push('/signup')}
-        />
+        <Button href="/signin" text="로그인" />
+        <Button href="/signup" variant="line" text="회원가입" />
       </div>
     </>
   );

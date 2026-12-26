@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -80,12 +79,7 @@ export default function SignUpVerifyClient() {
           isPending={verifyOtpPending}
         />
       </form>
-      <Link
-        href="/signup"
-        className="flex h-12 items-center justify-center text-base font-[550] text-ink-muted"
-      >
-        처음으로 돌아가기
-      </Link>
+      <Button href="/signup" variant="ghost" text="처음으로 돌아가기" />
     </AuthShell>
   );
 }
