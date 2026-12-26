@@ -35,7 +35,6 @@ const EXTERNAL_PATHS = {
 const IMAGE_PATHS = {
     COFFEE_ICON: 'https://vsemazasjbizehcambul.supabase.co/storage/v1/object/public/cafe%20masters/3d_center_coffee.webp',
     CUSTOM_MARKER: 'https://vsemazasjbizehcambul.supabase.co/storage/v1/object/public/cafe%20masters/custom_marker.avif',
-    CUSTOM_MARKER_1: 'https://vsemazasjbizehcambul.supabase.co/storage/v1/object/public/cafe%20masters/custom_marker_1.avif',
     CUSTOM_INFOWINDOW_GO: 'https://vsemazasjbizehcambul.supabase.co/storage/v1/object/public/cafe%20masters/custom_infowindow_go.avif',
     INSTAGRAM_LOGO: 'https://vsemazasjbizehcambul.supabase.co/storage/v1/object/public/cafe%20masters/insta.webp',
     POLAROID_IMAGES: {
