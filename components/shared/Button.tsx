@@ -12,7 +12,7 @@ type ButtonVariant =
   | 'disabled'
   | 'auth';
 
-interface IButtonBase {
+export interface IButtonBase {
   ariaLabel?: string;
   text?: string;
   variant?: ButtonVariant;
