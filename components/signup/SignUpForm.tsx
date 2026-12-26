@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUIStore } from '@/stores';
 import { useForm, Controller } from 'react-hook-form';
@@ -19,8 +18,6 @@ export default function SignUpEmailForm() {
 
   const isDarkTheme = useUIStore(state => state.isDarkTheme);
 
-  const [isPasswordVisible, setIsPasswordVisible] = useState<boolean>(false);
-
   const { signUp, signUpPending } = useSignUp();
 
   const signUpForm = useForm<SignUpFormData>({
@@ -33,7 +30,6 @@ export default function SignUpEmailForm() {
     },
   });
 
-  const handlePasswordVisibility = () => setIsPasswordVisible(prev => !prev);
   const handleClose = () => router.push('/');
 
   const onSignUpSubmit = async (data: SignUpFormData) => {
@@ -105,8 +101,6 @@ export default function SignUpEmailForm() {
               placeholder="********"
               disabled={signUpForm.formState.isSubmitting || signUpPending}
               isError={signUpForm.formState.errors.password?.message}
-              isPasswordVisible={isPasswordVisible}
-              handlePasswordVisibility={handlePasswordVisibility}
             />
           )}
         />

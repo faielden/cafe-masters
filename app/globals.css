@@ -64,6 +64,15 @@
   --color-cta: var(--cta);
   --color-cta-ink: var(--cta-ink);
   --color-danger: var(--danger);
+
+  /* 아래에서 올라오는 창 (BottomSheet) */
+  --animate-sheet-up: sheet-up .22s ease-out;
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
 }
 
 body {

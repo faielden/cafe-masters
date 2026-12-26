@@ -32,7 +32,6 @@ export default function SignInForm() {
 
   const [resetRequired, setResetRequired] = useState<boolean>(false);
   const [showResetForm, setShowResetForm] = useState<boolean>(false);
-  const [isPasswordVisible, setIsPasswordVisible] = useState<boolean>(false);
 
   const { signIn, isPending } = useSignIn();
 
@@ -48,7 +47,6 @@ export default function SignInForm() {
     },
   });
 
-  const togglePasswordVisibility = () => setIsPasswordVisible(prev => !prev);
   const handleClose = () => router.push('/');
 
   const onFormSubmit = async (data: SignInFormData) => {
@@ -117,8 +115,6 @@ export default function SignInForm() {
                   placeholder="********"
                   disabled={isSubmitting || isPending}
                   isError={errors.password?.message}
-                  isPasswordVisible={isPasswordVisible}
-                  handlePasswordVisibility={togglePasswordVisibility}
                 />
               )}
             />

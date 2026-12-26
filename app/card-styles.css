@@ -280,8 +280,10 @@
 * 미개봉 팩 - 카드와 같은 크기로 포켓에 꽂힙니다
 * ======================================================
 */
+/* 이름이 팩 안에 머물러야 포켓의 반사가 그 위를 지나갑니다 */
 .sealed-pack {
   position: relative;
+  isolation: isolate;
   width: 10em;
   height: 14em;
   box-shadow: 0 .1em .2em rgba(0, 0, 0, .25), 0 .5em 1.1em rgba(0, 0, 0, .18);

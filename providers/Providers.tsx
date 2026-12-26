@@ -44,9 +44,8 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   /* 렌더링에 쓰는 값은 hydration 동안 초기값(라이트)이라 그대로 반영하면 다크 화면이 번쩍입니다.
      저장된 값을 store에서 바로 읽습니다 */
   useEffect(() => {
-    const applyTheme = ({ isDarkTheme }: { isDarkTheme: boolean }) => {
-      document.documentElement.dataset.theme = isDarkTheme ? 'dark' : 'light';
-    };
+    const applyTheme = ({ isDarkTheme }: { isDarkTheme: boolean }) =>
+      (document.documentElement.dataset.theme = isDarkTheme ? 'dark' : 'light');
     applyTheme(useUIStore.getState());
 
     return useUIStore.subscribe(applyTheme);

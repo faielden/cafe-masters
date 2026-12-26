@@ -29,7 +29,7 @@ export default function Pocket({
       )}
     >
       {isEmpty ? (
-        <div className="cafe-card-frame text-ink-muted flex flex-col items-center justify-center gap-3.5 text-center">
+        <div className="cafe-card-frame flex flex-col items-center justify-center gap-3.5 text-center text-ink-muted">
           {children}
         </div>
       ) : (

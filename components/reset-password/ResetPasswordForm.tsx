@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -19,10 +18,6 @@ export default function ResetPasswordForm() {
   const router = useRouter();
 
   const isDarkTheme = useUIStore(state => state.isDarkTheme);
-
-  const [isPasswordVisible, setIsPasswordVisible] = useState<boolean>(false);
-  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] =
-    useState<boolean>(false);
 
   const { finishResetPassword } = useFinishResetPassword();
 
@@ -52,10 +47,6 @@ export default function ResetPasswordForm() {
     await supabase.auth.signOut();
     router.push('/signin');
   };
-
-  const togglePasswordVisibility = () => setIsPasswordVisible(prev => !prev);
-  const toggleConfirmPasswordVisibility = () =>
-    setIsConfirmPasswordVisible(prev => !prev);
 
   return (
     <main className="area flex h-screen w-screen flex-col items-center justify-center">
@@ -89,8 +80,6 @@ export default function ResetPasswordForm() {
                   placeholder="영문+숫자 6자 이상"
                   disabled={isSubmitting}
                   isError={errors.newPassword?.message}
-                  isPasswordVisible={isPasswordVisible}
-                  handlePasswordVisibility={togglePasswordVisibility}
                 />
               )}
             />
@@ -107,8 +96,6 @@ export default function ResetPasswordForm() {
                   placeholder="비밀번호를 다시 입력하세요"
                   disabled={isSubmitting}
                   isError={errors.newPasswordConfirm?.message}
-                  isPasswordVisible={isConfirmPasswordVisible}
-                  handlePasswordVisibility={toggleConfirmPasswordVisibility}
                 />
               )}
             />
