@@ -1,5 +1,6 @@
 'use client';
 
+import type { Ref } from 'react';
 import { useInView } from 'react-intersection-observer';
 import BigCard from '@/components/collection/BigCard';
 import CardRecord, { CardLinks } from '@/components/collection/CardRecord';
@@ -13,10 +14,12 @@ import { goBack, pushPath } from '@/utils/shared/navigation';
 
 export interface ICardDetail {
   card: ISupabaseCollectionCafe;
+  /** 기록에서 돌아왔을 때 초점을 받는 곳 */
+  bodyRef: Ref<HTMLDivElement>;
 }
 
 /** 휴대폰의 카드 상세. 목록 위에 겹칩니다. 데스크톱에서는 CollectionStage가 대신합니다 */
-export default function CardDetail({ card }: ICardDetail) {
+export default function CardDetail({ card, bodyRef }: ICardDetail) {
   /* 카드에 적힌 이름이 화면 위로 지나가면 제목 줄에 이름이 나타납니다 */
   const { ref, inView } = useInView({ initialInView: true });
 
@@ -37,7 +40,13 @@ export default function CardDetail({ card }: ICardDetail) {
         )}
       </ScreenHeader>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-[22px] pt-1 pb-8">
+      <div
+        ref={bodyRef}
+        role="group"
+        aria-label={card.name}
+        tabIndex={-1}
+        className="min-h-0 flex-1 overflow-y-auto px-[22px] pt-1 pb-8 outline-none"
+      >
         {inView && <h1 className="sr-only">{card.name}</h1>}
         <div ref={ref}>
           <Pocket className="mb-3 rounded-[14px] pt-4 pb-5">

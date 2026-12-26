@@ -24,6 +24,7 @@ import { useDocumentTitle } from '@/hooks/ui/useDocumentTitle';
 import { useIsDesktop } from '@/hooks/ui/useIsDesktop';
 import { useOverlay } from '@/hooks/ui/useOverlay';
 import { usePathMatcher } from '@/hooks/ui/usePathMatcher';
+import { useRestoreFocus } from '@/hooks/ui/useRestoreFocus';
 import { useToday } from '@/hooks/ui/useToday';
 import { cn } from '@/lib/cn';
 import { APP_PATHS } from '@/lib/paths';
@@ -155,6 +156,11 @@ export default function Collection() {
         .getElementById(getCardElementId(detailId))
         ?.focus({ preventScroll: true });
   }, [isCovered, detailId]);
+
+  /* 휴대폰에서 기록을 마치면 누른 버튼이 사라집니다. 상세에서 이어 갑니다 */
+  const detailBodyRef = useRef<HTMLDivElement>(null);
+  const coveredScreen = isCollectionRecord ? 'record' : 'detail';
+  useRestoreFocus(detailBodyRef, isCovered ? coveredScreen : null);
 
   /* 미개봉 팩에는 기록을 적을 수 없습니다 */
   const isSealedRecord =
@@ -333,7 +339,11 @@ export default function Collection() {
           ) : isCollectionRecord && !isSealedRecord ? (
             <RecordForm key={selected.card.id} card={selected.card} />
           ) : (
-            <CardDetail key={selected.card.id} card={selected.card} />
+            <CardDetail
+              key={selected.card.id}
+              card={selected.card}
+              bodyRef={detailBodyRef}
+            />
           )}
         </div>
       )}
