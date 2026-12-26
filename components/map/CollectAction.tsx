@@ -8,6 +8,7 @@ import Button from '@/components/shared/Button';
 import type { IMapPlace } from '@/hooks/kakao-map/useMapPlaces';
 import { useCollectionCafes } from '@/hooks/supabase/collection';
 import { useAuthStatus } from '@/hooks/ui/useAuthStatus';
+import { useToday } from '@/hooks/ui/useToday';
 import { isDrawnToday } from '@/utils/shared/card';
 import { COLLECT_RADIUS_M } from '@/utils/shared/geo';
 
@@ -19,13 +20,14 @@ export default function CollectAction({
 }: Pick<IMapPlace, 'place' | 'cards' | 'distance'>) {
   const authStatus = useAuthStatus();
   const { isPending: isListPending } = useCollectionCafes();
+  const today = useToday();
   const { busyKey, busyLabel, collectCafe, saveSealedPack } = usePackOpening();
 
   if (authStatus === 'signedOut')
     return <Button href="/signin" text="로그인하고 수집하기" />;
 
   const isNearby = distance !== null && distance <= COLLECT_RADIUS_M;
-  const isDone = isNearby && cards.some(isDrawnToday);
+  const isDone = isNearby && cards.some(card => isDrawnToday(card, today));
   const isBusy = busyKey === getPlaceBusyKey(place.placeId);
 
   const getHint = () => {
