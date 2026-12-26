@@ -1,10 +1,10 @@
 import { Metadata } from 'next';
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import './globals.css';
 import React from 'react';
 import localFont from 'next/font/local';
 import AuthProvider from '@/providers/AuthProvider';
 import Providers from '@/providers/Providers';
+import RouteSpeedInsights from '@/components/shared/RouteSpeedInsights';
 
 const pretendard = localFont({
   src: '../public/fonts/PretendardVariable.woff2',
@@ -122,8 +122,8 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="CAFE MASTERS" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="msapplication-config" content="/browserconfig.xml" />
-        <meta name="msapplication-TileColor" content="#da483b" />
-        <meta name="theme-color" content="#da483b" />
+        <meta name="msapplication-TileColor" content="#1c2233" />
+        <meta name="theme-color" content="#1c2233" />
 
         <link rel="apple-touch-icon" href="/image/icons/app_icon_192.png" />
         <link rel="apple-touch-icon" sizes="152x152" href="/image/icons/app_icon_192.png" />
@@ -146,7 +146,7 @@ export default function RootLayout({
       >
         <AuthProvider>
           <Providers>{children}</Providers>
-          <SpeedInsights />
+          <RouteSpeedInsights />
         </AuthProvider>
       </body>
     </html>

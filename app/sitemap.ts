@@ -11,33 +11,33 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 1,
     },
-    // 메인페이지
+    // 수집
     {
       url: `${baseUrl}/main`,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 1,
     },
-    // 검색 결과
-    {
-      url: `${baseUrl}/search`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.6,
-    },
-    // 수집한 카페
+    // 컬렉션
     {
       url: `${baseUrl}/collection`,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.7,
     },
-    // 북마크한 카페
+    // 지도
     {
-      url: `${baseUrl}/bookmark`,
+      url: `${baseUrl}/map`,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.8,
+    },
+    // 카페 이름으로 찾기
+    {
+      url: `${baseUrl}/map/search`,
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.6,
     },
   ];
 
