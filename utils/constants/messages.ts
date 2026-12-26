@@ -7,7 +7,7 @@ export const TOAST_SUCCESS = {
     EDIT_COLLECTION: '수집한 카페의 정보를 수정했습니다!',
     CREATE_COLLECTION: '새로운 카페를 수집했습니다!',
     OPEN_COLLECTION: '카드를 개봉했어요!',
-    UNOPENED_COLLECTION: '미개봉 카드로 수집했어요. 카페 근처에서 카드를 눌러 개봉해 주세요.',
+    UNOPENED_COLLECTION: `미개봉 팩으로 담았습니다. 카페 ${COLLECT_RADIUS_M}m 안에 가면 열 수 있습니다.`,
     UPDATE_COLLECTION: '수집한 카페의 정보를 수정했습니다!',
     CREATE_RECOMMENDATION: '새로운 카페를 추천했습니다!',
     COPY_TO_CLIPBOARD: '클립보드에 복사했습니다!',
@@ -36,8 +36,8 @@ export const TOAST_ERROR = {
 
 export const TOAST_WARN = {
     DAILY_DRAW_LIMIT: '오늘은 이 카페에서 이미 카드를 뽑았어요. 내일 다시 방문해 주세요.',
-    LOCATION_UNAVAILABLE: '현재 위치를 확인하지 못했어요. 위치 권한을 확인한 뒤 다시 시도해 주세요.',
-    OPEN_OUT_OF_RADIUS: `카페 반경 ${COLLECT_RADIUS_M}m 안에서 개봉할 수 있어요.`,
+    COLLECT_WITHOUT_LOCATION: '지금 위치를 확인하지 못해 수집하지 않았습니다.',
+    COLLECT_OUT_OF_RADIUS: `카페에서 ${COLLECT_RADIUS_M}m 넘게 떨어져 있어 수집하지 않았습니다.`,
     COLLECT_RESULT_UNKNOWN: '저장 여부를 확인하지 못했어요. 컬렉션을 확인해 주세요.',
     REFETCH_AFTER_SAVE: '카드는 저장됐어요. 화면을 새로고침해 다시 확인해 주세요.',
 } as const;

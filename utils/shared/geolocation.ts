@@ -40,8 +40,11 @@ const toFailure = (failure: TLocationFailure): TLocationResult => ({
  * 현재 위치를 잽니다
  * @description 예외를 던지지 않고 실패 이유를 돌려줍니다. 부르는 순간 브라우저가 권한 창을 띄울 수 있으므로
  * 화면에서는 직접 부르지 않고 useCurrentLocation의 locate를 씁니다.
+ * @param maximumAge 브라우저가 가지고 있던 위치를 돌려줘도 되는 시간 (ms). 0이면 반드시 새로 잽니다
  */
-export const measureLocation = (): Promise<TLocationResult> =>
+export const measureLocation = (
+  maximumAge: number = GEOLOCATION_MAX_AGE_MS,
+): Promise<TLocationResult> =>
   new Promise(resolve => {
     if (!navigator.geolocation) return resolve(toFailure('unsupported'));
 
@@ -56,7 +59,7 @@ export const measureLocation = (): Promise<TLocationResult> =>
       {
         enableHighAccuracy: true,
         timeout: GEOLOCATION_TIMEOUT_MS,
-        maximumAge: GEOLOCATION_MAX_AGE_MS,
+        maximumAge,
       },
     );
   });

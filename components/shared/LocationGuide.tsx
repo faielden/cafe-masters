@@ -11,6 +11,7 @@ import type { TLocationFailure } from '@/utils/shared/geolocation';
 export interface ILocationReason {
   /** 위치를 얻은 후. 얻지 못하면 부르지 않습니다 */
   onLocated?: (coords: ICoordinates) => void;
+  buttonText?: string;
 }
 
 export interface ILocationFailure {
@@ -22,7 +23,10 @@ export interface ILocationFailure {
  * 권한 창을 띄우기 전에 보여 주는 이유와 버튼
  * @description 제목은 쓰는 화면이 정합니다. 위치를 얻지 못했으면 화면이 LocationFailure로 바꿉니다.
  */
-export function LocationReason({ onLocated }: ILocationReason) {
+export function LocationReason({
+  onLocated,
+  buttonText = '내 위치로 근처 카페 보기',
+}: ILocationReason) {
   const { status, locate } = useCurrentLocation();
 
   const handleLocate = async () => {
@@ -36,7 +40,7 @@ export function LocationReason({ onLocated }: ILocationReason) {
         위치는 근처 카페를 찾고 방문을 확인할 때만 쓰고, 저장하지 않습니다.
       </p>
       <Button
-        text="내 위치로 근처 카페 보기"
+        text={buttonText}
         pendingText="위치 확인 중…"
         isPending={status === 'locating'}
         onClick={handleLocate}
@@ -109,7 +113,7 @@ export function LocationFailure({ onRetry }: ILocationFailure) {
           text="위치 다시 찾기"
           pendingText="위치 확인 중…"
           isPending={status === 'locating'}
-          onClick={onRetry ?? (() => void locate())}
+          onClick={onRetry ?? (() => void locate({ isFresh: true }))}
         />
       )}
     </div>
