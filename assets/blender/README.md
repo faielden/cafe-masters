@@ -11,9 +11,9 @@ pack_generator.py     씬 전체를 만드는 스크립트. 이것이 진실의 
 card_pack.glb         220 KB — 메시 3 + 애니메이션 2클립 + UV + 텍스처 임베드
 pack_art.png          임시 인쇄 (절차적 생성). 실제 아트워크로 덮어쓰면 자동으로 밀려남
 pack_art_guide.png    아트워크를 그릴 때 배경으로 깔 가이드
-art_builder.py        pack_art.png · card_art.png · card_art/*.png · card_back.png를 굽는 합성기
+art_builder.py        pack_art.png · card_art.png · card_back.png를 굽는 합성기
 card_art.png          GLB에 임베드되는 카드 면. 미개봉(card-unopened) 바탕
-card_art/<재질>.png   재질별 카드 면. 바탕은 app/card-styles.css의 card-base-*에서 직접 파싱
+card_art/<재질>.png   옛 카드 면. 웹은 쓰지 않는다. 지금 쓰는 면은 assets/card-art/<재질>.webp
 card_back.png         카드 뒷면. 실물 TCG처럼 모든 카드 공통이라 GLB에 임베드
 ```
 
@@ -21,13 +21,16 @@ card_back.png         카드 뒷면. 실물 TCG처럼 모든 카드 공통이라
 
 GLB의 카드는 항상 미개봉 면으로 나간다. 개봉 시 서버가 돌려준 재질
 (`openCollectionCafe`의 반환값)에 맞춰 웹이 `CardPlaceholder` 머티리얼의 `map`을
-`card_art/<재질>.png`로 갈아 끼운다. 재질을 받기 전에는 특정 재질이 보이지 않아야 하므로
+갈아 끼운다. 재질별 면(`assets/card-art/<재질>.webp`) 위에 카페 이름 · 날짜 · 지역을
+`utils/shared/cardFace.ts`가 그린 텍스처다. 재질을 받기 전에는 특정 재질이 보이지 않아야 하므로
 재질별 면을 GLB에 넣지 않는다.
 
 교체 텍스처는 glTF 규약에 맞춰 `flipY = false`, `colorSpace = SRGBColorSpace`로 로드할 것.
 `Card`는 프리미티브 3개라 three.js에서는 자식 메시 3개를 가진 그룹으로 로드된다.
 메시가 아니라 머티리얼 이름(`CardPlaceholder`)으로 찾아야 뒷면 · 옆면을 건드리지 않는다.
-바탕만 옮겼고 위에 겹친 결(운모 층리 · 호박 기포 · 자수정 결정면 · `::before` 텍스처)은 없다.
+
+재질별 면은 `node assets/card-art/bake.mjs`가 `app/card-styles.css`를 브라우저에서 그대로 찍어 만든다.
+`art_builder.py`의 `build_card_variants`는 바탕색만 옮기던 옛 방식이라 더 쓰지 않는다.
 
 **`.blend` 파일은 만들지 않는다.** 스크립트를 다시 돌리면 씬이 통째로 재생성되므로,
 모든 조정은 파라미터를 고치고 재실행하는 방식으로 한다. 조정 이력이 diff로 남는다는
@@ -62,19 +65,16 @@ runpy.run_path("<repo>/assets/blender/pack_generator.py", run_name="__main__")
 ```
 버킷 cafe masters
 card_pack/card_pack.v<N>.glb         ← card_pack.glb의 내장 텍스처를 WebP로 바꿔서
-card_pack/card_art/<재질>.webp        ← card_art/<재질>.png를 WebP로 변환해서
+card_pack/card_face.v<N>/<재질>.webp  ← assets/card-art/<재질>.webp 그대로
 ```
 
 ```bash
 # GLB 내장 텍스처 PNG → WebP (EXT_texture_webp, 466KB → 235KB). 지오메트리·애니메이션은 그대로
 pnpm dlx @gltf-transform/cli@4 webp assets/blender/card_pack.glb card_pack.v<N>.glb --quality 85
-
-# 카드 면 PNG → WebP (q85, 8장 합 약 80KB)
-for f in assets/blender/card_art/*.png; do cwebp -q 85 "$f" -o "${f%.png}.webp"; done
 ```
 
 GLB는 Fast 4G에서 3초 안에 로드되어야 하므로(개봉 뷰어 합격 기준) PNG 그대로 올리지 않는다.
-GLB를 바꿀 때는 덮어쓰지 말고 `v<N>`을 올려 새 경로로 업로드한 뒤 `IMAGE_PATHS.PACK_GLB`를 바꾼다.
+GLB나 카드 면을 바꿀 때는 덮어쓰지 말고 `v<N>`을 올려 새 경로로 업로드한 뒤 `IMAGE_PATHS.PACK_GLB`나 `IMAGE_PATHS.CARD_ART`를 바꾼다.
 공개 URL은 CDN 캐시가 최대 1시간 남아 덮어쓰면 반영이 늦고, 이전 파일이 남아 있어야 되돌리기 쉽다.
 
 ---

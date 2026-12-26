@@ -670,6 +670,9 @@ def read_material_stops(path):
 
 def build_card_variants():
     """
+    더 쓰지 않습니다. 재질별 카드 면은 assets/card-art/bake.mjs가 만듭니다.
+    지금의 card-styles.css에서는 자수정의 한 겹만 읽혀 카드 면이 맞지 않습니다.
+
     재질별 카드 면을 card_art/<재질>.png로 굽습니다.
 
     개봉 연출에서 웹이 서버가 뽑은 재질의 면으로 카드 텍스처를 갈아 끼웁니다.
