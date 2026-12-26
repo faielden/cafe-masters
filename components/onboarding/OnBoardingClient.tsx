@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'react-toastify';
+import { useSignOut } from '@/hooks/supabase/authentication';
 import { useUpdateUserProfile } from '@/hooks/supabase/user';
 import { useAuthStatus } from '@/hooks/ui/useAuthStatus';
 import { APP_PATHS } from '@/lib/paths';
@@ -25,7 +26,14 @@ export default function OnBoardingClient() {
   const router = useRouter();
   const authStatus = useAuthStatus();
 
-  const { updateUserProfile, isPending } = useUpdateUserProfile();
+  const {
+    updateUserProfile,
+    isPending: isSaving,
+    isSaved,
+  } = useUpdateUserProfile();
+  const { signOut, isPending: isSigningOut } = useSignOut();
+  /* 저장한 후에도 화면이 바뀔 때까지 막습니다 */
+  const isPending = isSaving || isSaved;
 
   const {
     control,
@@ -110,6 +118,16 @@ export default function OnBoardingClient() {
           isPending={isPending}
         />
       </form>
+      {/* 다른 계정으로 잘못 로그인했을 때 나가는 길입니다 */}
+      {authStatus === 'signedIn' && (
+        <Button
+          variant="ghost"
+          text="로그아웃"
+          pendingText="로그아웃하는 중…"
+          isPending={isSigningOut}
+          onClick={() => signOut()}
+        />
+      )}
     </AuthShell>
   );
 }

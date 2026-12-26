@@ -16,5 +16,5 @@ export default async function SignIn({
 }) {
   const { error } = await searchParams;
 
-  return <SignInClient hasSocialError={error === 'social'} />;
+  return <SignInClient error={error} />;
 }

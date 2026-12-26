@@ -38,5 +38,6 @@ export function useSignUp() {
     },
   });
 
-  return { signUp: signUp.mutate, isPending: signUp.isPending };
+  /* 끝난 후에도 화면이 바뀔 때까지 막습니다 */
+  return { signUp: signUp.mutate, isPending: signUp.isPending || signUp.isSuccess };
 }

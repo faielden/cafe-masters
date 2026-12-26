@@ -30,5 +30,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.redirect(`${origin}/signin?error=social`);
+  return NextResponse.redirect(`${origin}/signin?error=${type === 'recovery' ? 'recovery' : 'social'}`);
 }

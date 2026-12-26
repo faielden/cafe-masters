@@ -27,5 +27,9 @@ export function useUpdateUserProfile() {
     },
   });
 
-  return { updateUserProfile: updateProfile.mutate, isPending: updateProfile.isPending };
+  return {
+    updateUserProfile: updateProfile.mutate,
+    isPending: updateProfile.isPending,
+    isSaved: updateProfile.data?.success === true,
+  };
 }

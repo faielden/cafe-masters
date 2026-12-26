@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   },
 };
 
-interface ISection {
+export interface ISection {
   title: string;
   children: ReactNode;
 }
@@ -25,7 +25,7 @@ function Section({ title, children }: ISection) {
   );
 }
 
-interface IItems {
+export interface IItems {
   items: { name: string; detail: ReactNode }[];
 }
 
@@ -307,7 +307,7 @@ export default function PrivacyPage() {
                 {
                   name: '브라우저 저장소',
                   detail:
-                    '고른 테마, 위치를 허용한 적이 있는지, 이름표를 바로 보여 주기 위한 계정 정보(계정 번호, 이메일, 닉네임, 캐릭터)를 둡니다. 계정 정보는 로그아웃하면 지워집니다. 가입 중에는 인증 코드를 확인할 이메일을 잠시 둡니다.',
+                    '고른 테마, 위치를 허용한 적이 있는지, 이름표를 바로 보여 주기 위한 계정 정보(계정 번호, 이메일, 닉네임, 캐릭터, 관리자 여부)를 둡니다. 계정 정보는 로그아웃하면 지워집니다. 가입 중에는 인증 코드를 확인할 이메일을 잠시 둡니다.',
                 },
                 {
                   name: '임시 보관 파일',

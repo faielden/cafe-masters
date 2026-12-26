@@ -8,16 +8,40 @@ import Button from '@/components/shared/Button';
 import { FieldError } from '@/components/shared/Field';
 
 export interface ISignInClient {
-  /** 구글이나 카카오 로그인을 마치지 못하고 돌아왔는지 */
-  hasSocialError: boolean;
+  /** 로그인이나 메일의 링크를 마치지 못하고 돌아온 이유(?error=) */
+  error?: string;
 }
 
-export default function SignInClient({ hasSocialError }: ISignInClient) {
+const NOTICES = [
+  {
+    code: 'social',
+    text: '로그인하지 못했습니다. 다시 시도해 주세요.',
+    isError: true,
+  },
+  {
+    code: 'recovery',
+    text: '재설정 링크를 열지 못했습니다. 링크를 요청한 브라우저에서 열거나, 비밀번호 재설정을 다시 요청해 주세요.',
+    isError: true,
+  },
+  {
+    code: 'confirm',
+    text: '이메일 인증을 마쳤다면 로그인해 주세요. 로그인되지 않으면 다시 가입해 주세요.',
+    isError: false,
+  },
+];
+
+export default function SignInClient({ error }: ISignInClient) {
   const [view, setView] = useState<'signIn' | 'resetRequest' | 'resetSent'>(
     'signIn',
   );
+  const [hasReturned, setHasReturned] = useState(false);
 
-  const goToSignIn = () => setView('signIn');
+  const notice = NOTICES.find(({ code }) => code === error);
+
+  const goToSignIn = () => {
+    setView('signIn');
+    setHasReturned(true);
+  };
 
   if (view === 'resetRequest')
     return (
@@ -35,6 +59,7 @@ export default function SignInClient({ hasSocialError }: ISignInClient) {
   if (view === 'resetSent')
     return (
       <AuthShell
+        shouldFocus
         title="이메일을 확인해 주세요"
         description="비밀번호 재설정 링크를 보냈습니다. 메일이 오지 않았으면 스팸함도 확인해 주세요."
       >
@@ -43,12 +68,14 @@ export default function SignInClient({ hasSocialError }: ISignInClient) {
     );
 
   return (
-    <AuthShell title="로그인">
-      {hasSocialError && (
+    <AuthShell
+      title="로그인"
+      description={notice && !notice.isError ? notice.text : undefined}
+      shouldFocus={hasReturned}
+    >
+      {notice?.isError && (
         <div className="-mt-2 pb-5">
-          <FieldError id="social-signin-error">
-            로그인하지 못했습니다. 다시 시도해 주세요.
-          </FieldError>
+          <FieldError id="signin-error">{notice.text}</FieldError>
         </div>
       )}
       <SignInForm onResetPasswordAction={() => setView('resetRequest')} />

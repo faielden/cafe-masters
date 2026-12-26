@@ -30,7 +30,8 @@ export default function ResetPasswordForm() {
 
   const onFormSubmit = ({ newPassword }: ResetPasswordFormData) =>
     finishResetPassword(newPassword, {
-      onSuccess: () => router.push('/reset-password/complete'),
+      /* 바꾼 후에는 로그아웃되어 이 화면으로 돌아와도 다시 바꿀 수 없습니다 */
+      onSuccess: () => router.replace('/reset-password/complete'),
     });
 
   const handleCancel = async () => {
