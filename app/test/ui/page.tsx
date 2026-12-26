@@ -18,7 +18,7 @@ import ScreenHeader from '@/components/shared/ScreenHeader';
 import Stars, { StarsInput } from '@/components/shared/Stars';
 import StateMessage from '@/components/shared/StateMessage';
 import TextAreaField from '@/components/shared/TextAreaField';
-import { IMAGE_PATHS } from '@/lib/paths';
+import { APP_PATHS, EXTERNAL_PATHS, IMAGE_PATHS } from '@/lib/paths';
 import { useUIStore } from '@/stores/ui';
 import {
   MATERIAL_LABELS,
@@ -126,6 +126,17 @@ function SharedComponents() {
           <Button text="수집하기" />
           <Button variant="line" text="카페 이름으로 찾기" />
           <Button variant="ghost" text="비밀번호 재설정" />
+          <Button
+            variant="line"
+            text="지도에서 보기 (링크)"
+            href={APP_PATHS.MAP}
+            dataTestId="link-button"
+          />
+          <Button
+            variant="line"
+            text="카카오맵에서 보기 (새 탭)"
+            href={EXTERNAL_PATHS.KAKAO_MAP_PLACE('990000001')}
+          />
           <Button text="누를 수 없음" disabled />
           <Button
             text="누르면 진행 중"
