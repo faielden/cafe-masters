@@ -1,9 +1,7 @@
 'use client';
 
 import BigCard from '@/components/collection/BigCard';
-import CardFallback, {
-  BigPocketSkeleton,
-} from '@/components/collection/CardFallback';
+import CardFallback from '@/components/collection/CardFallback';
 import CardRecord, { CardLinks } from '@/components/collection/CardRecord';
 import OpenPackButton from '@/components/collection/OpenPackButton';
 import PhotoDialog from '@/components/collection/PhotoDialog';
@@ -11,6 +9,7 @@ import Pocket from '@/components/shared/card/Pocket';
 import TiltCard from '@/components/shared/card/TiltCard';
 import { useCollectionCard } from '@/hooks/supabase/collection';
 import { usePathMatcher } from '@/hooks/ui/usePathMatcher';
+import { cn } from '@/lib/cn';
 import { APP_PATHS } from '@/lib/paths';
 import { useRecordStore } from '@/stores/record';
 import {
@@ -27,6 +26,28 @@ const formatLongDate = (isoDate: string): string => {
   return `${year}년 ${Number(month)}월 ${Number(day)}일`;
 };
 
+const LAYOUT_CLASS =
+  'mx-auto grid min-h-full max-w-[420px] content-center gap-7 px-6 py-8 lg:max-w-none lg:grid-cols-[minmax(0,408px)_minmax(0,420px)] lg:items-center lg:justify-center lg:gap-[clamp(2rem,4.5vw,4rem)] lg:px-10';
+const CARD_CLASS = 'mx-auto w-full max-w-[340px] lg:max-w-none';
+const POCKET_CLASS = 'rounded-[22px] px-[8.3%] pt-[7.4%] pb-[9.3%]';
+
+/** 불러오는 중. 카드가 놓일 자리만 먼저 보여 줍니다. 좁은 폭에서는 기록이 아래로 이어져 카드가 위에 붙습니다 */
+function StageSkeleton() {
+  return (
+    <div
+      role="status"
+      className={cn(LAYOUT_CLASS, 'content-start lg:content-center')}
+    >
+      <span className="sr-only">카드를 불러오는 중</span>
+      <div
+        className={cn(CARD_CLASS, 'animate-pulse motion-reduce:animate-none')}
+      >
+        <Pocket isEmpty className={POCKET_CLASS} />
+      </div>
+    </div>
+  );
+}
+
 /**
  * 데스크톱의 오른쪽 칸. 고른 카드를 크게 보여 줍니다
  * @description 주소에 카드가 없으면 가장 최근에 뽑은 카드입니다. 기록을 적는 동안에는 왼쪽에서 고른 별점과
@@ -37,17 +58,17 @@ export default function CollectionStage() {
   const { card, isPending, isError, refetch } = useCollectionCard(detailId);
   const draft = useRecordStore(state => state.draft);
 
+  if (isPending) return <StageSkeleton />;
+
   if (!card)
     return (
       <div className="flex h-full flex-col justify-center">
         {detailId ? (
           <CardFallback
-            isPending={isPending}
+            isPending={false}
             isError={isError}
             onRetryAction={() => void refetch()}
           />
-        ) : isPending ? (
-          <BigPocketSkeleton />
         ) : (
           <div className="mx-auto w-full max-w-[408px] px-[22px]">
             <Pocket isEmpty className="rounded-[22px] p-0">
@@ -70,12 +91,9 @@ export default function CollectionStage() {
 
   return (
     <div key={card.id} className="h-full overflow-y-auto">
-      <div className="mx-auto grid min-h-full max-w-[420px] content-center gap-7 px-6 py-8 lg:max-w-none lg:grid-cols-[minmax(0,408px)_minmax(0,420px)] lg:items-center lg:justify-center lg:gap-[clamp(2rem,4.5vw,4rem)] lg:px-10">
-        <div className="mx-auto w-full max-w-[340px] lg:max-w-none">
-          <TiltCard
-            hasLight={!!material}
-            className="rounded-[22px] px-[8.3%] pt-[7.4%] pb-[9.3%]"
-          >
+      <div className={LAYOUT_CLASS}>
+        <div className={CARD_CLASS}>
+          <TiltCard hasLight={!!material} className={POCKET_CLASS}>
             <BigCard card={shownCard} isReadOnly={isCollectionRecord} />
           </TiltCard>
         </div>
