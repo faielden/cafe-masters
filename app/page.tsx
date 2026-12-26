@@ -6,10 +6,12 @@ import HeroSection from '@/components/landing/HeroSection';
 import MoreInfoSection from '@/components/landing/MoreInfoSection';
 import FooterSection from '@/components/landing/FooterSection';
 import ThemeToggleButton from '@/components/shared/sidebar/ThemeToggleButton';
+import PersistentBackgroundCards from '@/components/shared/PersistentBackgroundCards';
 
 export default function Home() {
   return (
-    <main className="relative min-h-screen w-full overflow-y-auto bg-transparent">
+    <main className="relative min-h-screen w-full overflow-y-auto bg-transparent text-black">
+      <PersistentBackgroundCards />
       <div className="fixed z-50 top-6 right-6">
         <ThemeToggleButton />
       </div>

@@ -1,7 +1,75 @@
 @import "tailwindcss";
 
+/*
+* ======================================================
+* 톤 - 팩의 남색(#1c2233, OKLCH hue 268) 한 색조에서 명도만 바꾼 값
+* 화려한 색은 카드가 냅니다. 빨간색 계열은 danger 하나이고 오류 안내에만 씁니다.
+* 테마는 <html data-theme>가 정합니다. 컴포넌트에서 테마로 클래스를 고르지 않습니다.
+* ======================================================
+*/
+:root {
+  color-scheme: light;
+
+  --ground: oklch(89.5% .013 268);
+  --pocket: oklch(82.5% .018 268);
+  --panel: oklch(97% .005 268);
+  --tabbar: oklch(94% .008 268);
+  --field: #fff;
+  --ink: #1c2233;
+  --ink-muted: oklch(43% .034 268);
+  --line: oklch(80% .018 268);
+  --hair: oklch(70% .022 268);
+  --cta: #1c2233;
+  --cta-ink: #ede6d0;
+  /* 포켓 위에서는 대비가 4.5에 못 미치므로 오류 문구를 두지 않습니다 */
+  --danger: oklch(48% .17 25);
+
+  /* 포켓의 테두리 빛, 반사의 세기, 안쪽 그늘 (app/card-styles.css) */
+  --pocket-rim: rgba(255, 255, 255, .9);
+  --pocket-shine: .42;
+  --pocket-deep: rgba(28, 34, 51, .2);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ground: #1c2233;
+  --pocket: oklch(35% .042 268);
+  --panel: oklch(30.5% .038 268);
+  --tabbar: oklch(22% .028 268);
+  --field: oklch(36% .04 268);
+  --ink: #ede6d0;
+  --ink-muted: oklch(74% .03 268);
+  --line: oklch(41% .042 268);
+  --hair: oklch(50% .045 268);
+  --cta: #ede6d0;
+  --cta-ink: #1c2233;
+  --danger: oklch(76% .13 25);
+
+  --pocket-rim: rgba(255, 255, 255, .3);
+  --pocket-shine: .17;
+  --pocket-deep: rgba(0, 0, 0, .38);
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-pocket: var(--pocket);
+  --color-panel: var(--panel);
+  --color-tabbar: var(--tabbar);
+  --color-field: var(--field);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-hair: var(--hair);
+  --color-cta: var(--cta);
+  --color-cta-ink: var(--cta-ink);
+  --color-danger: var(--danger);
+}
+
 body {
   overflow-x: hidden;
+  background-color: var(--ground);
+  color: var(--ink);
 }
 
 /* 
