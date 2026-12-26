@@ -2,13 +2,14 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { openCafe } from '@/components/map/cafeNavigation';
+import { openCafe } from '@/components/map/mapNavigation';
 import { PlaceListSkeleton } from '@/components/map/MapPanelSkeleton';
 import PlaceRow from '@/components/map/PlaceRow';
 import Button from '@/components/shared/Button';
 import StateMessage from '@/components/shared/StateMessage';
 import { useMapPlaces } from '@/hooks/kakao-map/useMapPlaces';
 import { useAuthStatus } from '@/hooks/ui/useAuthStatus';
+import { useCurrentLocation } from '@/hooks/ui/useCurrentLocation';
 import { usePathMatcher } from '@/hooks/ui/usePathMatcher';
 import { useFilterStore, type TMapLayer } from '@/stores/filter';
 import { toPin } from '@/utils/kakao-map/pin';
@@ -73,16 +74,20 @@ export default function MapList() {
   const mapLayers = useFilterStore(state => state.mapLayers);
   const isSignedOut = useAuthStatus() === 'signedOut';
 
+  const hasLocation = !!useCurrentLocation().coords;
+
   const listRef = useRef<HTMLUListElement>(null);
   const pickedId = isMapDetail ? detailId : null;
+  const hasList = !isPending && places.length > 0;
 
-  /* 지도에서 핀을 고르면 그 카페의 줄이 보이게 합니다 */
+  /* 지도에서 핀을 고르면 그 카페의 줄이 보이게 합니다. 주소로 바로 들어왔을 때는 목록이 온 후와,
+     위치를 알게 되어 순서가 바뀐 후에도 한 번씩 맞춥니다 */
   useEffect(() => {
-    if (pickedId)
+    if (pickedId && hasList)
       listRef.current
         ?.querySelector('[aria-current]')
         ?.scrollIntoView({ block: 'nearest' });
-  }, [pickedId]);
+  }, [pickedId, hasList, hasLocation]);
 
   if (isPending) return <PlaceListSkeleton />;
 

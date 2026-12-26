@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowUpRight, Copy, Send, X } from 'lucide-react';
 import BookmarkButton from '@/components/map/BookmarkButton';
 import CafeCards from '@/components/map/CafeCards';
-import { closeCafe } from '@/components/map/cafeNavigation';
+import { returnToMap } from '@/components/map/mapNavigation';
 import CollectAction from '@/components/map/CollectAction';
 import Button from '@/components/shared/Button';
 import StateMessage from '@/components/shared/StateMessage';
@@ -93,7 +93,7 @@ function MissingCafe() {
       }
     >
       {isSignedOut && <Button href="/signin" text="로그인" />}
-      <Button variant="line" text="지도 보기" onClick={closeCafe} />
+      <Button variant="line" text="지도 보기" onClick={returnToMap} />
     </StateMessage>
   );
 }
@@ -130,7 +130,7 @@ export default function CafePanel() {
     const handleKeyDown = ({ key }: KeyboardEvent) => {
       /* 위에 뜬 창이 있으면 그 창만 닫힙니다 */
       if (key === 'Escape' && !document.querySelector('dialog[open]'))
-        closeCafe();
+        returnToMap();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -143,7 +143,7 @@ export default function CafePanel() {
         <StateMessage
           title="카페를 불러오지 못했습니다"
           description="네트워크 연결을 확인하고 다시 시도해 주세요."
-          onRetryAction={() => void refetch()}
+          onRetryAction={refetch}
         />
       );
     return <MissingCafe />;
@@ -175,7 +175,7 @@ export default function CafePanel() {
         <button
           type="button"
           aria-label="카페 패널 닫기"
-          onClick={closeCafe}
+          onClick={returnToMap}
           className="hidden size-11 shrink-0 cursor-pointer items-center justify-center text-ink-muted md:flex"
         >
           <X aria-hidden strokeWidth={1.8} />

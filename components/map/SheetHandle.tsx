@@ -1,9 +1,10 @@
 'use client';
 
-import { useRef, type PointerEvent, type ReactNode } from 'react';
+import { useRef, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { cn } from '@/lib/cn';
 
 export interface ISheetHandle {
+  ref?: Ref<HTMLButtonElement>;
   /** 보이는 글자가 없을 때의 이름 */
   ariaLabel?: string;
   /** 열고 닫는 손잡이일 때만 */
@@ -19,6 +20,7 @@ const SWIPE_PX = 24;
 
 /** 아래에 붙은 칸의 손잡이. 누르거나 위아래로 밉니다 */
 export default function SheetHandle({
+  ref,
   ariaLabel,
   isExpanded,
   onClick,
@@ -60,6 +62,7 @@ export default function SheetHandle({
 
   return (
     <button
+      ref={ref}
       type="button"
       aria-label={ariaLabel}
       aria-expanded={isExpanded}

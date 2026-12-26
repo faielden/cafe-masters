@@ -1,22 +1,43 @@
 'use client';
 
+import { useRef, type Ref } from 'react';
 import { Search } from 'lucide-react';
-import CafePanel from '@/components/map/CafePanel';
-import { closeCafe } from '@/components/map/cafeNavigation';
+import CafeDock from '@/components/map/CafeDock';
 import MapLayers from '@/components/map/MapLayers';
 import MapList from '@/components/map/MapList';
 import MapListSheet from '@/components/map/MapListSheet';
+import { openSearch } from '@/components/map/mapNavigation';
 import MapSearch from '@/components/map/MapSearch';
 import RecommendSheet from '@/components/map/RecommendSheet';
-import SheetHandle from '@/components/map/SheetHandle';
+import { useCoveredHeight } from '@/hooks/kakao-map/useCoveredHeight';
 import { useMapPlaces, useOpenedCafe } from '@/hooks/kakao-map/useMapPlaces';
 import { useCurrentLocation } from '@/hooks/ui/useCurrentLocation';
 import { useDocumentTitle } from '@/hooks/ui/useDocumentTitle';
 import { useIsDesktop } from '@/hooks/ui/useIsDesktop';
 import { usePathMatcher } from '@/hooks/ui/usePathMatcher';
-import { APP_PATHS } from '@/lib/paths';
+import { useRestoreFocus } from '@/hooks/ui/useRestoreFocus';
 import { useUserStore } from '@/stores/user';
-import { pushPath } from '@/utils/shared/navigation';
+
+/** 찾기 칸과 필터. 휴대폰에서는 지도의 위쪽을 덮습니다 */
+function MapTools({ searchRef }: { searchRef: Ref<HTMLButtonElement> }) {
+  const toolsRef = useRef<HTMLDivElement>(null);
+  useCoveredHeight(toolsRef, 'top');
+
+  return (
+    <div ref={toolsRef} className="shrink-0">
+      <button
+        ref={searchRef}
+        type="button"
+        onClick={openSearch}
+        className="pointer-events-auto mx-4 mt-1.5 mb-2 flex h-[50px] w-[calc(100%-2rem)] cursor-pointer items-center gap-2.5 rounded-full bg-panel px-4 text-base text-ink-muted shadow-[0_2px_10px_rgba(28,34,51,.16)] md:bg-field md:shadow-none md:ring-1 md:ring-hair md:ring-inset"
+      >
+        <Search aria-hidden strokeWidth={1.8} className="size-5" />
+        카페 이름으로 찾기
+      </button>
+      <MapLayers />
+    </div>
+  );
+}
 
 /** 데스크톱의 왼쪽 칸에 항상 보이는 목록 */
 function SideList() {
@@ -35,29 +56,6 @@ function SideList() {
   );
 }
 
-/** 지도 아래에 놓이는 카페 패널 (휴대폰) */
-function CafeDock() {
-  return (
-    <section
-      aria-label="카페"
-      className="pointer-events-auto mt-auto flex max-h-[64dvh] min-h-0 flex-col rounded-t-[20px] bg-panel shadow-[0_-8px_26px_rgba(28,34,51,.2)] motion-safe:animate-sheet-up"
-    >
-      <SheetHandle
-        ariaLabel="카페 패널 닫기"
-        onClick={closeCafe}
-        onSwipeAction={direction => {
-          if (direction === 'down') closeCafe();
-        }}
-        /* 얇게 보이지만 누르는 영역은 패널의 제목 위까지 이어집니다 */
-        className="-mb-7 h-11"
-      />
-      <div className="min-h-0 overflow-y-auto overscroll-contain">
-        <CafePanel />
-      </div>
-    </section>
-  );
-}
-
 /**
  * 지도 탭의 찾기·필터·목록·카페 패널
  * @description 휴대폰에서는 지도 위에 겹칩니다. 셸이 이 칸의 누르기를 지도로 통과시키므로,
@@ -71,23 +69,27 @@ export default function MapPanel() {
   const isAdmin = useUserStore(state => state.isAdmin);
   useDocumentTitle(cafe?.place.name ?? null);
 
+  /* 패널이나 찾기를 닫아 누른 버튼이 사라졌으면 휴대폰은 손잡이로, 데스크톱은 찾기 칸으로 초점을 옮깁니다 */
+  const searchRef = useRef<HTMLButtonElement>(null);
+  const handleRef = useRef<HTMLButtonElement>(null);
+  useRestoreFocus(
+    isDesktop ? searchRef : handleRef,
+    isMapSearch ? 'search' : isMapDetail ? 'panel' : 'list',
+  );
+
   if (isMapSearch) return <MapSearch />;
 
   return (
     <>
-      <div className="shrink-0">
-        <button
-          type="button"
-          onClick={() => pushPath(APP_PATHS.MAP_SEARCH())}
-          className="pointer-events-auto mx-4 mt-1.5 mb-2 flex h-[50px] w-[calc(100%-2rem)] cursor-pointer items-center gap-2.5 rounded-full bg-panel px-4 text-base text-ink-muted shadow-[0_2px_10px_rgba(28,34,51,.16)] md:bg-field md:shadow-none md:ring-1 md:ring-hair md:ring-inset"
-        >
-          <Search aria-hidden strokeWidth={1.8} className="size-5" />
-          카페 이름으로 찾기
-        </button>
-        <MapLayers />
-      </div>
+      <MapTools searchRef={searchRef} />
 
-      {isDesktop ? <SideList /> : isMapDetail ? <CafeDock /> : <MapListSheet />}
+      {isDesktop ? (
+        <SideList />
+      ) : isMapDetail ? (
+        <CafeDock />
+      ) : (
+        <MapListSheet handleRef={handleRef} />
+      )}
 
       {isAdmin && cafe && !cafe.isRecommended && (
         /* 창도 셸의 '누르기 통과'를 물려받습니다 */

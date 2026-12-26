@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { openCafe } from '@/components/map/cafeNavigation';
+import { openCafe } from '@/components/map/mapNavigation';
 import { useMapPins } from '@/hooks/kakao-map/useMapPins';
 import { useMapPlaces, useOpenedCafe } from '@/hooks/kakao-map/useMapPlaces';
 import { useSearchCafes } from '@/hooks/kakao-map/useSearchCafes';

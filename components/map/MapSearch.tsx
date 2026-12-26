@@ -3,7 +3,11 @@
 import { useState, type FormEvent, type MouseEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ChevronLeft, Search, X } from 'lucide-react';
-import { openCafe } from '@/components/map/cafeNavigation';
+import {
+  openCafe,
+  returnToMap,
+  searchByName,
+} from '@/components/map/mapNavigation';
 import { PlaceListSkeleton } from '@/components/map/MapPanelSkeleton';
 import PlaceRow from '@/components/map/PlaceRow';
 import Button from '@/components/shared/Button';
@@ -13,7 +17,7 @@ import { useSearchCafes } from '@/hooks/kakao-map/useSearchCafes';
 import { useCurrentLocation } from '@/hooks/ui/useCurrentLocation';
 import { APP_PATHS } from '@/lib/paths';
 import { toBlankPin, toPin } from '@/utils/kakao-map/pin';
-import { goBack, replacePath } from '@/utils/shared/navigation';
+import { goBack } from '@/utils/shared/navigation';
 
 function SearchResults({ keyword }: { keyword: string }) {
   const { coords } = useCurrentLocation();
@@ -40,11 +44,7 @@ function SearchResults({ keyword }: { keyword: string }) {
         title="찾는 카페가 없습니다"
         description="이름의 일부만 입력해 보세요. 카카오맵에 카페로 등록된 곳만 나옵니다."
       >
-        <Button
-          variant="line"
-          text="지도로 돌아가기"
-          onClick={() => replacePath(APP_PATHS.MAP)}
-        />
+        <Button variant="line" text="지도로 돌아가기" onClick={returnToMap} />
       </StateMessage>
     );
 
@@ -88,7 +88,7 @@ export default function MapSearch() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!draft.trim()) return;
-    replacePath(APP_PATHS.MAP_SEARCH(draft.trim()));
+    searchByName(draft.trim());
     /* 휴대폰의 자판이 결과를 가리지 않게 합니다 */
     event.currentTarget.querySelector('input')?.blur();
   };

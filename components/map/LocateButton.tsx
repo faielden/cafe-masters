@@ -22,9 +22,9 @@ export default function LocateButton({ onLocatedAction }: ILocateButton) {
     const isFirstTime = !hasAllowed && status === 'idle';
 
     const located = isFirstTime ? null : await locate();
-    if (located) return onLocatedAction(located);
-    /* 재는 동안 다른 화면으로 갔으면 창을 띄우지 않습니다 */
+    /* 재는 동안 카페를 고르거나 다른 화면으로 갔으면 지도를 옮기지도, 창을 띄우지도 않습니다 */
     if (window.location.pathname !== pathname) return;
+    if (located) return onLocatedAction(located);
 
     isWaitingRef.current = true;
     openOverlay('location');

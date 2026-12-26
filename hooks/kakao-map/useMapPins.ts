@@ -31,6 +31,18 @@ export interface IDrawnPin {
   element: HTMLButtonElement;
 }
 
+/** 초점이 사라졌을 때만 그 카페의 핀으로 되돌립니다. 다른 곳에 있는 초점은 가져오지 않습니다 */
+const restoreFocus = (
+  drawn: Map<string, IDrawnPin>,
+  focusedId: string | null,
+): void => {
+  if (!focusedId || document.activeElement !== document.body) return;
+
+  [...drawn.values()]
+    .find(({ placeId }) => placeId === focusedId)
+    ?.element.focus({ preventScroll: true });
+};
+
 /**
  * 지도의 핀과 묶음
  * @description 이전에 그린 것과 비교해 달라진 핀만 지우고 만듭니다. 다시 묶는 때는 목록·확대 단계·고른 카페가
@@ -47,7 +59,7 @@ export function useMapPins({
 
   /** 모양과 자리를 적은 글자가 key입니다. 같으면 다시 만들지 않습니다 */
   const drawnRef = useRef(new Map<string, IDrawnPin>());
-  /** 키보드로 고른 핀. 핀을 다시 만들거나 지도를 옮기는 동안 초점을 잃으면 되돌립니다 */
+  /** 키보드로 고른 핀. 핀을 다시 만들거나 지도를 옮기는 동안 초점이 사라지면 되돌립니다 */
   const focusedIdRef = useRef<string | null>(null);
 
   const actionsRef = useRef({ onPickAction, onPreviewAction });
@@ -58,25 +70,29 @@ export function useMapPins({
   useEffect(() => {
     const { event } = window.kakao.maps;
 
-    const restoreFocus = () => {
-      if (!focusedIdRef.current || document.activeElement !== document.body)
-        return;
-      [...drawnRef.current.values()]
-        .find(({ placeId }) => placeId === focusedIdRef.current)
-        ?.element.focus({ preventScroll: true });
-    };
+    const handleIdle = () =>
+      restoreFocus(drawnRef.current, focusedIdRef.current);
     const forgetFocus = () => (focusedIdRef.current = null);
+    /* 핀에서 다른 곳으로 옮겨 갔으면 잊습니다. 나중에 그 초점이 사라져도 핀으로 돌아오지 않습니다 */
+    const handleFocusIn = ({ target }: FocusEvent) => {
+      const focused = [...drawnRef.current.values()].find(
+        ({ element }) => element === target,
+      );
+      if (focused?.placeId !== focusedIdRef.current) forgetFocus();
+    };
     const updateLevel = () => setLevel(map.getLevel());
 
     updateLevel();
     event.addListener(map, 'zoom_changed', updateLevel);
-    event.addListener(map, 'idle', restoreFocus);
+    event.addListener(map, 'idle', handleIdle);
     window.addEventListener('pointerdown', forgetFocus);
+    document.addEventListener('focusin', handleFocusIn);
 
     return () => {
       event.removeListener(map, 'zoom_changed', updateLevel);
-      event.removeListener(map, 'idle', restoreFocus);
+      event.removeListener(map, 'idle', handleIdle);
       window.removeEventListener('pointerdown', forgetFocus);
+      document.removeEventListener('focusin', handleFocusIn);
     };
   }, [map]);
 
@@ -156,10 +172,9 @@ export function useMapPins({
           clickable: true,
         }),
       });
-
-      if (focusedIdRef.current === placeId)
-        element.focus({ preventScroll: true });
     });
+
+    restoreFocus(drawn, focusedIdRef.current);
   }, [map, pins, pickedId, level]);
 
   useEffect(() => {

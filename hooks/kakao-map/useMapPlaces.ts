@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePlace } from '@/hooks/kakao-map/usePlace';
@@ -167,20 +167,33 @@ export function useOpenedCafe() {
   const name = useSearchParams().get('name') ?? '';
 
   const { place, isPending, isError } = usePlace(placeId, name);
-  const { allPlaces, isPending: isListPending } = useMapPlaces();
+  const list = useMapPlaces();
   const { coords } = useCurrentLocation();
 
-  const saved = allPlaces.find(({ place }) => place.placeId === placeId);
+  const saved = list.allPlaces.find(({ place }) => place.placeId === placeId);
   const found = placeId && place ? createMapPlace(place, coords) : null;
+
+  /* 북마크를 끄면 내 목록에서 빠집니다. 연 채로 다시 찾지 않도록 아는 정보를 찾은 결과로 넣어 둡니다.
+     이름이 없는 옛 주소에서는 다시 찾을 수도 없습니다 */
+  const savedPlace = saved?.place;
+  useEffect(() => {
+    if (savedPlace)
+      queryClient.setQueryData<IPlace | null>(
+        placeQuery.detail(placeId, name),
+        previous => previous ?? savedPlace,
+      );
+  }, [queryClient, placeId, name, savedPlace]);
 
   return {
     cafe: saved ?? found,
-    /* 옛 주소에는 이름이 없어 내 목록에서만 찾을 수 있습니다. 목록을 받기 전에는 없다고 하지 않습니다 */
-    isPending: isPending || isListPending,
-    isError,
-    refetch: () =>
-      queryClient.refetchQueries({
+    /* 옛 주소에는 이름이 없어 내 목록에서만 찾을 수 있습니다. 목록을 받지 못했으면 없다고 하지 않습니다 */
+    isPending: isPending || list.isPending,
+    isError: isError || list.isError,
+    refetch: () => {
+      list.refetch();
+      void queryClient.refetchQueries({
         queryKey: placeQuery.detail(placeId, name),
-      }),
+      });
+    },
   };
 }

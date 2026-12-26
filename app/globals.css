@@ -596,7 +596,7 @@ body {
 }
 
 /* 휴대폰에서는 아래 손잡이(64px)가 지도를 덮습니다. 카카오의 축척과 로고를 그 위로 올립니다.
-   자리를 인라인 스타일로 정해 두어 !important가 필요합니다 */
+   카카오가 만드는 요소이고 자리를 인라인 스타일로 적어, !important 말고는 옮길 방법이 없습니다 */
 @media (width < 801px) {
   #map > div:nth-child(2) {
     bottom: 66px !important;

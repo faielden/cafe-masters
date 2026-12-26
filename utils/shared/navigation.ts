@@ -8,6 +8,16 @@ declare global {
 /** 앞 화면이 있다는 표시. Navigation API가 없는 브라우저에서만 씁니다 */
 const HAS_PREVIOUS = 'hasPrevious';
 
+/** 기록에 함께 남기는 표시. 새로고침해도 그 기록에 남습니다 */
+export interface IHistoryMark {
+  /** 바로 앞 기록이 지도 화면인지. 카페 패널과 이름으로 찾기를 닫을 때 봅니다 */
+  isOverMap?: boolean;
+}
+
+export const getHistoryMark = (): IHistoryMark => ({
+  isOverMap: !!window.history.state?.isOverMap,
+});
+
 /**
  * 뒤로 갈 화면이 있는지
  * @description canGoBack은 같은 사이트의 화면이면 랜딩과 로그인도 앞 화면으로 봅니다.
@@ -23,14 +33,14 @@ const hasPreviousScreen = (): boolean =>
  * 창 열기는 주소만 바꾸면 됩니다. Next가 pushState를 감싸고 있어 usePathname과 useSearchParams도 함께 바뀝니다.
  * 탭 사이의 이동은 Link를 씁니다.
  */
-export const pushPath = (path: string): void =>
-  window.history.pushState({ [HAS_PREVIOUS]: true }, '', path);
+export const pushPath = (path: string, mark: IHistoryMark = {}): void =>
+  window.history.pushState({ [HAS_PREVIOUS]: true, ...mark }, '', path);
 
 /** 서버에 다녀오지 않고 지금 기록을 바꾸며 이동합니다. 뒤로 가면 지금 화면을 건너뜁니다 */
-export const replacePath = (path: string): void =>
+export const replacePath = (path: string, mark: IHistoryMark = {}): void =>
   /* 지금 상태를 통째로 넘기면 Next가 자기 이동으로 보고 화면을 바꾸지 않습니다. 표시만 넘깁니다 */
   window.history.replaceState(
-    { [HAS_PREVIOUS]: !!window.history.state?.[HAS_PREVIOUS] },
+    { [HAS_PREVIOUS]: !!window.history.state?.[HAS_PREVIOUS], ...mark },
     '',
     path,
   );

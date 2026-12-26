@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { getShownCafes } from '@/components/collect/getShownCafes';
 import { useMapPins } from '@/hooks/kakao-map/useMapPins';
 import { useMapPlaces } from '@/hooks/kakao-map/useMapPlaces';
 import { useNearbyCafes } from '@/hooks/kakao-map/useNearbyCafes';
@@ -25,7 +26,7 @@ import '@/app/card-styles.css';
 /** 위도 1도의 길이(m) */
 const METERS_PER_LATITUDE = 111_320;
 
-/** 데스크톱 수집 탭의 지도. 내 위치에서 수집할 수 있는 범위와 근처 카페, 모은 카페를 보여 줍니다 */
+/** 데스크톱 수집 탭의 지도. 내 위치에서 수집할 수 있는 범위와 왼쪽에 보이는 카페, 모은 카페를 보여 줍니다 */
 export default function CollectPins({ map }: { map: IKakaoMap }) {
   const router = useRouter();
   const { coords } = useCurrentLocation();
@@ -82,11 +83,13 @@ export default function CollectPins({ map }: { map: IKakaoMap }) {
     if (!isNearby(pin.place.placeId)) router.prefetch(getPanelPath(pin));
   };
 
+  const { cafe: picked, others } = getShownCafes(cafes, selectedPlaceId);
+
   const collected = allPlaces.filter(({ cards }) => cards.length > 0);
   const collectedIds = new Set(collected.map(({ place }) => place.placeId));
   const pins = [
     ...collected.map(place => toPin(place)),
-    ...cafes
+    ...[...(picked ? [picked] : []), ...others]
       .filter(({ placeId }) => !collectedIds.has(placeId))
       .map(toBlankPin),
   ].toSorted(comparePins);
@@ -94,11 +97,7 @@ export default function CollectPins({ map }: { map: IKakaoMap }) {
   useMapPins({
     map,
     pins,
-    /* 고르지 않았으면 왼쪽 화면처럼 가장 가까운 카페입니다 */
-    pickedId:
-      (selectedPlaceId && isNearby(selectedPlaceId)
-        ? selectedPlaceId
-        : cafes[0]?.placeId) ?? null,
+    pickedId: picked?.placeId ?? null,
     onPickAction: handlePick,
     onPreviewAction: handlePreview,
   });

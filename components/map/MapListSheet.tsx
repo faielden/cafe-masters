@@ -1,6 +1,6 @@
 'use client';
 
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, Ref } from 'react';
 import { LAYER_LABELS } from '@/components/map/MapLayers';
 import MapList from '@/components/map/MapList';
 import SheetHandle from '@/components/map/SheetHandle';
@@ -10,8 +10,12 @@ import { useOverlay } from '@/hooks/ui/useOverlay';
 import { cn } from '@/lib/cn';
 import { useFilterStore, type TMapLayer } from '@/stores/filter';
 
+export interface IMapListSheet {
+  handleRef: Ref<HTMLButtonElement>;
+}
+
 /** 지도 아래의 손잡이와 목록(?overlay=places). 휴대폰에서만 씁니다 */
-export default function MapListSheet() {
+export default function MapListSheet({ handleRef }: IMapListSheet) {
   const { overlay, openOverlay, closeOverlay } = useOverlay();
   const { places, isPending } = useMapPlaces();
   const { coords } = useCurrentLocation();
@@ -48,6 +52,7 @@ export default function MapListSheet() {
       )}
     >
       <SheetHandle
+        ref={handleRef}
         isExpanded={isOpen}
         onClick={isOpen ? closeOverlay : open}
         onSwipeAction={handleSwipe}

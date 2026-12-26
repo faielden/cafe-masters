@@ -17,6 +17,7 @@ import { useCollectionCafes } from '@/hooks/supabase/collection';
 import { useAuthStatus } from '@/hooks/ui/useAuthStatus';
 import { useCurrentLocation } from '@/hooks/ui/useCurrentLocation';
 import { useOverlay } from '@/hooks/ui/useOverlay';
+import { usePathMatcher } from '@/hooks/ui/usePathMatcher';
 import { useRestoreFocus } from '@/hooks/ui/useRestoreFocus';
 import { APP_PATHS, EXTERNAL_PATHS } from '@/lib/paths';
 import type { ISupabaseCollectionCafe } from '@/types/supabase/collection';
@@ -126,6 +127,10 @@ function SealedPackActions({
   isAway: boolean;
 }) {
   const { busyKey, busyLabel, openCard } = usePackOpening();
+  const { closeOverlay } = useOverlay();
+  const { isMapDetail, detailId } = usePathMatcher();
+  /** 지도에서 이 카페의 패널을 연 채 누른 팩인지 */
+  const isOnMap = isMapDetail && detailId === card.place_id;
 
   if (!isAway)
     return (
@@ -139,11 +144,14 @@ function SealedPackActions({
 
   return (
     <>
-      {/* 창의 기록을 지도로 바꿉니다. 뒤로 가면 이 창이 아니라 창을 열기 전의 화면입니다 */}
+      {/* 창의 기록을 지도로 바꿉니다. 뒤로 가면 이 창이 아니라 창을 열기 전의 화면입니다.
+          이미 그 카페의 패널 위라면 바꾸지 않고 창만 닫습니다. 같은 패널이 두 번 쌓입니다 */}
       <Button
         text="지도에서 보기"
         onClick={() =>
-          replacePath(APP_PATHS.MAP_DETAIL(card.place_id, card.name))
+          isOnMap
+            ? closeOverlay()
+            : replacePath(APP_PATHS.MAP_DETAIL(card.place_id, card.name))
         }
       />
       <Button

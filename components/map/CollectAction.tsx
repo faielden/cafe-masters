@@ -19,7 +19,7 @@ export default function CollectAction({
   distance,
 }: Pick<IMapPlace, 'place' | 'cards' | 'distance'>) {
   const authStatus = useAuthStatus();
-  const { isPending: isListPending } = useCollectionCafes();
+  const { isFetching } = useCollectionCafes();
   const today = useToday();
   const { busyKey, busyLabel, collectCafe, saveSealedPack } = usePackOpening();
 
@@ -38,18 +38,19 @@ export default function CollectAction({
   const hint = getHint();
 
   return (
-    <div>
+    /* 낮은 화면에서 패널의 내용이 넘쳐도 이 버튼은 아래에 붙어 항상 보입니다 */
+    <div className="sticky bottom-5 z-2 bg-panel shadow-[0_-10px_10px_-2px_var(--panel)] md:static md:shadow-none">
       <Button
         /* 이미 모은 카페에서는 모은 카드가 먼저 보이게 합니다 */
         variant={!isNearby && cards.length ? 'line' : 'default'}
         text={isNearby ? '수집하기' : '미개봉 팩으로 담기'}
         isPending={isBusy}
         pendingText={busyLabel ?? undefined}
-        /* 목록을 받기 전에는 오늘 뽑았는지 알 수 없습니다 */
+        /* 카드 목록을 읽는 동안에는 오늘 뽑았는지 알 수 없습니다 */
         disabled={
           isDone ||
           authStatus === 'checking' ||
-          isListPending ||
+          isFetching ||
           (!!busyKey && !isBusy)
         }
         onClick={() => (isNearby ? collectCafe : saveSealedPack)(place)}

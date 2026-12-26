@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import CafePanel from '@/components/map/CafePanel';
 import CafePopup from '@/components/map/CafePopup';
-import { closeCafe } from '@/components/map/cafeNavigation';
 import CollectPins from '@/components/map/CollectPins';
 import LocateButton from '@/components/map/LocateButton';
+import { returnToMap } from '@/components/map/mapNavigation';
 import MapPins from '@/components/map/MapPins';
 import MyLocationDot from '@/components/map/MyLocationDot';
 import StateMessage from '@/components/shared/StateMessage';
@@ -61,7 +61,12 @@ export default function KaKaoMap() {
   const collectPlace =
     nearbyCafes.find(({ placeId }) => placeId === selectedPlaceId) ?? null;
 
-  const moveToLocation = useMapCamera({ map, tab, collectPlace });
+  const moveToLocation = useMapCamera({
+    map,
+    tab,
+    isVisible: !!visibleTab,
+    collectPlace,
+  });
 
   useEffect(() => {
     const container = containerRef.current;
@@ -115,7 +120,7 @@ export default function KaKaoMap() {
     if (!map) return;
 
     const { event } = window.kakao.maps;
-    const close = isMapDetail ? closeCafe : closeOverlay;
+    const close = isMapDetail ? returnToMap : closeOverlay;
     event.addListener(map, 'click', close);
     return () => event.removeListener(map, 'click', close);
   }, [map, isMapDetail, closeOverlay]);
