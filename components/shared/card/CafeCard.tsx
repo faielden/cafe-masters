@@ -22,7 +22,7 @@ export interface ICafeCard {
    * date(날짜만)와 none은 아주 작은 카드용이라 이름도 그리지 않습니다.
    */
   band?: 'region' | 'rating' | 'date' | 'none';
-  /** 반짝임을 움직입니다. 애니메이션 파일이 커서 크게 보는 카드에만 켭니다 */
+  /** 별점이 있으면 깜빡입니다. 애니메이션 파일이 커서 크게 보는 카드에만 켭니다 */
   isAnimated?: boolean;
 }
 
@@ -60,14 +60,13 @@ export default function CafeCard({
           BAND_CLASSES[band],
         )}
       >
-        <i
-          aria-hidden
-          className={cn(
-            'card-gloss',
-            getGlossClass(ratings),
-            isAnimated && 'card-gloss-animated',
-          )}
-        />
+        <i aria-hidden className={cn('card-gloss', getGlossClass(ratings))} />
+        {isAnimated && (
+          <i
+            aria-hidden
+            className={cn('card-twinkle', !!ratings && 'card-twinkle-on')}
+          />
+        )}
 
         {hasName && <p className="cafe-card-name">{name}</p>}
 

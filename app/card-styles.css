@@ -480,12 +480,6 @@
   mix-blend-mode: color-dodge;
 }
 
-/* 별점이 없어도 움직이는 무늬를 미리 받아 둡니다. 별을 누르면 바로 광택이 나야 합니다.
-   별점별 규칙이 이 값을 덮어야 하므로 그보다 앞에 둡니다 */
-.card-gloss-animated::after {
-  background-image: var(--sparkles);
-}
-
 .card-gloss-1 {
   opacity: .42;
 }
@@ -543,9 +537,28 @@
   background-size: 160%;
 }
 
-/* 크게 보는 카드에서만 반짝입니다. 모든 단계가 함께 쓰는 무늬 하나만 바꾸므로 별점과 관계없이 똑같이 깜빡입니다 */
+/*
+* 깜빡임 — 크게 보는 카드에만 얹는 층
+* 별점과 떼어 두어 1점부터 5점까지 똑같이 깜빡입니다. 밝은 점만 있고 나머지는 검은 무늬라서,
+* screen으로 얹으면 점이 없는 곳의 광택은 그대로입니다.
+* 별점이 없으면 보이지 않지만 무늬는 미리 받아 둡니다. 별을 누르면 바로 깜빡여야 합니다.
+*/
+.card-twinkle {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .card-gloss-animated {
-    --sparkles: url("/image/card-style/gloss_sparkles_motion.webp");
+  .card-twinkle {
+    background: url("/image/card-style/gloss_twinkle.webp") 50% 50% / 150%;
+  }
+
+  .card-twinkle-on {
+    opacity: 1;
   }
 }

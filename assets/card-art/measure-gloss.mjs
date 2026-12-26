@@ -9,7 +9,10 @@
  *
  * 1. 이웃한 점수의 평균 색 차이(CIE76 ΔE). 기준은 0→1점 1.0 이상, 이후 단계마다 2.5 이상입니다
  * 2. 이름이 놓이는 자리의 글자 대비(아래 5% 값). 기준은 4.5 이상입니다
- * 3. 크게 보는 카드의 깜빡임. 시간에 따라 밝기(L*)가 10 이상 바뀌는 픽셀의 비율입니다
+ * 3. 크게 보는 카드의 깜빡임. 시간에 따라 밝기(L*)가 10 이상 바뀌는 픽셀의 비율과,
+ *    가장 많이 바뀌는 1% 픽셀의 평균 변화 폭입니다. 별점과 관계없이 같아야 합니다.
+ *    기준은 가장 센 단계가 가장 약한 단계의 1.5배 이하입니다
+ * 4. 깜빡임 층을 얹은 순간의 ΔE. 1번과 크게 다르지 않아야 합니다
  */
 import { readFile } from 'node:fs/promises';
 import { chromium, webkit } from '@playwright/test';
@@ -32,7 +35,7 @@ const LEVELS = [0, 1, 2, 3, 4, 5];
 const WIDTH = 150;
 const HEIGHT = 210;
 const GAP = 10;
-const MOTION = '/image/card-style/gloss_sparkles_motion.webp';
+const MOTION = '/image/card-style/gloss_twinkle.webp';
 const IMAGES = [
   MOTION,
   '/image/card-style/gloss_sparkles.webp',
@@ -62,7 +65,8 @@ const renderPage = isAnimated => `
         level => `
       <div class="cafe-card-frame">
         <div class="cafe-card card-base-${material}">
-          <i class="card-gloss card-gloss-${level} ${isAnimated ? 'card-gloss-animated' : ''}"></i>
+          <i class="card-gloss card-gloss-${level}"></i>
+          ${isAnimated ? `<i class="card-twinkle ${level ? 'card-twinkle-on' : ''}"></i>` : ''}
         </div>
       </div>`,
       ).join('')}</div>`,
@@ -114,8 +118,7 @@ const browsers = await Promise.all([
     : []),
 ]);
 
-/** 애니메이션 파일은 재생 시점을 고를 수 없으므로, 프레임을 낱장으로 풀어 끼워 넣습니다 */
-const capture = async (browser, frame) => {
+const openCards = async (browser, isAnimated) => {
   const page = await browser.newPage({
     viewport: {
       width: LEVELS.length * (WIDTH + GAP),
@@ -124,53 +127,59 @@ const capture = async (browser, frame) => {
   });
 
   await page.route('**/*', async route => {
-    const { pathname } = new URL(route.request().url());
+    const { pathname, searchParams } = new URL(route.request().url());
 
     if (pathname === '/')
       return route.fulfill({
         contentType: 'text/html',
-        body: renderPage(frame !== undefined),
+        body: renderPage(isAnimated),
       });
 
-    if (pathname === MOTION)
+    const isStylesheet = pathname.endsWith('.css');
+    const body = await readFile(
+      new URL(isStylesheet ? 'app/card-styles.css' : `public${pathname}`, root),
+    );
+
+    /* 애니메이션 파일은 재생 시점을 고를 수 없으므로 프레임 하나를 낱장으로 내보냅니다 */
+    if (searchParams.has('frame'))
       return route.fulfill({
         contentType: 'image/png',
-        body: await sharp(await readFile(new URL(`public${MOTION}`, root)), {
-          page: frame,
-        })
+        body: await sharp(body, { page: Number(searchParams.get('frame')) })
           .png()
           .toBuffer(),
       });
 
     return route.fulfill({
-      contentType: pathname.endsWith('.css') ? 'text/css' : undefined,
-      body: await readFile(
-        new URL(
-          pathname === '/card-styles.css'
-            ? 'app/card-styles.css'
-            : `public${pathname}`,
-          root,
-        ),
-      ),
+      contentType: isStylesheet ? 'text/css' : undefined,
+      body,
     });
   });
 
   await page.goto('http://card-art.local/');
-  /* 배경 이미지가 다 그려지기 전에 찍으면 무늬가 빠진 화면이 섞입니다 */
-  await page.evaluate(async sources => {
-    await Promise.all(
-      sources.map(async src => {
-        const image = new Image();
-        image.src = src;
-        await image.decode();
-      }),
-    );
-    await new Promise(resolve =>
-      requestAnimationFrame(() => requestAnimationFrame(resolve)),
-    );
-  }, IMAGES);
+  return page;
+};
+
+/** 배경 이미지가 다 그려지기 전에 찍으면 무늬가 빠진 화면이 섞입니다 */
+const waitForImages = async (page, sources, settle) => {
+  await page.evaluate(
+    images =>
+      Promise.all(
+        images.map(src => {
+          const image = new Image();
+          image.src = src;
+          return image.decode();
+        }),
+      ),
+    sources,
+  );
   /* Chrome은 큰 이미지를 거칠게 줄여 먼저 그린 후 다시 그립니다 */
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(settle);
+};
+
+const captureStill = async browser => {
+  const page = await openCards(browser, false);
+  await waitForImages(page, IMAGES, 500);
+
   const colors = await page.evaluate(() =>
     [...document.querySelectorAll('.row')].map(row =>
       getComputedStyle(row.querySelector('.cafe-card'))
@@ -179,9 +188,27 @@ const capture = async (browser, frame) => {
         .map(Number),
     ),
   );
-  const image = await page.screenshot();
-  await page.close();
-  return { image, colors };
+  return { image: await page.screenshot(), colors };
+};
+
+/** 한 페이지에서 깜빡이는 무늬만 바꿔 가며 찍습니다. 나머지가 똑같아야 깜빡임만 잴 수 있습니다 */
+const captureFrames = async browser => {
+  const page = await openCards(browser, true);
+  await waitForImages(page, IMAGES, 500);
+
+  const frames = [];
+  for (const frame of FRAMES) {
+    const source = `${MOTION}?frame=${frame}`;
+    await waitForImages(page, [source], 0);
+    await page.evaluate(src => {
+      document.querySelectorAll('.card-twinkle').forEach(element => {
+        element.style.backgroundImage = `url("${src}")`;
+      });
+    }, source);
+    await page.waitForTimeout(120);
+    frames.push({ image: await page.screenshot() });
+  }
+  return frames;
 };
 
 const measureDelta = (still, row) =>
@@ -221,68 +248,100 @@ const measureContrast = (still, row) => {
   );
 };
 
-const measureTwinkle = (frames, row) =>
-  Promise.all(
+const withRatio = (values, format) => [
+  ...values.map(format),
+  `${(Math.max(...values) / Math.min(...values)).toFixed(2)}배`,
+];
+
+const measureTwinkle = async (frames, row) => {
+  const levels = await Promise.all(
     LEVELS.slice(1).map(async level => {
       const series = await Promise.all(
         frames.map(({ image }) => crop(image, row, level, BODY)),
       );
-      let twinkling = 0;
+      const ranges = [];
       for (let i = 0; i < series[0].length; i += 3) {
         const lightness = series.map(
           pixels => toLab(pixels[i], pixels[i + 1], pixels[i + 2])[0],
         );
-        if (Math.max(...lightness) - Math.min(...lightness) >= 10) twinkling++;
+        ranges.push(Math.max(...lightness) - Math.min(...lightness));
       }
-      return `${((twinkling / (series[0].length / 3)) * 100).toFixed(1)}%`;
+      const strongest = ranges
+        .toSorted((a, b) => b - a)
+        .slice(0, Math.ceil(ranges.length / 100));
+
+      return {
+        share:
+          (ranges.filter(range => range >= 10).length / ranges.length) * 100,
+        strength: strongest.reduce((a, b) => a + b) / strongest.length,
+      };
     }),
   );
 
+  return {
+    share: withRatio(
+      levels.map(({ share }) => share),
+      share => `${share.toFixed(1)}%`,
+    ),
+    strength: withRatio(
+      levels.map(({ strength }) => strength),
+      strength => strength.toFixed(1),
+    ),
+  };
+};
+
 const results = await Promise.all(
   browsers.map(async browser => {
-    const [still, ...frames] = await Promise.all([
-      capture(browser),
-      ...FRAMES.map(frame => capture(browser, frame)),
+    const [still, frames] = await Promise.all([
+      captureStill(browser),
+      captureFrames(browser),
     ]);
 
     return Promise.all(
-      MATERIALS.map((_, row) =>
-        Promise.all([
+      MATERIALS.map(async (_, row) => {
+        const [delta, contrast, twinkle, twinklingDelta] = await Promise.all([
           measureDelta(still, row),
           measureContrast(still, row),
           measureTwinkle(frames, row),
-        ]),
-      ),
+          measureDelta(frames[0], row),
+        ]);
+        return { delta, contrast, ...twinkle, twinklingDelta };
+      }),
     );
   }),
 );
 
-const printTable = (title, columns, index) => {
+const STEPS = ['0→1', '1→2', '2→3', '3→4', '4→5'];
+const RATED = LEVELS.slice(1).map(level => `${level}점`);
+
+const printTable = (title, columns, key) => {
   console.log(`\n${title}\n`);
   console.log(`| 재질 | ${columns.join(' | ')} |`);
   console.log(`| --- |${' --- |'.repeat(columns.length)}`);
   MATERIALS.forEach((material, row) => {
     const cells = columns.map((_, column) =>
-      results.map(engine => engine[row][index][column]).join(' / '),
+      results.map(engine => engine[row][key][column]).join(' / '),
     );
     console.log(`| ${material} | ${cells.join(' | ')} |`);
   });
 };
 
-printTable(
-  '이웃한 점수의 평균 색 차이(ΔE)',
-  ['0→1', '1→2', '2→3', '3→4', '4→5'],
-  0,
-);
+printTable('이웃한 점수의 평균 색 차이(ΔE)', STEPS, 'delta');
 printTable(
   '이름 자리의 글자 대비(아래 5%)',
   LEVELS.map(level => `${level}점`),
-  1,
+  'contrast',
 );
 printTable(
-  '깜빡임(밝기가 10 이상 바뀌는 픽셀)',
-  LEVELS.slice(1).map(level => `${level}점`),
-  2,
+  '깜빡임: 밝기가 10 이상 바뀌는 픽셀',
+  [...RATED, '가장 센 / 약한'],
+  'share',
 );
+printTable(
+  '깜빡임: 가장 많이 바뀌는 1% 픽셀의 변화 폭(L*)',
+  [...RATED, '가장 센 / 약한'],
+  'strength',
+);
+printTable('깜빡임 층을 얹은 순간의 색 차이(ΔE)', STEPS, 'twinklingDelta');
 
 await Promise.all(browsers.map(browser => browser.close()));
