@@ -20,13 +20,11 @@ export async function GET(request: Request) {
       if (user) {
         const { data: userData } = await supabase
           .from('user')
-          .select('nickname, gender')
+          .select('nickname')
           .eq('user_id', user.id)
           .maybeSingle();
 
-        if (!userData?.nickname || !userData?.gender) {
-          return NextResponse.redirect(`${origin}/onboarding/profile-setup`);
-        }
+        if (!userData?.nickname) return NextResponse.redirect(`${origin}/onboarding/profile-setup`);
       }
 
       return NextResponse.redirect(`${origin}${next}`);

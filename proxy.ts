@@ -3,9 +3,9 @@ import { createMiddlewareSupabaseClient } from '@/utils/supabase/middleware';
 
 const AUTH_ROUTES = {
     RECOVERY_ROUTES: ['/reset-password', '/reset-password/complete'],
-    REQUIRE_AUTH: ['/collection/detail', '/bookmark/detail'],
+    REQUIRE_AUTH: ['/collection/detail'],
     BLOCK_IF_AUTH: ['/signin', '/signup', '/signup/confirm', '/reset-password', '/reset-password/complete'],
-    REQUIRE_PROFILE: ['/main', '/search', '/collection', '/bookmark', '/recommendation'],
+    REQUIRE_PROFILE: ['/main', '/collection', '/map', '/profile'],
 };
 
 export async function proxy(request: NextRequest) {
@@ -56,13 +56,11 @@ export async function proxy(request: NextRequest) {
     if (requiresProfile && user && !isOnboardingPage) {
         const { data: userData } = await supabase
             .from('user')
-            .select('nickname, gender')
+            .select('nickname')
             .eq('user_id', user.id)
             .maybeSingle();
 
-        if (!userData?.nickname || !userData?.gender) {
-            return NextResponse.redirect(new URL('/onboarding/profile-setup', request.url));
-        }
+        if (!userData?.nickname) return NextResponse.redirect(new URL('/onboarding/profile-setup', request.url));
     }
 
     return response;

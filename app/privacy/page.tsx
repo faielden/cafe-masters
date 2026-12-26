@@ -1,0 +1,284 @@
+import type { ReactNode } from 'react';
+import { Metadata } from 'next';
+import PrivacyHeader from '@/components/profile/PrivacyHeader';
+
+export const metadata: Metadata = {
+  title: '개인정보 처리방침',
+  description:
+    'CAFE MASTERS가 받는 개인정보와 쓰는 곳, 보관 기간을 안내합니다.',
+  alternates: {
+    canonical: 'https://www.cafe-masters.com/privacy',
+  },
+};
+
+interface ISection {
+  title: string;
+  children: ReactNode;
+}
+
+function Section({ title, children }: ISection) {
+  return (
+    <section className="mt-9 flex flex-col gap-3">
+      <h2 className="text-lg font-bold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+interface IItems {
+  items: { name: string; detail: ReactNode }[];
+}
+
+/** 이름과 설명이 짝인 목록 */
+function Items({ items }: IItems) {
+  return (
+    <dl className="border-b border-line">
+      {items.map(({ name, detail }) => (
+        <div key={name} className="border-t border-line py-3">
+          <dt className="font-semibold">{name}</dt>
+          <dd className="mt-0.5 text-ink-muted">{detail}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** 운영자가 정해야 하는 값. 정해지면 글자로 바꾸고, 모두 없어지면 이 컴포넌트도 지웁니다 */
+function Unconfirmed({ children }: { children: ReactNode }) {
+  return (
+    <mark className="rounded-[5px] bg-cta box-decoration-clone px-1.5 py-0.5 text-cta-ink">
+      [확인 필요: {children}]
+    </mark>
+  );
+}
+
+export default function PrivacyPage() {
+  return (
+    <div className="min-h-dvh bg-ground wrap-break-word break-keep text-ink">
+      <div className="mx-auto w-full max-w-[640px] pb-16">
+        <PrivacyHeader />
+        <div className="px-[22px] text-base leading-relaxed">
+          <p>
+            CAFE MASTERS는 카페에서 카드를 모으고 기록하는 서비스입니다.
+            서비스를 제공하는 데 필요한 정보만 받고, 아래에 적은 목적으로만
+            씁니다.
+          </p>
+          <p className="mt-3">
+            운영자: <Unconfirmed>운영자 이름</Unconfirmed>
+            <br />
+            시행일: <Unconfirmed>시행일</Unconfirmed>
+          </p>
+
+          <Section title="1. 받는 정보와 쓰는 목적">
+            <Items
+              items={[
+                {
+                  name: '이메일, 비밀번호',
+                  detail:
+                    '로그인, 이메일 인증, 비밀번호 재설정 같은 계정 관리에 씁니다. 비밀번호는 인증 서비스가 암호화해 보관하며, 운영자도 원래 비밀번호를 알 수 없습니다.',
+                },
+                {
+                  name: '구글, 카카오로 로그인할 때 넘어오는 정보',
+                  detail: (
+                    <>
+                      로그인과 계정 확인에 씁니다. 항목:{' '}
+                      <Unconfirmed>
+                        구글과 카카오의 동의 화면에 설정한 항목(이메일, 이름,
+                        프로필 사진 등)
+                      </Unconfirmed>
+                    </>
+                  ),
+                },
+                {
+                  name: '닉네임, 캐릭터',
+                  detail: '프로필의 이름표를 보여 주는 데 씁니다.',
+                },
+                {
+                  name: '카드 기록',
+                  detail:
+                    '카페의 이름·주소·좌표, 수집한 날짜, 뽑은 재질, 별점, 코멘트, 먹은 메뉴, 분위기, 사진입니다. 컬렉션과 지도에 보여 주는 데 씁니다. 별점부터 사진까지는 직접 남긴 것만 저장합니다.',
+                },
+                {
+                  name: '북마크',
+                  detail:
+                    '북마크한 카페의 이름·주소·좌표입니다. 지도에 보여 주는 데 씁니다.',
+                },
+                {
+                  name: '현재 위치',
+                  detail:
+                    '근처 카페를 찾고, 카드를 수집하거나 팩을 열 때 카페에 있는지 확인하는 데 씁니다. 저장하지 않습니다. 자세한 내용은 2번에 있습니다.',
+                },
+                {
+                  name: '접속할 때 자동으로 생기는 정보',
+                  detail: (
+                    <>
+                      IP 주소, 브라우저와 기기 종류, 접속 시각, 화면을 여는 데
+                      걸린 시간입니다. 오류를 찾고 속도를 개선하는 데 씁니다.{' '}
+                      <Unconfirmed>
+                        호스팅과 인증 서비스가 실제로 남기는 로그 항목
+                      </Unconfirmed>
+                    </>
+                  ),
+                },
+              ]}
+            />
+          </Section>
+
+          <Section title="2. 위치 정보">
+            <p>
+              위치 좌표는 저장하지 않습니다. 앱을 쓰는 동안에만 기기의 메모리에
+              두고, 앱을 닫으면 사라집니다. 다만 다음 두 경우에는 좌표가 기기
+              밖으로 전송됩니다.
+            </p>
+            <ul className="list-disc space-y-1.5 pl-5">
+              <li>
+                근처 카페를 찾거나 카페 이름을 검색할 때: 장소 검색을 제공하는
+                카카오에 전송됩니다.
+              </li>
+              <li>
+                카드를 수집하거나 팩을 열 때: 카페 200m 안에 있는지 확인하려고
+                CAFE MASTERS 서버에 전송됩니다. 확인한 후에는 남기지 않습니다.
+              </li>
+            </ul>
+            <p>
+              위치는 허용했을 때만 씁니다. 허용한 후에도 브라우저나 기기의
+              설정에서 언제든 끌 수 있고, 끄더라도 카페 이름으로 찾아 미개봉
+              팩으로 담을 수 있습니다.
+            </p>
+          </Section>
+
+          <Section title="3. 보관 기간과 삭제">
+            <Items
+              items={[
+                {
+                  name: '계정 정보, 카드 기록',
+                  detail: '계정을 삭제할 때까지 보관합니다.',
+                },
+                {
+                  name: '북마크',
+                  detail:
+                    '북마크를 해제하거나 계정을 삭제할 때까지 보관합니다.',
+                },
+                {
+                  name: '사진',
+                  detail:
+                    '기록에서 사진을 바꾸거나 지우면 이전 사진을 바로 삭제합니다.',
+                },
+                { name: '현재 위치', detail: '보관하지 않습니다.' },
+                {
+                  name: '접속 로그, 백업',
+                  detail: (
+                    <Unconfirmed>
+                      호스팅 로그와 데이터베이스 백업의 보관 기간
+                    </Unconfirmed>
+                  ),
+                },
+              ]}
+            />
+          </Section>
+
+          <Section title="4. 처리를 맡긴 곳">
+            <p>
+              서비스를 운영하는 데 필요한 일을 아래 회사에 맡깁니다. 여기에 적은
+              곳 외에는 개인정보를 제공하지 않습니다.
+            </p>
+            <Items
+              items={[
+                {
+                  name: 'Supabase',
+                  detail: (
+                    <>
+                      데이터베이스, 로그인, 인증 메일 발송, 사진 보관. 처리하는
+                      나라: <Unconfirmed>Supabase 프로젝트의 지역</Unconfirmed>
+                    </>
+                  ),
+                },
+                {
+                  name: 'Vercel',
+                  detail: (
+                    <>
+                      웹사이트 호스팅, 화면 속도 측정. 처리하는 나라:{' '}
+                      <Unconfirmed>
+                        Vercel 함수의 지역과 로그 보관 국가
+                      </Unconfirmed>
+                    </>
+                  ),
+                },
+                {
+                  name: '카카오',
+                  detail:
+                    '지도 표시와 장소 검색. 검색어, 검색에 쓰는 위치, IP 주소가 전송됩니다.',
+                },
+              ]}
+            />
+            <p>
+              해외에서 처리하는 정보와 옮기는 방법, 거부하는 방법:{' '}
+              <Unconfirmed>국외 이전 안내에 넣을 내용</Unconfirmed>
+            </p>
+            <p>
+              구글이나 카카오로 로그인하면 그 회사의 로그인 화면을 거칩니다.
+              의견 보내기와 버그 제보는 구글 설문으로 연결되며, 설문에 적은
+              내용은 구글에 저장됩니다.
+            </p>
+          </Section>
+
+          <Section title="5. 쿠키와 기기에 저장하는 정보">
+            <p>광고나 방문 추적을 위한 쿠키는 쓰지 않습니다.</p>
+            <Items
+              items={[
+                {
+                  name: '로그인 쿠키',
+                  detail:
+                    '로그인을 유지하는 데 씁니다. 로그아웃하면 지워집니다. 브라우저에서 쿠키를 막으면 로그인할 수 없습니다.',
+                },
+                {
+                  name: '브라우저 저장소',
+                  detail:
+                    '고른 테마, 위치를 허용한 적이 있는지, 이름표를 바로 보여 주기 위한 계정 정보(계정 번호, 이메일, 닉네임, 캐릭터)를 둡니다. 계정 정보는 로그아웃하면 지워집니다. 가입 중에는 인증 코드를 확인할 이메일을 잠시 둡니다.',
+                },
+                {
+                  name: '임시 보관 파일',
+                  detail:
+                    '화면을 빨리 열기 위해 이미지와 최근에 불러온 목록을 브라우저에 잠시 둡니다. 브라우저의 사이트 데이터를 지우면 함께 지워집니다.',
+                },
+              ]}
+            />
+          </Section>
+
+          <Section title="6. 이용자의 권리">
+            <p>
+              자기 개인정보를 보거나, 고치거나, 삭제하거나, 처리를 멈추도록
+              요청할 수 있습니다. 카드 기록과 캐릭터는 앱에서 직접 고칠 수
+              있습니다. 앱에 계정 삭제 화면이 없으므로 삭제는 아래로 요청해
+              주세요.
+            </p>
+            <p>
+              요청 방법:{' '}
+              <Unconfirmed>삭제 요청을 받을 연락처와 처리 기한</Unconfirmed>
+            </p>
+            <p>
+              만 14세 미만의 가입: <Unconfirmed>가입 제한 여부</Unconfirmed>
+            </p>
+          </Section>
+
+          <Section title="7. 문의">
+            <p>
+              개인정보 보호책임자: <Unconfirmed>이름과 연락처</Unconfirmed>
+            </p>
+            <p>
+              개인정보 침해에 관한 상담은 개인정보침해신고센터(국번 없이 118,
+              privacy.kisa.or.kr)에서도 받을 수 있습니다.
+            </p>
+          </Section>
+
+          <Section title="8. 내용이 바뀔 때">
+            <p>
+              이 처리방침이 바뀌면 시행하기 전에 이 페이지에 바뀐 내용과
+              시행일을 알립니다.
+            </p>
+          </Section>
+        </div>
+      </div>
+    </div>
+  );
+}

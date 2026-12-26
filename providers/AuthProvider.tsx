@@ -3,6 +3,7 @@
 import { ReactNode, useEffect, useRef, useMemo } from 'react';
 import { createBrowserSupabaseClient } from '@/utils/supabase/client';
 import { useUserStore } from '@/stores';
+import { DEFAULT_AVATAR, toAvatarKey } from '@/utils/constants/avatars';
 import { CONSOLE_ERROR } from '@/utils/constants/messages';
 
 export interface IAuthProvider {
@@ -17,7 +18,7 @@ export default function AuthProvider({ children }: IAuthProvider) {
   const setUserId = useUserStore(state => state.setUserId);
   const setUserEmail = useUserStore(state => state.setUserEmail);
   const setUserNickname = useUserStore(state => state.setUserNickname);
-  const setUserGender = useUserStore(state => state.setUserGender);
+  const setUserAvatar = useUserStore(state => state.setUserAvatar);
   const setIsAdmin = useUserStore(state => state.setIsAdmin);
   const resetUser = useUserStore(state => state.resetUser);
 
@@ -26,19 +27,19 @@ export default function AuthProvider({ children }: IAuthProvider) {
   const checkUserInfo = async (userId: string) => {
     const { data, error } = await supabase
       .from('user')
-      .select('admin, nickname, gender')
+      .select('admin, nickname, avatar')
       .eq('user_id', userId)
       .maybeSingle();
 
     if (error) {
       console.error(CONSOLE_ERROR.CHECK_ADMIN, error.message);
-      return { admin: false, nickname: null, gender: null };
+      return { admin: false, nickname: null, avatar: DEFAULT_AVATAR };
     }
 
     return {
       admin: data?.admin === true,
       nickname: data?.nickname ?? null,
-      gender: (data?.gender as 'male' | 'female' | null) ?? null,
+      avatar: toAvatarKey(data?.avatar),
     };
   };
 
@@ -64,7 +65,7 @@ export default function AuthProvider({ children }: IAuthProvider) {
         const userInfo = await checkUserInfo(session.user.id);
         setIsAdmin(userInfo.admin);
         setUserNickname(userInfo.nickname);
-        setUserGender(userInfo.gender);
+        setUserAvatar(userInfo.avatar);
       } else setIsAuthReady(true);
 
       isInitialized.current = true;
@@ -84,7 +85,7 @@ export default function AuthProvider({ children }: IAuthProvider) {
           const userInfo = await checkUserInfo(session.user.id);
           setIsAdmin(userInfo.admin);
           setUserNickname(userInfo.nickname);
-          setUserGender(userInfo.gender);
+          setUserAvatar(userInfo.avatar);
         }
       } else {
         setSession(null);
@@ -95,7 +96,7 @@ export default function AuthProvider({ children }: IAuthProvider) {
     return () => {
       authListener.unsubscribe();
     };
-  }, [supabase, setSession, setIsAuthReady, setUserId, setUserEmail, setUserNickname, setUserGender, setIsAdmin, resetUser]);
+  }, [supabase, setSession, setIsAuthReady, setUserId, setUserEmail, setUserNickname, setUserAvatar, setIsAdmin, resetUser]);
 
   return children;
 }
