@@ -47,8 +47,8 @@ export default function FormForCollect() {
         categories: editingCafe?.categories || [],
         comment: editingCafe?.comment || '',
         eaten_menus: editingCafe?.eaten_menus || '',
-        pros: editingCafe?.pros || '',
-        cons: editingCafe?.cons || '',
+        pros: '',
+        cons: '',
         customImage: undefined,
       }
       : {
@@ -114,8 +114,6 @@ export default function FormForCollect() {
       categories: JSON.stringify(data.categories),
       comment: data.comment,
       eaten_menus: data.eaten_menus,
-      pros: data.pros || '',
-      cons: data.cons || '',
       // 새로 올리지 않으면 기존 사진을 유지합니다
       image: uploadedImageUrl ?? editingCafe.image,
     };
@@ -250,40 +248,6 @@ export default function FormForCollect() {
             placeholder="*먹은 메뉴"
             disabled={isSubmitting}
             isError={errors.eaten_menus?.message}
-          />
-        )}
-      />
-
-      {/* 좋은 점 입력 */}
-      <Controller
-        name="pros"
-        control={control}
-        render={({ field }) => (
-          <InputField
-            {...field}
-            id="pros"
-            type="text"
-            label="좋은 점"
-            placeholder="좋은 점"
-            disabled={isSubmitting}
-            isError={errors.pros?.message}
-          />
-        )}
-      />
-
-      {/* 아쉬운 점 입력 */}
-      <Controller
-        name="cons"
-        control={control}
-        render={({ field }) => (
-          <InputField
-            {...field}
-            id="cons"
-            type="text"
-            label="아쉬운 점"
-            placeholder="아쉬운 점"
-            disabled={isSubmitting}
-            isError={errors.cons?.message}
           />
         )}
       />

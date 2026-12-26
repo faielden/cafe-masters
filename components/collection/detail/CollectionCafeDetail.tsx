@@ -10,8 +10,6 @@ import Location from '@/components/shared/sliding-drawer/Location';
 import KakaoMapLink from '@/components/shared/sliding-drawer/KakaoMapLink';
 import Comment from '@/components/shared/sliding-drawer/Comment';
 import EatenMenus from '@/components/shared/sliding-drawer/EatenMenus';
-import Pros from '@/components/shared/sliding-drawer/Pros';
-import Cons from '@/components/shared/sliding-drawer/Cons';
 import Categories from '@/components/shared/sliding-drawer/Categories';
 import Button from '@/components/shared/Button';
 import CollectionCafeDetailHeader from '@/components/collection/detail/CollectionCafeDetailHeader';
@@ -75,8 +73,6 @@ export default function CollectionCafeDetail({ cafeId }: { cafeId: number }) {
 
           <Comment comment={collectionCafeDetail?.comment} />
           <EatenMenus eaten={collectionCafeDetail?.eaten_menus ?? null} />
-          <Pros pros={collectionCafeDetail?.pros ?? ''} />
-          <Cons cons={collectionCafeDetail?.cons ?? ''} />
         </section>
 
         <Button
