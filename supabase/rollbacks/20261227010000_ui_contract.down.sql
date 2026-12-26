@@ -3,6 +3,9 @@
 -- 백업 테이블은 지우지 않습니다. 축소를 다시 적용하려면 백업 테이블의 이름을 먼저 바꿉니다
 begin;
 
+-- 5초 안에 잠그지 못하면 스스로 취소합니다. 기다리는 동안 다른 조회까지 멈추지 않게 합니다
+set local lock_timeout = '5s';
+
 lock table public.collection in access exclusive mode;
 
 alter table public.collection

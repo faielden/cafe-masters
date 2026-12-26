@@ -4,6 +4,9 @@
 -- 컬럼 삭제는 되돌릴 수 없습니다. 하나라도 어긋나면 전체가 취소됩니다.
 begin;
 
+-- 5초 안에 잠그지 못하면 스스로 취소합니다. 기다리는 동안 다른 조회까지 멈추지 않게 합니다
+set local lock_timeout = '5s';
+
 -- 백업부터 삭제까지 카드가 바뀌지 않게 막음
 lock table public.collection in access exclusive mode;
 
