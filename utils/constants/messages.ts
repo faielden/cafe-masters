@@ -17,7 +17,6 @@ export const TOAST_SUCCESS = {
 
 export const TOAST_ERROR = {
     BOOMARK_TOGGLE_WITHOUT_SIGNIN: '로그인이 필요합니다',
-    BOOMARK_TOGGLE: '에러가 발생했습니다',
     CREATE_BOOKMARK: '북마크 추가에 실패했습니다',
     DELETE_BOOKMARK: '북마크 제거에 실패했습니다',
     EDIT_COLLECTION: '수집한 카페의 수정에 실패했습니다',

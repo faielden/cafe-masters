@@ -453,53 +453,153 @@ body {
 
 /*
 * ======================================================
-* 카카오맵 커스텀 인포윈도우 오버레이
+* 지도 위의 핀 (utils/kakao-map/pin.ts)
+* 카카오 지도는 다크에서도 밝습니다. 테마의 색을 쓰지 않고 밝은 바탕에 맞춰 고정합니다.
+* 재질과 팩의 모양은 app/card-styles.css의 카드를 그대로 씁니다.
 * ======================================================
 */
-.marker-infowindow {
-  display: block;
+.map-pin {
+  --pin-width: 46px;
+
   position: relative;
-  bottom: 85px;
-  float: left;
-  overflow: hidden;
-  border: 1px solid #ccc;
-  border-bottom: 2px solid #ddd;
-  border-radius: 6px;
-  background: #da483b url('https://vsemazasjbizehcambul.supabase.co/storage/v1/object/public/cafe%20masters/custom_infowindow_go.png') no-repeat right 2px center;
-  background-size: 30px;
-  text-align: center;
-  text-decoration: none;
-  color: #000;
-  font-size: 14px;
-  font-weight: bold;
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  min-height: 46px;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
 }
 
-.marker-infowindow:nth-of-type(n) {
-  border: 0;
-  box-shadow: 0px 1px 2px #888;
+.map-pin:focus-visible {
+  outline: 3px solid #2472e8;
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
-.marker-infowindow .title {
-  display: block;
-  padding: 10px 15px;
-  margin-right: 35px;
+.map-pin-face {
+  position: relative;
+  grid-area: 1 / 1;
+  width: var(--pin-width);
+}
+
+.map-pin-picked {
+  --pin-width: 64px;
+}
+
+.map-pin-picked .cafe-card,
+.map-pin-picked .sealed-pack {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 5px #1c2233, 0 6px 16px rgba(28, 34, 51, .35);
+}
+
+/* 다크에서 팩에 두르는 선은 밝은 지도에서 필요 없습니다 */
+.map-pin-face .sealed-pack {
+  outline: none;
+}
+
+.map-pin-face img {
+  width: 100%;
+  height: 100%;
+}
+
+/* 카드가 없는 카페 - 북마크와 추천은 아이콘이 있는 빈 카드 */
+.map-pin-blank {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 53px;
+  border: 2px solid #6d788c;
+  border-radius: 5px;
   background: #fff;
-  text-align: center;
-  font-size: 14px;
-  font-weight: bold;
+  box-shadow: 0 6px 16px rgba(28, 34, 51, .3);
+  color: #1c2233;
 }
 
-.marker-infowindow::after {
-  content: '';
+.map-pin-blank svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-pin-picked .map-pin-blank {
+  width: 62px;
+  height: 87px;
+  border: 3px solid #1c2233;
+  border-radius: 7px;
+}
+
+/* 아이콘이 있으면 남색으로 채우고, 없으면 안쪽에 카드가 꽂힐 자리를 보여 줍니다 */
+.map-pin-picked .map-pin-blank:has(svg) {
+  background: #1c2233;
+  color: #ede6d0;
+}
+
+.map-pin-picked .map-pin-blank svg {
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
+}
+
+.map-pin-picked .map-pin-blank:empty::after {
+  content: "";
+  width: 44px;
+  height: 67px;
+  border-radius: 2px;
+  background: rgba(28, 34, 51, .14);
+}
+
+/* 묶음 - 카드 더미. 뒤의 두 장은 맨 앞 카드와 같은 모양입니다 */
+.map-pin-under-1 {
+  transform: translate(4px, -4px);
+  filter: brightness(.88);
+}
+
+.map-pin-under-2 {
+  transform: translate(8px, -8px);
+  filter: brightness(.76);
+}
+
+/* 묶음의 카페 수, 또는 한 카페의 카드 수 */
+.map-pin-count {
   position: absolute;
-  margin-left: -8px;
-  left: 50%;
-  bottom: -8px;
-  width: 0;
-  height: 0;
-  border-left: 8px solid transparent;
-  border-right: 8px solid transparent;
-  border-top: 8px solid #fff;
+  right: -13px;
+  bottom: -9px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border: 2px solid #fff;
+  border-radius: 15px;
+  background: #1c2233;
+  color: #ede6d0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+}
+
+.map-my-location {
+  width: 20px;
+  height: 20px;
+  border: 3.5px solid #fff;
+  border-radius: 50%;
+  background: #2472e8;
+  box-shadow: 0 0 0 14px rgba(36, 114, 232, .16), 0 1px 4px rgba(28, 34, 51, .4);
+  transform: translate(-50%, -50%);
+}
+
+/* 수집할 수 있는 원 아래의 안내 */
+.map-note {
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #1c2233;
+  color: #ede6d0;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translate(-50%, 12px);
 }
 
 /*
