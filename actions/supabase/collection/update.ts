@@ -6,7 +6,10 @@ import {
   type CollectionRecord,
 } from '@/schema/collection';
 import { CONSOLE_ERROR } from '@/utils/constants/messages';
-import { deleteImageFromStorage, getOwnImagePath } from '@/utils/supabase/storage';
+import {
+  deleteImageFromStorage,
+  getOwnImagePath,
+} from '@/utils/supabase/storage';
 
 /**
  * 카드의 기록 수정

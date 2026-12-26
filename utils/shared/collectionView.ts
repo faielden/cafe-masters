@@ -151,7 +151,7 @@ const groupByMaterial = (cards: ISupabaseCollectionCafe[]): ICardGroup[] => {
 export const groupCards = (
   sortedCards: ISupabaseCollectionCafe[],
   sort: TCollectionSort,
-  now: Date,
+  now = new Date(),
 ): ICardGroup[] =>
   sort === 'grade'
     ? groupByMaterial(sortedCards)
@@ -160,7 +160,7 @@ export const groupCards = (
 /** 다음 카드가 꽂힐 자리를 둘 수 있도록, 이번 달 묶음을 맨 앞에 반드시 둡니다 */
 export const withThisMonth = (
   groups: ICardGroup[],
-  now: Date,
+  now = new Date(),
 ): ICardGroup[] =>
   groups[0]?.isThisMonth
     ? groups
