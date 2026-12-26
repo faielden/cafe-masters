@@ -34,18 +34,21 @@ const getPathWithoutOverlay = (): URL => {
 
 const toPath = ({ pathname, search }: URL): string => pathname + search;
 
-const hasOverlay = (): boolean =>
-  new URLSearchParams(window.location.search).has('overlay');
+const getOverlayName = (): string | null =>
+  new URLSearchParams(window.location.search).get('overlay');
+
+const hasOverlay = (): boolean => getOverlayName() !== null;
 
 /** 창을 엽니다. 주소만 다루므로 훅을 쓸 수 없는 곳에서도 부를 수 있습니다 */
 export const openOverlay = (name: TOverlay, target?: string): void => {
-  const isOpen = hasOverlay();
+  const current = getOverlayName();
   const url = getPathWithoutOverlay();
   url.searchParams.set('overlay', name);
   if (target) url.searchParams.set('target', target);
 
-  /* 창에서 다른 창으로 바꿀 때는 기록을 더하지 않습니다. 한 번만 뒤로 가면 원래 화면입니다 */
-  if (isOpen) replacePath(toPath(url));
+  /* 창에서 다른 창으로 바꿀 때는 기록을 더하지 않습니다. 한 번만 뒤로 가면 원래 화면입니다.
+     찾기는 창이 아니라 화면의 상태라서, 그 위에 연 창을 닫으면 찾던 화면으로 돌아옵니다 */
+  if (current && current !== 'search') replacePath(toPath(url));
   else pushPath(toPath(url));
 };
 

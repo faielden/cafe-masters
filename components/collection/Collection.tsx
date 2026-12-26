@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type Ref } from 'react';
 import Link from 'next/link';
 import { Search, UserRound } from 'lucide-react';
 import BinderPage, { getCardElementId } from '@/components/collection/Binder';
@@ -24,6 +24,7 @@ import { useDocumentTitle } from '@/hooks/ui/useDocumentTitle';
 import { useIsDesktop } from '@/hooks/ui/useIsDesktop';
 import { useOverlay } from '@/hooks/ui/useOverlay';
 import { usePathMatcher } from '@/hooks/ui/usePathMatcher';
+import { useToday } from '@/hooks/ui/useToday';
 import { cn } from '@/lib/cn';
 import { APP_PATHS } from '@/lib/paths';
 import { useFilterStore } from '@/stores';
@@ -41,10 +42,13 @@ import { goBack, pushPath, replacePath } from '@/utils/shared/navigation';
 
 const ARROW_STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
 
+/** 방향키를 누르고 있을 때 카드를 넘기는 간격. Safari는 10초에 100번을 넘는 주소 변경을 오류로 막습니다 */
+const REPEAT_INTERVAL_MS = 250;
+
 /**
  * 이름으로 찾는 중인지
- * @description 주소(?overlay=search)를 따릅니다. 카드에 다녀오는 동안에는 주소에 표시가 없으므로 그대로 둡니다.
- * 바꾸면 뒤에 가려진 목록이 달라져 돌아왔을 때 보던 자리를 잃습니다.
+ * @description 주소(?overlay=search)를 따릅니다. 카드에 다녀오거나 사진처럼 다른 창이 떠 있는 동안에는
+ * 주소에 표시가 없으므로 그대로 둡니다. 바꾸면 뒤에 가려진 목록이 달라져 돌아왔을 때 보던 자리를 잃습니다.
  */
 const useSearchMode = (detailId: string | null) => {
   const { overlay, openOverlay, closeOverlay } = useOverlay();
@@ -59,13 +63,27 @@ const useSearchMode = (detailId: string | null) => {
     setIsSearching(true);
     setOpenedAt(detailId);
   }
-  if (!isOpen && isSearching) {
+  if (overlay === null && isSearching) {
     if (detailId === null || detailId === openedAt) setIsSearching(false);
     else if (openedAt !== null) setOpenedAt(null);
   }
 
+  /** 찾기를 여는 돋보기 */
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+  const wasSearchingRef = useRef(false);
+
+  /* 닫기 버튼과 뒤로 가기 모두 여기로 옵니다. 다른 탭에 다녀올 때는 검색어가 남아야 하므로 닫혔을 때만 지웁니다 */
+  useEffect(() => {
+    if (wasSearchingRef.current && !isSearching) {
+      setKeyword('');
+      searchButtonRef.current?.focus();
+    }
+    wasSearchingRef.current = isSearching;
+  }, [isSearching, setKeyword]);
+
   return {
     isSearching,
+    searchButtonRef,
     openSearch: () => {
       setKeyword('');
       openOverlay('search');
@@ -93,7 +111,9 @@ export default function Collection() {
   const sort = useFilterStore(state => state.collectionSort);
   const keyword = useFilterStore(state => state.collectionKeyword);
 
-  const { isSearching, openSearch, closeSearch } = useSearchMode(detailId);
+  const { isSearching, searchButtonRef, openSearch, closeSearch } =
+    useSearchMode(detailId);
+  const today = useToday();
 
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -108,12 +128,15 @@ export default function Collection() {
     sort,
   );
 
-  useDocumentTitle(detailId && selected.card ? selected.card.name : null);
+  /* 개봉 결과의 '컬렉션에 꽂기'는 서버에 다녀오지 않아 탭의 제목도 여기서 바꿉니다 */
+  useDocumentTitle(detailId && selected.card ? selected.card.name : '컬렉션');
 
-  /* 보이는 카드가 달라지면 처음부터 보여 줍니다 */
-  useEffect(() => {
-    scrollRef.current?.scrollTo(0, 0);
-  }, [filter, sort, keyword, isSearching]);
+  /* 보이는 카드가 달라지면 처음부터 보여 줍니다. scrollTo가 Promise를 돌려주는 브라우저가 있어 void로 버립니다.
+     그대로 돌려주면 React가 정리 함수로 부르다가 멈춥니다 */
+  useEffect(
+    () => void scrollRef.current?.scrollTo(0, 0),
+    [filter, sort, keyword, isSearching],
+  );
 
   /* 방향키로 넘긴 카드가 목록에서도 보이게 따라갑니다 */
   useEffect(() => {
@@ -151,6 +174,8 @@ export default function Collection() {
     else pushPath(path);
   };
 
+  const steppedAtRef = useRef(0);
+
   /* 데스크톱에서 좌우 방향키로 보이는 순서대로 카드를 넘깁니다. 미개봉은 건너뜁니다 */
   useEffect(() => {
     if (!isDesktop || isCollectionRecord) return;
@@ -172,6 +197,11 @@ export default function Collection() {
       if (!next) return;
 
       event.preventDefault();
+      const isTooSoon =
+        event.timeStamp - steppedAtRef.current < REPEAT_INTERVAL_MS;
+      if (event.repeat && isTooSoon) return;
+      steppedAtRef.current = event.timeStamp;
+
       openDetail(next);
       /* 누른 카드에 있던 초점도 함께 옮깁니다. 남겨 두면 Enter가 앞의 카드로 되돌립니다 */
       if (document.activeElement?.closest('[aria-current=true]'))
@@ -201,8 +231,9 @@ export default function Collection() {
     );
 
   const isFiltered = hasFilter(filter);
-  const hasNextSlot = sort === 'latest' && !isFiltered;
-  const groups = groupCards(cards, sort);
+  /* 0장이면 필터와 정렬이 남아 있어도 빈 바인더입니다 */
+  const hasNextSlot = isEmpty || (sort === 'latest' && !isFiltered);
+  const groups = groupCards(cards, sort, today);
   const pickedId = isDesktop ? selectedId : undefined;
 
   const handlePick = (card: ISupabaseCollectionCafe) =>
@@ -225,6 +256,7 @@ export default function Collection() {
           <>
             <CollectionHeader
               count={cards.length}
+              searchButtonRef={searchButtonRef}
               onSearchAction={isEmpty ? undefined : openSearch}
             />
             {!isEmpty && (
@@ -266,7 +298,7 @@ export default function Collection() {
               />
             </StateMessage>
           ) : (
-            (hasNextSlot ? withThisMonth(groups) : groups).map(
+            (hasNextSlot ? withThisMonth(groups, today) : groups).map(
               ({ title, isThisMonth, cards }, index) => (
                 <section key={title} aria-label={title}>
                   <h2 className="px-[18px] pt-2.5 pb-[7px] font-[650]">
@@ -315,17 +347,23 @@ export default function Collection() {
   );
 }
 
-interface ICollectionHeader {
+export interface ICollectionHeader {
   /** 지금 보이는 카드 수 */
   count?: number;
   /** 비우면 찾을 카드가 없어 누를 수 없습니다 */
   onSearchAction?: () => void;
+  searchButtonRef?: Ref<HTMLButtonElement>;
 }
 
-function CollectionHeader({ count, onSearchAction }: ICollectionHeader) {
+function CollectionHeader({
+  count,
+  onSearchAction,
+  searchButtonRef,
+}: ICollectionHeader) {
   return (
     <ScreenHeader title="컬렉션" count={count}>
       <button
+        ref={searchButtonRef}
         type="button"
         aria-label="카드 이름으로 찾기"
         disabled={!onSearchAction}
@@ -347,7 +385,8 @@ function CollectionHeader({ count, onSearchAction }: ICollectionHeader) {
 
 /** 로그인 전. 카드가 꽂힐 자리 위에 로그인 안내를 놓습니다 */
 function SignedOutCollection() {
-  const [{ title }] = withThisMonth([]);
+  const today = useToday();
+  const [{ title }] = withThisMonth([], today);
 
   return (
     <>

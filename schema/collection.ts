@@ -12,7 +12,8 @@ const recordFields = {
 
   eaten_menus: z.string().max(200, '먹은 메뉴는 200자까지 적을 수 있습니다'),
 
-  categories: z.array(z.string()),
+  /* 목록에서 빠진 예전 값도 저장할 수 있도록 개수와 길이만 봅니다 */
+  categories: z.array(z.string().max(50)).max(50),
 };
 
 /** 기록 입력 폼

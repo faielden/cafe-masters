@@ -34,7 +34,9 @@ export async function POST(request: NextRequest) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
+    /* rotate()는 사진에 적힌 촬영 방향(EXIF)대로 돌립니다. 없으면 세로로 찍은 사진이 누워서 저장됩니다 */
     let optimizedBuffer = await sharp(buffer)
+      .rotate()
       .resize(MAX_WIDTH, null, {
         fit: 'inside',
         withoutEnlargement: true,
@@ -48,6 +50,7 @@ export async function POST(request: NextRequest) {
     while (optimizedBuffer.length > MAX_OUTPUT_SIZE && quality > 40) {
       quality -= 5;
       optimizedBuffer = await sharp(buffer)
+        .rotate()
         .resize(MAX_WIDTH, null, {
           fit: 'inside',
           withoutEnlargement: true,

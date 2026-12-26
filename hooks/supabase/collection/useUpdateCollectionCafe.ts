@@ -3,8 +3,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import { updateCollectionCafe } from '@/actions/supabase/collection';
+import { INTERNAL_PATHS } from '@/lib/paths';
 import { collectionCafeQuery } from '@/queries/supabase/collection';
-import type { CollectionRecord } from '@/schema/collection';
+import type { CollectionFormData, CollectionRecord } from '@/schema/collection';
 import { useUserStore } from '@/stores';
 import type { ISupabaseCollectionCafe } from '@/types/supabase/collection';
 import { CONSOLE_ERROR, TOAST_ERROR } from '@/utils/constants/messages';
@@ -12,21 +13,65 @@ import { CONSOLE_ERROR, TOAST_ERROR } from '@/utils/constants/messages';
 export interface IUpdateCollectionCafeInput {
   /** 카드 ID */
   id: number;
-  /** 바꿀 기록만 넣습니다 */
-  cafe: CollectionRecord;
+  /** 바꿀 기록만 넣습니다. 새 사진은 파일로 넣으면 저장할 차례에 올립니다 */
+  cafe: Partial<CollectionFormData>;
 }
 
-/** 저장했거나 저장하는 중인 기록을 목록에 반영합니다 */
+/** 올린 사진의 주소. 저장에 실패해 다시 누르면 같은 파일을 또 올리지 않습니다 */
+const uploadedUrls = new WeakMap<File, string>();
+
+const uploadPhoto = async (file: File): Promise<string> => {
+  const uploadedUrl = uploadedUrls.get(file);
+  if (uploadedUrl) return uploadedUrl;
+
+  const body = new FormData();
+  body.append('file', file);
+  const response = await fetch(INTERNAL_PATHS.API_UPLOAD_IMAGE, {
+    method: 'POST',
+    body,
+  });
+  if (!response.ok) throw new Error(await response.text());
+
+  const { url } = await response.json();
+  uploadedUrls.set(file, url);
+  return url;
+};
+
+/** 새 사진이 있으면 올린 주소로 바꿔 저장할 기록을 만듭니다 */
+const toRecord = async ({
+  image,
+  ...record
+}: IUpdateCollectionCafeInput['cafe']): Promise<CollectionRecord> => {
+  if (image === undefined) return record;
+  if (!(image instanceof File)) return { ...record, image };
+
+  const url = await uploadPhoto(image).catch(error => {
+    console.error(CONSOLE_ERROR.UPLOAD_IMAGE, error);
+    throw new Error(TOAST_ERROR.UPLOAD_IMAGE_FAILED);
+  });
+  return { ...record, image: url };
+};
+
+/** 저장했거나 저장하는 중인 기록을 목록에 반영합니다. 아직 올리지 않은 사진은 주소가 없어 뺍니다 */
 export const applyRecord = (
   cards: ISupabaseCollectionCafe[],
-  { id, cafe }: IUpdateCollectionCafeInput,
+  { id, cafe: { image, ...record } }: IUpdateCollectionCafeInput,
 ): ISupabaseCollectionCafe[] =>
-  cards.map(card => (card.id === id ? { ...card, ...cafe } : card));
+  cards.map(card =>
+    card.id === id
+      ? {
+          ...card,
+          ...record,
+          image:
+            image === undefined || image instanceof File ? card.image : image,
+        }
+      : card,
+  );
 
 /**
  * 카드의 기록 저장 훅
  * @description 저장하는 동안의 값은 useCollectionCafes가 목록에 얹어 보여 줍니다. 실패하면 얹은 값만 빠지므로
- * 되돌리는 코드가 없습니다. 빠르게 여러 번 눌러도 마지막 값이 남도록 차례로 보냅니다(scope).
+ * 되돌리는 코드가 없습니다. 차례로 저장하므로(scope) 마지막에 누른 값이 남습니다. 사진도 그 차례에 올립니다.
  */
 export function useUpdateCollectionCafe() {
   const queryClient = useQueryClient();
@@ -36,34 +81,45 @@ export function useUpdateCollectionCafe() {
   const queryKey = collectionCafeQuery.all(userId);
   const mutationKey = collectionCafeQuery.update();
 
-  /** 같은 카드의 저장이 더 남아 있으면 이번 실패는 화면에 보이지 않습니다 */
-  const hasNextUpdate = (id: number): boolean =>
-    queryClient.isMutating({
-      mutationKey,
-      predicate: ({ state }) =>
-        (state.variables as IUpdateCollectionCafeInput).id === id,
-    }) > 1;
+  /** 기다리는 저장이 실패한 항목을 모두 덮는지. 그러면 이번 실패는 화면에 남지 않습니다 */
+  const isOverwritten = (failed: IUpdateCollectionCafeInput): boolean => {
+    const waitingKeys = queryClient
+      .getMutationCache()
+      .findAll({ mutationKey, status: 'pending' })
+      .map(({ state }) => state.variables as IUpdateCollectionCafeInput)
+      .filter(input => input !== failed && input.id === failed.id)
+      .flatMap(({ cafe }) => Object.keys(cafe));
+
+    return Object.keys(failed.cafe).every(key => waitingKeys.includes(key));
+  };
 
   const updateCollection = useMutation({
     mutationKey,
     scope: { id: mutationKey[0] },
     /* 기본값이면 오프라인에서 실패하지 않고 멈춰 있습니다. 바로 실패해야 안내할 수 있습니다 */
     networkMode: 'always',
-    mutationFn: ({ id, cafe }: IUpdateCollectionCafeInput) =>
-      updateCollectionCafe(cafe, id),
-    onSuccess: (_, input) =>
+    mutationFn: async ({ id, cafe }: IUpdateCollectionCafeInput) => {
+      const record = await toRecord(cafe);
+      await updateCollectionCafe(record, id);
+      return record;
+    },
+    onSuccess: (record, { id }) =>
       queryClient.setQueryData<{ data: ISupabaseCollectionCafe[] }>(
         queryKey,
-        saved => saved && { data: applyRecord(saved.data, input) },
+        saved =>
+          saved && { data: applyRecord(saved.data, { id, cafe: record }) },
       ),
-    onError: (error, { id }) => {
+    onError: (error, input) => {
       console.error(CONSOLE_ERROR.EDIT_COLLECTION_CAFE, error);
-      if (!hasNextUpdate(id)) toast.error(TOAST_ERROR.EDIT_COLLECTION);
+      if (isOverwritten(input)) return;
+      toast.error(
+        error.message === TOAST_ERROR.UPLOAD_IMAGE_FAILED
+          ? TOAST_ERROR.UPLOAD_IMAGE_FAILED
+          : TOAST_ERROR.EDIT_COLLECTION,
+      );
     },
     /* 저장됐는데 응답만 잃었을 수 있으므로 실패했을 때도 다시 읽습니다. 기다리지는 않습니다 */
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey });
-    },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey }),
   });
 
   return { updateCollectionCafe: updateCollection.mutateAsync };

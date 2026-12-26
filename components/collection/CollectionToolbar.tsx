@@ -46,7 +46,7 @@ export default function CollectionToolbar({
   );
 }
 
-interface IFilterPill {
+export interface IFilterPill {
   label: string;
   /** 고른 항목의 이름 */
   names: string[];
@@ -87,8 +87,8 @@ function FilterPill({
           aria-label={isOn ? `${label} 필터: ${names.join(', ')}` : undefined}
           onClick={onOpenAction}
           className={cn(
-            'flex h-11 min-w-11 cursor-pointer items-center rounded-[10px]',
-            isOn ? 'min-w-0 pl-3' : 'pr-1.5 pl-3',
+            'flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-[10px] pl-3',
+            !isOn && 'pr-1.5',
           )}
         >
           <span className="truncate">

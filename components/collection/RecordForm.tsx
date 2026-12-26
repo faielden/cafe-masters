@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'react-toastify';
@@ -15,18 +15,14 @@ import { StarsInput } from '@/components/shared/Stars';
 import TextAreaField from '@/components/shared/TextAreaField';
 import { useUpdateCollectionCafe } from '@/hooks/supabase/collection';
 import { cn } from '@/lib/cn';
-import { APP_PATHS, INTERNAL_PATHS } from '@/lib/paths';
+import { APP_PATHS } from '@/lib/paths';
 import {
   collectionFormSchema,
   type CollectionFormData,
 } from '@/schema/collection';
 import { useRecordStore } from '@/stores/record';
 import type { ISupabaseCollectionCafe } from '@/types/supabase/collection';
-import {
-  CONSOLE_ERROR,
-  TOAST_ERROR,
-  TOAST_SUCCESS,
-} from '@/utils/constants/messages';
+import { TOAST_SUCCESS } from '@/utils/constants/messages';
 import { goBack } from '@/utils/shared/navigation';
 
 const COMMENT_MAX = 500;
@@ -44,6 +40,9 @@ export default function RecordForm({ card }: IRecordForm) {
   const setDraft = useRecordStore(state => state.setDraft);
   const { updateCollectionCafe } = useUpdateCollectionCafe();
 
+  /** 폼을 열 때의 사진. 이 폼에서 사진을 건드렸는지 볼 때 씁니다 */
+  const [initialImage] = useState(card.image);
+
   const {
     control,
     handleSubmit,
@@ -55,7 +54,7 @@ export default function RecordForm({ card }: IRecordForm) {
       comment: card.comment ?? '',
       eaten_menus: card.eaten_menus ?? '',
       categories: card.categories ?? [],
-      image: card.image,
+      image: initialImage,
     },
   });
   const [ratings, image] = useWatch({ control, name: ['ratings', 'image'] });
@@ -71,68 +70,44 @@ export default function RecordForm({ card }: IRecordForm) {
     [fileUrl],
   );
 
-  useEffect(() => {
-    setDraft({ cardId: card.id, ratings, image: previewUrl });
-  }, [setDraft, card.id, ratings, previewUrl]);
+  useEffect(
+    () => setDraft({ cardId: card.id, ratings, image: previewUrl }),
+    [setDraft, card.id, ratings, previewUrl],
+  );
 
   /* 남아 있으면 다음에 이 카드를 열 때 저장하지 않은 별점이 보입니다 */
   useEffect(() => () => setDraft(null), [setDraft]);
 
-  /** 마지막으로 올린 파일. 기록 저장에 실패해 다시 누르면 같은 사진을 또 올리지 않습니다 */
-  const [uploaded, setUploaded] = useState<{ file: File; url: string } | null>(
-    null,
-  );
-
-  const uploadPhoto = async (file: File): Promise<string> => {
-    if (uploaded?.file === file) return uploaded.url;
-
-    const body = new FormData();
-    body.append('file', file);
-    const response = await fetch(INTERNAL_PATHS.API_UPLOAD_IMAGE, {
-      method: 'POST',
-      body,
-    });
-    if (!response.ok) throw new Error(await response.text());
-
-    const { url } = await response.json();
-    setUploaded({ file, url });
-    return url;
-  };
+  /** 저장이 끝났을 때 이 폼이 아직 떠 있는지 */
+  const isMountedRef = useRef(false);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const handleSave = async ({ image, ...record }: CollectionFormData) => {
-    let imageUrl: string | null;
-    try {
-      imageUrl = image instanceof File ? await uploadPhoto(image) : image;
-    } catch (error) {
-      console.error(CONSOLE_ERROR.UPLOAD_IMAGE, error);
-      toast.error(TOAST_ERROR.UPLOAD_IMAGE_FAILED);
-      return;
-    }
+    /* 지금 카드의 사진과 비교하면, 폼을 연 후 다른 곳에서 바꾼 사진을 옛 사진으로 되돌립니다 */
+    const cafe = image === initialImage ? record : { ...record, image };
 
     try {
-      await updateCollectionCafe({
-        id: card.id,
-        cafe: {
-          ...record,
-          ...(imageUrl !== card.image && { image: imageUrl }),
-        },
-      });
+      await updateCollectionCafe({ id: card.id, cafe });
     } catch {
       /* 안내는 훅이 합니다. 입력한 내용은 그대로 남습니다 */
       return;
     }
 
     toast.success(TOAST_SUCCESS.EDIT_COLLECTION);
-    /* 저장하는 동안 이미 다른 화면으로 나갔으면 한 번 더 뒤로 가지 않습니다 */
-    if (window.location.pathname === APP_PATHS.COLLECTION_RECORD(card.id))
-      goBack(APP_PATHS.COLLECTION_DETAIL(card.id));
+    /* 저장하는 동안 나갔다가 다시 연 폼은 닫지 않습니다. 적던 내용이 사라집니다 */
+    if (isMountedRef.current) goBack(APP_PATHS.COLLECTION_DETAIL(card.id));
   };
 
   return (
     <form
       noValidate
       aria-label={`${card.name} 기록`}
-      onSubmit={handleSubmit(handleSave)}
+      onSubmit={event => void handleSubmit(handleSave)(event)}
       className="flex min-h-0 flex-1 flex-col"
     >
       <ScreenHeader

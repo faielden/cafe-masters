@@ -9,7 +9,7 @@ export interface IRecordDraft {
   image: string | null;
 }
 
-interface IRecordStore {
+export interface IRecordStore {
   draft: IRecordDraft | null;
   setDraft: (draft: IRecordDraft | null) => void;
 }

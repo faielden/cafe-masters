@@ -88,7 +88,7 @@ export default function BinderPage({
   );
 }
 
-interface ICardButton
+export interface ICardButton
   extends Pick<IBinderPage, 'onPickAction'>,
     Required<Pick<IBinderPage, 'isLarge'>> {
   card: ISupabaseCollectionCafe;

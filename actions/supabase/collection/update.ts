@@ -55,7 +55,7 @@ export async function updateCollectionCafe(
     previousImage = data.image;
   }
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from('collection')
     .update({
       ratings,
@@ -66,9 +66,13 @@ export async function updateCollectionCafe(
       updated_at: new Date().toISOString(),
     })
     .eq('id', id)
-    .eq('user_id', user_id);
+    .eq('user_id', user_id)
+    .select('id');
 
   if (error) throw new Error(`기록 저장에 실패했습니다: ${error.message}`);
+  /* 카드가 없어도 오류는 나지 않습니다 */
+  if (!updated.length)
+    throw new Error('기록 저장에 실패했습니다: 카드가 없습니다.');
 
   /* 기록은 이미 저장됐으므로 옛 파일을 지우지 못해도 실패로 보지 않습니다 */
   const previousPath =

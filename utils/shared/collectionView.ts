@@ -99,21 +99,21 @@ export const sortCards = (
   sort: TCollectionSort,
 ): ISupabaseCollectionCafe[] => cards.toSorted(COMPARATORS[sort]);
 
-/** 2026년 12월 (KST) */
-const formatMonth = (isoDate: string): string => {
-  const [year, month] = formatCollectedDate(isoDate).split('.');
+/** 2026.12.27 → 2026년 12월 */
+const formatMonth = (date: string): string => {
+  const [year, month] = date.split('.');
   return `${year}년 ${Number(month)}월`;
 };
 
 const groupByMonth = (
   cards: ISupabaseCollectionCafe[],
-  now: Date,
+  today: string,
 ): ICardGroup[] => {
-  const thisMonth = formatMonth(now.toISOString());
+  const thisMonth = formatMonth(today);
   const groups: ICardGroup[] = [];
 
   cards.forEach(card => {
-    const title = formatMonth(getCardDate(card));
+    const title = formatMonth(formatCollectedDate(getCardDate(card)));
     const last = groups.at(-1);
 
     if (last?.title === title) last.cards.push(card);
@@ -147,27 +147,25 @@ const groupByMaterial = (cards: ISupabaseCollectionCafe[]): ICardGroup[] => {
 /**
  * 정렬한 카드를 바인더의 묶음으로 나눕니다
  * @description 최신순과 오래된 순은 월(KST)별, 등급순은 재질별입니다.
+ * @param today useToday의 값. 여기서 직접 구하면 React Compiler가 기억해 월이 바뀌어도 그대로입니다
  */
 export const groupCards = (
   sortedCards: ISupabaseCollectionCafe[],
   sort: TCollectionSort,
-  now = new Date(),
+  today: string,
 ): ICardGroup[] =>
   sort === 'grade'
     ? groupByMaterial(sortedCards)
-    : groupByMonth(sortedCards, now);
+    : groupByMonth(sortedCards, today);
 
 /** 다음 카드가 꽂힐 자리를 둘 수 있도록, 이번 달 묶음을 맨 앞에 반드시 둡니다 */
 export const withThisMonth = (
   groups: ICardGroup[],
-  now = new Date(),
+  today: string,
 ): ICardGroup[] =>
   groups[0]?.isThisMonth
     ? groups
-    : [
-        { title: formatMonth(now.toISOString()), isThisMonth: true, cards: [] },
-        ...groups,
-      ];
+    : [{ title: formatMonth(today), isThisMonth: true, cards: [] }, ...groups];
 
 /** 뽑은 카드 중 가장 최근 것. 데스크톱에서 고른 카드가 없을 때 크게 보여 줍니다 */
 export const findLatestDrawnCard = (
