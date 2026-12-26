@@ -30,6 +30,7 @@ export const TOAST_ERROR = {
     UPLOAD_IMAGE_FAILED: '이미지 업로드에 실패했습니다',
     RETRY: '다시 시도해주세요',
     SIGNOUT: '로그아웃에 실패했습니다',
+    DUPLICATED_NICKNAME: '이미 사용 중인 닉네임입니다',
 } as const;
 
 export const TOAST_WARN = {

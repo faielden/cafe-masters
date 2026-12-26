@@ -37,7 +37,7 @@ export default function OnBoardingClient() {
     setIsSubmitting(true);
 
     try {
-      const success = await updateUserProfile({
+      const { success, message } = await updateUserProfile({
         user_id: userId,
         nickname: data.nickname,
         gender: data.gender,
@@ -48,7 +48,7 @@ export default function OnBoardingClient() {
         setUserGender(data.gender);
         toast.success('프로필이 설정되었습니다!');
         router.push('/main');
-      }
+      } else toast.error(message);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : '프로필 설정 중 오류가 발생했습니다.');
     } finally {
