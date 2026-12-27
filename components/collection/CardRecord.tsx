@@ -2,8 +2,7 @@
 
 import type { MouseEvent, ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
-import Button from '@/components/shared/Button';
+import { ArrowUpRight, Pencil } from 'lucide-react';
 import Stars, { StarsInput } from '@/components/shared/Stars';
 import { useUpdateCollectionCafe } from '@/hooks/supabase/collection';
 import { cn } from '@/lib/cn';
@@ -93,12 +92,8 @@ export function CardLinks({
         onClick={() => void copyText(card.address)}
         className={ROW}
       >
-        <span>
-          {card.address}
-          <span className="block text-sm font-medium text-ink-muted">
-            주소 복사
-          </span>
-        </span>
+        <span className="min-w-0 wrap-break-word">{card.address}</span>
+        <span className="shrink-0 text-[15px] text-ink-muted">주소 복사</span>
       </button>
       <Link
         href={APP_PATHS.MAP_DETAIL(card.place_id, card.name)}
@@ -113,9 +108,27 @@ export function CardLinks({
         className={ROW}
       >
         카카오맵에서 보기
-        <ArrowUpRight aria-hidden className="size-[19px] text-ink-muted" />
+        {/* 그림의 오른쪽에 빈 자리가 있어 그만큼 내야 '주소 복사'의 끝과 맞아 보입니다 */}
+        <ArrowUpRight
+          aria-hidden
+          className="-mr-[5px] size-[19px] shrink-0 text-ink-muted"
+        />
       </a>
     </>
+  );
+}
+
+/** 기록 화면을 여는 버튼. 휴대폰에서는 별점을 매기면 제목 줄의 '수정'이 대신합니다 */
+function EditButton({ card }: Pick<ICardRecord, 'card'>) {
+  return (
+    <button
+      type="button"
+      onClick={() => pushPath(APP_PATHS.COLLECTION_RECORD(card.id))}
+      className="flex h-11 shrink-0 cursor-pointer items-center gap-1.5 text-[15px] font-semibold text-ink-muted"
+    >
+      <Pencil aria-hidden className="size-[17px]" />
+      {card.ratings || card.comment ? '기록 수정' : '코멘트 남기기'}
+    </button>
   );
 }
 
@@ -139,17 +152,24 @@ function RatingInput({
 
   return (
     <>
-      <div onClick={handleClick}>
-        <StarsInput
-          ariaLabel="별점"
-          value={card.ratings ?? 0}
-          onChangeAction={handleRate}
-          className={cn(
-            '[&_svg]:transition-[width,height] motion-reduce:[&_svg]:transition-none',
-            hasRatings && '[&_svg]:size-[30px]',
-            isLeftAligned && (hasRatings ? '-ml-[9px]' : '-ml-1'),
-          )}
-        />
+      <div
+        className={cn(
+          isLeftAligned && 'flex w-full flex-wrap items-center justify-between',
+        )}
+      >
+        <div onClick={handleClick}>
+          <StarsInput
+            ariaLabel="별점"
+            value={card.ratings ?? 0}
+            onChangeAction={handleRate}
+            className={cn(
+              '[&_svg]:transition-[width,height] motion-reduce:[&_svg]:transition-none',
+              hasRatings && '[&_svg]:size-[30px]',
+              isLeftAligned && (hasRatings ? '-ml-[9px]' : '-ml-1'),
+            )}
+          />
+        </div>
+        {isLeftAligned && <EditButton card={card} />}
       </div>
 
       {!hasRatings && (
@@ -157,12 +177,7 @@ function RatingInput({
           <p className="mt-2 text-ink-muted">
             별점을 매기면 카드에 광이 납니다
           </p>
-          <Button
-            variant="line"
-            text={card.comment ? '기록 수정' : '코멘트 남기기'}
-            customClassName="mt-[22px]"
-            onClick={() => pushPath(APP_PATHS.COLLECTION_RECORD(card.id))}
-          />
+          {!isLeftAligned && <EditButton card={card} />}
         </>
       )}
     </>

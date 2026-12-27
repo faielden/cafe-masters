@@ -10,7 +10,6 @@ import TiltCard from '@/components/shared/card/TiltCard';
 import { useCollectionCard } from '@/hooks/supabase/collection';
 import { usePathMatcher } from '@/hooks/ui/usePathMatcher';
 import { cn } from '@/lib/cn';
-import { APP_PATHS } from '@/lib/paths';
 import { useRecordStore } from '@/stores/record';
 import {
   getCardDate,
@@ -18,7 +17,6 @@ import {
   type MaterialKey,
 } from '@/utils/shared/card';
 import { formatCollectedDate } from '@/utils/shared/date';
-import { pushPath } from '@/utils/shared/navigation';
 
 /** 2026년 12월 25일 */
 const formatLongDate = (isoDate: string): string => {
@@ -26,8 +24,10 @@ const formatLongDate = (isoDate: string): string => {
   return `${year}년 ${Number(month)}월 ${Number(day)}일`;
 };
 
+/* 1201px부터 카드와 기록이 폭을 반씩 나누되, 기록에는 360px을 남깁니다. 별 다섯 개와 '코멘트 남기기'가
+   떨어져서 한 줄에 놓이는 폭입니다. 4.5vw는 두 칸 사이의 gap입니다 */
 const LAYOUT_CLASS =
-  'mx-auto grid min-h-full max-w-[420px] content-center gap-7 px-6 py-8 lg:max-w-none lg:grid-cols-[minmax(0,408px)_minmax(0,420px)] lg:items-center lg:justify-center lg:gap-[clamp(2rem,4.5vw,4rem)] lg:px-10';
+  'mx-auto grid min-h-full max-w-[420px] content-center gap-7 px-6 py-8 lg:max-w-none lg:grid-cols-[min(408px,50%-2.25vw,100%-4.5vw-360px)_minmax(0,420px)] lg:items-center lg:justify-center lg:gap-[clamp(2rem,4.5vw,4rem)] lg:px-10';
 const CARD_CLASS = 'mx-auto w-full max-w-[340px] lg:max-w-none';
 const POCKET_CLASS = 'rounded-[22px] px-[8.3%] pt-[7.4%] pb-[9.3%]';
 
@@ -99,25 +99,14 @@ export default function CollectionStage() {
         </div>
 
         <div className="min-w-0">
-          <header className="mb-3 flex items-start justify-between gap-4 lg:mb-[18px]">
-            <div className="min-w-0">
-              <h2 className="text-[28px] leading-[1.3] font-bold tracking-[-.02em]">
-                {card.name}
-              </h2>
-              <p className="mt-1 text-[16.5px] text-ink-muted">
-                {formatLongDate(getCardDate(card))},{' '}
-                {material ? MATERIAL_LABELS[material as MaterialKey] : '미개봉'}
-              </p>
-            </div>
-            {material && !!card.ratings && !isCollectionRecord && (
-              <button
-                type="button"
-                onClick={() => pushPath(APP_PATHS.COLLECTION_RECORD(card.id))}
-                className="h-11 shrink-0 cursor-pointer rounded-[10px] px-4 font-[650] ring-[1.5px] ring-hair ring-inset"
-              >
-                수정
-              </button>
-            )}
+          <header className="mb-3 lg:mb-[18px]">
+            <h2 className="text-[28px] leading-[1.3] font-bold tracking-[-.02em]">
+              {card.name}
+            </h2>
+            <p className="mt-1 text-[16.5px] text-ink-muted">
+              {formatLongDate(getCardDate(card))},{' '}
+              {material ? MATERIAL_LABELS[material as MaterialKey] : '미개봉'}
+            </p>
           </header>
 
           {material ? (

@@ -75,7 +75,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
             {/* 앱 화면의 page는 아무것도 그리지 않습니다. 셸이 주소를 보고 그립니다 */}
             {hasShell && <AppShell />}
             {children}
-            <PrivacySheet hasShell={hasShell} />
+            <PrivacySheet />
           </PackOpeningProvider>
 
           <ToastContainer
