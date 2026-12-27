@@ -125,9 +125,9 @@ export default function RootLayout({
         <meta name="msapplication-TileColor" content="#1c2233" />
         <meta name="theme-color" content="#1c2233" />
 
-        <link rel="apple-touch-icon" href="/image/icons/app_icon_192.png" />
+        <link rel="apple-touch-icon" href="/image/icons/app_icon_180.png" />
         <link rel="apple-touch-icon" sizes="152x152" href="/image/icons/app_icon_192.png" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/image/icons/app_icon_192.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/image/icons/app_icon_180.png" />
         <link rel="apple-touch-icon" sizes="167x167" href="/image/icons/app_icon_192.png" />
 
         {/* Favicons */}
