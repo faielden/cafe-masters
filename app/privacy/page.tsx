@@ -53,6 +53,9 @@ function Unconfirmed({ children }: { children: ReactNode }) {
   );
 }
 
+/** 7번과 8번에 함께 나옵니다. 정해지면 여기만 글자로 바꿉니다 */
+const CONTACT_EMAIL = <Unconfirmed>문의 이메일</Unconfirmed>;
+
 export interface IPolicyLink {
   href: string;
   children: ReactNode;
@@ -85,7 +88,7 @@ export default function PrivacyPage() {
             씁니다.
           </p>
           <p className="mt-3">
-            운영자: <Unconfirmed>운영자 이름</Unconfirmed>
+            운영자: windowook
             <br />
             시행일: <Unconfirmed>시행일</Unconfirmed>
           </p>
@@ -179,14 +182,8 @@ export default function PrivacyPage() {
                 },
                 {
                   name: '백업',
-                  detail: (
-                    <>
-                      데이터베이스를 자동으로 백업하지 않습니다.{' '}
-                      <Unconfirmed>
-                        구조를 바꿀 때 만드는 코멘트 사본의 보관 기간
-                      </Unconfirmed>
-                    </>
-                  ),
+                  detail:
+                    '데이터베이스를 자동으로 백업하지 않습니다. 기록의 구조를 바꿀 때 만든 코멘트 사본은 30일 후에 삭제합니다. 그 전에 삭제를 요청하면 사본도 함께 삭제합니다.',
                 },
               ]}
             />
@@ -201,14 +198,8 @@ export default function PrivacyPage() {
               items={[
                 {
                   name: 'Supabase',
-                  detail: (
-                    <>
-                      데이터베이스, 로그인, 사진 보관을 맡깁니다. 정보는
-                      대한민국 서울에 있습니다. 인증 메일과 비밀번호 재설정
-                      메일을 보내는 곳:{' '}
-                      <Unconfirmed>인증 메일의 발송 경로</Unconfirmed>
-                    </>
-                  ),
+                  detail:
+                    '데이터베이스, 로그인, 사진 보관을 맡깁니다. 정보는 대한민국 서울에 있습니다.',
                 },
                 {
                   name: 'Vercel',
@@ -219,6 +210,11 @@ export default function PrivacyPage() {
                   name: 'Cloudflare',
                   detail:
                     '웹사이트로 가는 모든 요청의 전달과 보안, 쿠키를 쓰지 않는 방문 측정을 맡깁니다. 해외 거점에서도 요청을 처리합니다.',
+                },
+                {
+                  name: 'Resend',
+                  detail:
+                    '인증 메일과 비밀번호 재설정 메일을 보내는 일을 맡깁니다. 정보는 미국에 있습니다.',
                 },
                 {
                   name: '카카오',
@@ -236,9 +232,10 @@ export default function PrivacyPage() {
 
           <Section title="5. 해외로 옮기는 정보">
             <p>
-              아래 두 회사에 맡긴 일은 일부가 해외에서 처리됩니다. 서비스 제공
-              계약을 이행하는 데 필요한 처리위탁과 보관이며, 개인정보 보호법
-              제28조의8 제1항 제3호에 따라 이 처리방침에 공개합니다.
+              아래 세 회사에 맡긴 일은 전부 또는 일부가 해외에서 처리됩니다.
+              서비스 제공 계약을 이행하는 데 필요한 처리위탁과 보관이며,
+              개인정보 보호법 제28조의8 제1항 제3호에 따라 이 처리방침에
+              공개합니다.
             </p>
             <h3 className="mt-2 font-bold">Cloudflare</h3>
             <Items
@@ -326,10 +323,43 @@ export default function PrivacyPage() {
                 },
               ]}
             />
+            <h3 className="mt-2 font-bold">Resend</h3>
+            <Items
+              items={[
+                {
+                  name: '이전받는 곳',
+                  detail:
+                    'Resend를 운영하는 Plus Five Five, Inc. 개인정보 문의: privacy@resend.com',
+                },
+                {
+                  name: '옮기는 항목',
+                  detail:
+                    '이메일 주소, 메일의 내용(인증 코드와 링크), 보낸 시각과 전달 기록',
+                },
+                {
+                  name: '나라, 시기와 방법',
+                  detail:
+                    '미국. 이메일로 가입하거나 비밀번호 재설정을 요청할 때 네트워크로 전송됩니다.',
+                },
+                {
+                  name: '이용 목적',
+                  detail: '인증 메일과 비밀번호 재설정 메일의 발송',
+                },
+                {
+                  name: '보유 기간',
+                  detail: '메일과 전달 기록은 30일, 백업은 7일 동안 남습니다.',
+                },
+              ]}
+            />
             <p>
               옮기는 것을 원하지 않으면 앱을 쓰지 않거나, 7번의 방법으로 계정
-              삭제를 요청할 수 있습니다. 웹사이트로 가는 요청이 모두 두 회사를
-              거치므로, 거부하면 서비스를 이용할 수 없습니다.
+              삭제를 요청할 수 있습니다. 웹사이트로 가는 요청이 모두
+              Cloudflare와 Vercel을 거치므로, 두 회사로 옮기는 것을 거부하면
+              서비스를 이용할 수 없습니다.
+            </p>
+            <p>
+              Resend로는 이메일로 가입하거나 비밀번호 재설정을 요청할 때만
+              옮깁니다. 원하지 않으면 구글이나 카카오로 가입할 수 있습니다.
             </p>
           </Section>
 
@@ -367,7 +397,7 @@ export default function PrivacyPage() {
               주세요.
             </p>
             <p>
-              요청 방법: <Unconfirmed>문의 이메일</Unconfirmed>
+              요청 방법: {CONTACT_EMAIL}
               <br />
               요청받은 날부터 10일 이내에 처리합니다.
             </p>
@@ -376,8 +406,9 @@ export default function PrivacyPage() {
 
           <Section title="8. 문의">
             <p>
-              개인정보 보호책임자: 운영자{' '}
-              <Unconfirmed>이름, 이메일</Unconfirmed>
+              개인정보 보호책임자: CAFE MASTERS 운영팀
+              <br />
+              문의: {CONTACT_EMAIL}
             </p>
             <p>
               개인정보 침해에 관한 상담은 개인정보침해신고센터(국번 없이 118,
