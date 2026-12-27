@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useSignUp } from '@/hooks/supabase/authentication';
 import { signUpFormSchema, SignUpFormData } from '@/schema/auth';
 import { APP_PATHS } from '@/lib/paths';
+import PrivacyLink from '@/components/profile/PrivacyLink';
 import SocialSignInButtons from '@/components/signin/SocialSignInButtons';
 import InputField from '@/components/shared/InputField';
 import Button from '@/components/shared/Button';
@@ -75,15 +76,7 @@ export default function SignUpForm() {
       <div className="mt-3.5 flex flex-col items-center text-center text-[14.5px] text-ink-muted">
         <p>만 14세 이상만 가입할 수 있습니다.</p>
         <p>이메일은 로그인과 계정 관리에만 씁니다.</p>
-        {/* 입력하던 내용이 사라지지 않게 새 탭으로 엽니다 */}
-        <Link
-          href={APP_PATHS.PRIVACY}
-          target="_blank"
-          className="flex h-11 items-center px-2 underline underline-offset-4"
-        >
-          개인정보 처리방침
-          <span className="sr-only"> (새 탭)</span>
-        </Link>
+        <PrivacyLink className="flex h-11 items-center px-2 underline underline-offset-4" />
       </div>
 
       <p className="flex items-center justify-center text-base text-ink-muted">

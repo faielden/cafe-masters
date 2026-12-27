@@ -3,11 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import dynamic from 'next/dynamic';
+import { useSelectedLayoutSegment } from 'next/navigation';
 import LazyProvider from '@/providers/LazyProvider';
 import { PackOpeningProvider } from '@/components/opening/PackOpeningProvider';
 /* dynamic으로 나누지 않습니다. 서버에서도 그리는 컴포넌트를 나누면 React가 hydration을 다시 할 때
    useId의 값이 서버와 어긋나, 이름을 id로 잇는 창과 입력칸을 화면 낭독기가 읽지 못합니다 */
 import AppShell from '@/components/shared/shell/AppShell';
+import PrivacySheet from '@/components/profile/PrivacySheet';
 import { usePathMatcher } from '@/hooks/ui/usePathMatcher';
 import { useUIStore } from '@/stores/ui';
 import 'react-toastify/dist/ReactToastify.css';
@@ -61,6 +63,8 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   }, []);
 
   const { isApp } = usePathMatcher();
+  /* 회원가입 위에 연 처리방침은 주소만 바뀌고 Next가 그리는 화면은 회원가입 그대로입니다. 그때는 셸을 그리지 않습니다 */
+  const hasShell = useSelectedLayoutSegment() === '(app)' && isApp;
 
   return (
     <main className="w-full">
@@ -69,8 +73,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
           {/* 셸 밖에서도 떠 있어야, 위치를 재는 동안 랜딩으로 나간 수집을 취소합니다 */}
           <PackOpeningProvider>
             {/* 앱 화면의 page는 아무것도 그리지 않습니다. 셸이 주소를 보고 그립니다 */}
-            {isApp && <AppShell />}
+            {hasShell && <AppShell />}
             {children}
+            <PrivacySheet hasShell={hasShell} />
           </PackOpeningProvider>
 
           <ToastContainer

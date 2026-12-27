@@ -21,7 +21,10 @@ export interface IPathMatcher {
   isMap: boolean;
   isMapSearch: boolean;
   isMapDetail: boolean;
+  /** 처리방침 창의 뒤에 보이는 화면이기도 합니다 */
   isProfile: boolean;
+  /** 처리방침 창. 셸 안에서는 프로필, 밖에서는 회원가입 위에 뜹니다 */
+  isPrivacy: boolean;
   /** 컬렉션에서는 카드 ID, 지도에서는 장소 ID */
   detailId: string | null;
 }
@@ -34,7 +37,8 @@ export function usePathMatcher(): IPathMatcher {
     const collection = pathname.match(COLLECTION_PATTERN);
     const map = pathname.match(MAP_PATTERN);
     const isCollect = pathname === APP_PATHS.COLLECT;
-    const isProfile = pathname === APP_PATHS.PROFILE;
+    const isPrivacy = pathname === APP_PATHS.PRIVACY;
+    const isProfile = pathname === APP_PATHS.PROFILE || isPrivacy;
 
     return {
       isApp: isCollect || !!collection || !!map || isProfile,
@@ -46,6 +50,7 @@ export function usePathMatcher(): IPathMatcher {
       isMapSearch: !!map?.[1],
       isMapDetail: !!map?.[2],
       isProfile,
+      isPrivacy,
       detailId: collection?.[1] ?? map?.[2] ?? null,
     };
   }, [pathname]);

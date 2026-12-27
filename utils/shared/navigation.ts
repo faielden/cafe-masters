@@ -51,3 +51,25 @@ export const replacePath = (path: string, mark: IHistoryMark = {}): void =>
  */
 export const goBack = (fallbackPath: string): void =>
   hasPreviousScreen() ? window.history.back() : replacePath(fallbackPath);
+
+/** 뒤로 가는 중인지. 뒤로 가기는 비동기라 그동안 주소가 그대로입니다 */
+let isReturning = false;
+
+/**
+ * 창이나 패널을 닫으며 뒤로 갑니다. 연달아 불러도 한 번만 가서 앞 화면까지 넘어가지 않습니다
+ * @param fallbackPath 앞 화면이 없을 때 대신 보여 줄 화면. 지금 주소와 달라야 합니다
+ */
+export const goBackOnce = (fallbackPath: string): void => {
+  if (isReturning) return;
+
+  const { href } = window.location;
+  goBack(fallbackPath);
+
+  isReturning = window.location.href === href;
+  if (!isReturning) return;
+
+  /* 앞 화면이 다른 문서면 popstate가 오지 않습니다. 떠날 때도 풀어야 캐시에서 되살아난 화면을 닫을 수 있습니다 */
+  const release = () => (isReturning = false);
+  window.addEventListener('popstate', release, { once: true });
+  window.addEventListener('pagehide', release, { once: true });
+};
