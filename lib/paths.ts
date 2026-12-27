@@ -29,7 +29,9 @@ const EXTERNAL_PATHS = {
     GOOGLE_FORM_BUG_REPORT: 'https://forms.gle/7jEc8cKfELoKDFPb7',
     GOOGLE_FORM_FEEDBACK: 'https://forms.gle/PRAbmuAoKpHnCJCP6',
     USER_MANUAL: 'https://velog.io/@windowook/cafe-masters',
-    INSTAGRAM: 'https://www.instagram.com/cafemasters_official'
+    INSTAGRAM: 'https://www.instagram.com/cafemasters_official',
+    CLOUDFLARE_PRIVACY: 'https://www.cloudflare.com/privacypolicy/',
+    VERCEL_PRIVACY: 'https://vercel.com/legal/privacy-notice',
 } as const;
 
 const IMAGE_PATHS = {
