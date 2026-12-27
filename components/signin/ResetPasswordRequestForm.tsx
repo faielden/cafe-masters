@@ -53,6 +53,7 @@ export default function ResetPasswordRequestForm({
         비밀번호 재설정
       </p>
       <form
+        method="post"
         className="flex w-80 max-w-(--breakpoint-lg) flex-col gap-4 sm:w-96"
         onSubmit={handleSubmit(onFormSubmit)}
       >

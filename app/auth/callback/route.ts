@@ -5,8 +5,6 @@ export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code: string | null = searchParams.get('code');
   const type: string | null = searchParams.get('type');
-  // if "next" is in param, use it as the redirect URL
-  const next: string = searchParams.get('next') ?? '/main';
 
   if (code) {
     const supabase = await createServerSupabaseClient();
@@ -29,7 +27,7 @@ export async function GET(request: Request) {
         }
       }
 
-      return NextResponse.redirect(`${origin}${next}`);
+      return NextResponse.redirect(`${origin}/main`);
     }
   }
 

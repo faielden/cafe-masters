@@ -84,6 +84,7 @@ export default function SignInForm() {
             </button>
           </div>
           <form
+            method="post"
             className="flex w-80 max-w-(--breakpoint-lg) flex-col gap-4 sm:w-96"
             onSubmit={handleSubmit(onFormSubmit)}
           >

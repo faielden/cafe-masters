@@ -42,6 +42,17 @@ export default function AuthProvider({ children }: IAuthProvider) {
   };
 
   useEffect(() => {
+    const loadUserInfo = async (userId: string) => {
+      const userInfo = await checkUserInfo(userId);
+
+      /* 기다리는 동안 로그아웃했거나 다른 계정으로 바뀌었습니다 */
+      if (useUserStore.getState().userId !== userId) return;
+
+      setIsAdmin(userInfo.admin);
+      setUserNickname(userInfo.nickname);
+      setUserGender(userInfo.gender);
+    };
+
     const initializeUser = async () => {
       if (isInitialized.current) return;
 
@@ -52,10 +63,7 @@ export default function AuthProvider({ children }: IAuthProvider) {
         setUserId(session.user.id);
         setUserEmail(session.user.email ?? '');
 
-        const userInfo = await checkUserInfo(session.user.id);
-        setIsAdmin(userInfo.admin);
-        setUserNickname(userInfo.nickname);
-        setUserGender(userInfo.gender);
+        await loadUserInfo(session.user.id);
       }
 
       isInitialized.current = true;
@@ -65,18 +73,14 @@ export default function AuthProvider({ children }: IAuthProvider) {
 
     const {
       data: { subscription: authListener },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (session?.user) {
         setSession(session);
         setUserId(session.user.id);
         setUserEmail(session.user.email ?? '');
 
-        if (event === 'SIGNED_IN') {
-          const userInfo = await checkUserInfo(session.user.id);
-          setIsAdmin(userInfo.admin);
-          setUserNickname(userInfo.nickname);
-          setUserGender(userInfo.gender);
-        }
+        /* 콜백 안에서 조회를 기다리지 않습니다. auth-js는 콜백이 끝날 때까지 잠금을 풀지 않고, 조회는 그 잠금을 기다립니다 */
+        if (event === 'SIGNED_IN') void loadUserInfo(session.user.id);
       } else {
         setSession(null);
         resetUser();
