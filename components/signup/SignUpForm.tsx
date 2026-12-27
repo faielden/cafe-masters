@@ -73,6 +73,7 @@ export default function SignUpForm() {
       <SocialSignInButtons />
 
       <div className="mt-3.5 flex flex-col items-center text-center text-[14.5px] text-ink-muted">
+        <p>만 14세 이상만 가입할 수 있습니다.</p>
         <p>이메일은 로그인과 계정 관리에만 씁니다.</p>
         {/* 입력하던 내용이 사라지지 않게 새 탭으로 엽니다 */}
         <Link

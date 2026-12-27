@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Metadata } from 'next';
 import PrivacyHeader from '@/components/profile/PrivacyHeader';
+import { EXTERNAL_PATHS } from '@/lib/paths';
 
 export const metadata: Metadata = {
   title: '개인정보 처리방침',
@@ -49,6 +50,26 @@ function Unconfirmed({ children }: { children: ReactNode }) {
     <mark className="rounded-[5px] bg-cta box-decoration-clone px-1.5 py-0.5 text-cta-ink">
       [확인 필요: {children}]
     </mark>
+  );
+}
+
+export interface IPolicyLink {
+  href: string;
+  children: ReactNode;
+}
+
+/** 맡긴 회사의 처리방침. 위아래 여백은 줄 간격을 바꾸지 않고 누르는 영역만 넓힙니다 */
+function PolicyLink({ href, children }: IPolicyLink) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="py-3.5 underline underline-offset-4"
+    >
+      {children}
+      <span className="sr-only"> (새 탭)</span>
+    </a>
   );
 }
 
@@ -103,16 +124,8 @@ export default function PrivacyPage() {
                 },
                 {
                   name: '접속할 때 자동으로 생기는 정보',
-                  detail: (
-                    <>
-                      IP 주소, 브라우저와 기기 종류, 접속 시각, 연 화면의 주소,
-                      화면을 여는 데 걸린 시간입니다. 요청을 전달하고, 보안을
-                      지키고, 오류를 찾고, 방문 수와 속도를 재는 데 씁니다.{' '}
-                      <Unconfirmed>
-                        맡긴 회사들이 실제로 남기는 로그 항목
-                      </Unconfirmed>
-                    </>
-                  ),
+                  detail:
+                    'IP 주소, 브라우저와 기기 종류, 접속 시각, 연 화면의 주소, 화면을 여는 데 걸린 시간입니다. 요청을 전달하고, 보안을 지키고, 오류를 찾고, 방문 수와 속도를 재는 데 씁니다. 맡긴 회사들이 로그로 남깁니다.',
                 },
               ]}
             />
@@ -156,15 +169,23 @@ export default function PrivacyPage() {
                 {
                   name: '사진',
                   detail:
-                    '기록에서 사진을 바꾸거나 지우면 이전 사진을 바로 삭제합니다.',
+                    '기록에서 사진을 바꾸거나 지우면 이전 사진을 바로 삭제합니다. 사진은 주소를 아는 사람이면 누구나 열 수 있는 저장소에 보관합니다.',
                 },
                 { name: '현재 위치', detail: '보관하지 않습니다.' },
                 {
-                  name: '접속 로그, 백업',
+                  name: '접속 로그',
+                  detail:
+                    'Vercel의 실행 로그는 1시간, Supabase의 로그는 1일 동안 남습니다. 그 외의 로그와 측정값은 각 회사의 방침을 따릅니다. Cloudflare와 Vercel의 자세한 내용은 5번에 있습니다.',
+                },
+                {
+                  name: '백업',
                   detail: (
-                    <Unconfirmed>
-                      호스팅 로그와 데이터베이스 백업의 보관 기간
-                    </Unconfirmed>
+                    <>
+                      데이터베이스를 자동으로 백업하지 않습니다.{' '}
+                      <Unconfirmed>
+                        구조를 바꿀 때 만드는 코멘트 사본의 보관 기간
+                      </Unconfirmed>
+                    </>
                   ),
                 },
               ]}
@@ -223,6 +244,10 @@ export default function PrivacyPage() {
             <Items
               items={[
                 {
+                  name: '이전받는 곳',
+                  detail: 'Cloudflare, Inc. 개인정보 문의: dpo@cloudflare.com',
+                },
+                {
                   name: '옮기는 항목',
                   detail:
                     'IP 주소, 브라우저와 기기 종류, 접속 시각, 연 화면의 주소. 웹사이트로 가는 요청이 모두 거쳐 가므로, 앱에서 저장하는 내용과 로그인 쿠키, 수집할 때의 위치도 전달하는 과정에서 지나갑니다.',
@@ -232,10 +257,11 @@ export default function PrivacyPage() {
                   detail: (
                     <>
                       해외 거점. 미국을 거치는 것을 확인했습니다. 앱을 열거나 쓸
-                      때마다 네트워크로 전송됩니다. 그 외 나라:{' '}
-                      <Unconfirmed>
-                        Cloudflare가 요청을 처리하는 나라
-                      </Unconfirmed>
+                      때마다 네트워크로 전송됩니다. 그 외 나라는{' '}
+                      <PolicyLink href={EXTERNAL_PATHS.CLOUDFLARE_PRIVACY}>
+                        Cloudflare의 개인정보 처리방침
+                      </PolicyLink>
+                      을 따릅니다.
                     </>
                   ),
                 },
@@ -246,9 +272,12 @@ export default function PrivacyPage() {
                 {
                   name: '보유 기간',
                   detail: (
-                    <Unconfirmed>
-                      Cloudflare의 로그와 측정값 보유 기간
-                    </Unconfirmed>
+                    <>
+                      <PolicyLink href={EXTERNAL_PATHS.CLOUDFLARE_PRIVACY}>
+                        Cloudflare의 개인정보 처리방침
+                      </PolicyLink>
+                      을 따릅니다.
+                    </>
                   ),
                 },
               ]}
@@ -256,6 +285,10 @@ export default function PrivacyPage() {
             <h3 className="mt-2 font-bold">Vercel</h3>
             <Items
               items={[
+                {
+                  name: '이전받는 곳',
+                  detail: 'Vercel Inc. 개인정보 문의: privacy@vercel.com',
+                },
                 {
                   name: '옮기는 항목',
                   detail:
@@ -265,11 +298,13 @@ export default function PrivacyPage() {
                   name: '나라, 시기와 방법',
                   detail: (
                     <>
-                      해외의 전달망과 로그 보관 장소. 앱을 열거나 쓸 때마다
-                      네트워크로 전송됩니다. 나라:{' '}
-                      <Unconfirmed>
-                        Vercel의 전달망과 로그가 있는 나라
-                      </Unconfirmed>
+                      해외의 전달망과 로그 보관 장소. 미국을 거치는 것을
+                      확인했습니다. 앱을 열거나 쓸 때마다 네트워크로 전송됩니다.
+                      그 외 나라는{' '}
+                      <PolicyLink href={EXTERNAL_PATHS.VERCEL_PRIVACY}>
+                        Vercel의 개인정보 처리방침
+                      </PolicyLink>
+                      을 따릅니다.
                     </>
                   ),
                 },
@@ -280,7 +315,13 @@ export default function PrivacyPage() {
                 {
                   name: '보유 기간',
                   detail: (
-                    <Unconfirmed>Vercel의 로그와 측정값 보유 기간</Unconfirmed>
+                    <>
+                      실행 로그는 1시간입니다. 측정값과 그 외의 로그는{' '}
+                      <PolicyLink href={EXTERNAL_PATHS.VERCEL_PRIVACY}>
+                        Vercel의 개인정보 처리방침
+                      </PolicyLink>
+                      을 따릅니다.
+                    </>
                   ),
                 },
               ]}
@@ -326,17 +367,17 @@ export default function PrivacyPage() {
               주세요.
             </p>
             <p>
-              요청 방법:{' '}
-              <Unconfirmed>삭제 요청을 받을 연락처와 처리 기한</Unconfirmed>
+              요청 방법: <Unconfirmed>문의 이메일</Unconfirmed>
+              <br />
+              요청받은 날부터 10일 이내에 처리합니다.
             </p>
-            <p>
-              만 14세 미만의 가입: <Unconfirmed>가입 제한 여부</Unconfirmed>
-            </p>
+            <p>만 14세 이상만 가입할 수 있습니다.</p>
           </Section>
 
           <Section title="8. 문의">
             <p>
-              개인정보 보호책임자: <Unconfirmed>이름과 연락처</Unconfirmed>
+              개인정보 보호책임자: 운영자{' '}
+              <Unconfirmed>이름, 이메일</Unconfirmed>
             </p>
             <p>
               개인정보 침해에 관한 상담은 개인정보침해신고센터(국번 없이 118,

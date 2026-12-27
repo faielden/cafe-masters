@@ -112,6 +112,9 @@ export default function OnBoardingClient() {
             </div>
           )}
         />
+        <p className="-my-2 text-center text-[14.5px] text-ink-muted">
+          만 14세 이상만 가입할 수 있습니다.
+        </p>
         <Button
           type="submit"
           text="시작하기"
