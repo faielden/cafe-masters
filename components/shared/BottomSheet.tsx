@@ -7,6 +7,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
+import { cn } from '@/lib/cn';
 
 export interface IBottomSheet {
   isOpen: boolean;
@@ -18,6 +19,8 @@ export interface IBottomSheet {
   children: ReactNode;
   /** 내용이 길어 스크롤되어도 아래에 남는 버튼 */
   footer?: ReactNode;
+  /** 셸이 없는 화면 위에서 열 때. 데스크톱에서 가운데에 놓고 화면 전체를 어둡게 합니다 */
+  isCentered?: boolean;
 }
 
 /**
@@ -32,6 +35,7 @@ export default function BottomSheet({
   action,
   children,
   footer,
+  isCentered = false,
 }: IBottomSheet) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -65,7 +69,12 @@ export default function BottomSheet({
       onMouseDown={handleMouseDown}
       onClick={handleClick}
       onClose={handleClose}
-      className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[88dvh] w-full max-w-none flex-col rounded-t-[22px] bg-panel text-ink backdrop:bg-[rgba(28,34,51,.5)] open:flex motion-safe:animate-sheet-up md:w-[390px] md:backdrop:bg-transparent md:backdrop:bg-[linear-gradient(to_right,rgba(28,34,51,.5)_390px,transparent_390px)]"
+      className={cn(
+        'fixed inset-x-0 top-auto bottom-0 m-0 max-h-[88dvh] w-full max-w-none flex-col rounded-t-[22px] bg-panel text-ink backdrop:bg-[rgba(28,34,51,.5)] open:flex motion-safe:animate-sheet-up md:w-[390px]',
+        isCentered
+          ? 'md:mx-auto'
+          : 'md:backdrop:bg-transparent md:backdrop:bg-[linear-gradient(to_right,rgba(28,34,51,.5)_390px,transparent_390px)]',
+      )}
     >
       {isOpen && (
         <>
@@ -82,12 +91,22 @@ export default function BottomSheet({
               {action?.text ?? '닫기'}
             </button>
           </header>
-          <div className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-2">
+          <div
+            className={cn(
+              'min-h-0 overflow-y-auto overscroll-contain px-5',
+              /* 버튼이 없으면 그 자리만큼을 여백으로 둡니다. 긴 글이 바닥까지 이어집니다 */
+              footer
+                ? 'pb-2'
+                : 'pb-[calc(1.375rem+max(1.875rem,env(safe-area-inset-bottom)))]',
+            )}
+          >
             {children}
           </div>
-          <footer className="shrink-0 px-5 pt-3.5 pb-[max(1.875rem,env(safe-area-inset-bottom))]">
-            {footer}
-          </footer>
+          {footer && (
+            <footer className="shrink-0 px-5 pt-3.5 pb-[max(1.875rem,env(safe-area-inset-bottom))]">
+              {footer}
+            </footer>
+          )}
         </>
       )}
     </dialog>

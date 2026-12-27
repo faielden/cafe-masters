@@ -3,7 +3,7 @@ import { useMapStore } from '@/stores/map';
 import type { IPlace } from '@/types/shared/place';
 import {
   getHistoryMark,
-  goBack,
+  goBackOnce,
   pushPath,
   replacePath,
 } from '@/utils/shared/navigation';
@@ -38,23 +38,14 @@ export const openSearch = (): void =>
 export const searchByName = (keyword: string): void =>
   replacePath(APP_PATHS.MAP_SEARCH(keyword), getHistoryMark());
 
-/** 뒤로 가는 중인지. 뒤로 가기는 비동기라 그동안 주소가 그대로입니다 */
-let isReturning = false;
-
 /**
  * 카페 패널이나 이름으로 찾기를 닫고 지도로 갑니다
  * @description 다른 탭이나 공유한 주소에서 바로 들어왔어도 항상 지도에 남습니다.
  * 이미 지도이거나 가는 중이면 아무것도 하지 않습니다. 연달아 불러도 앞 화면까지 넘어가지 않습니다.
  */
 export const returnToMap = (): void => {
-  if (isReturning || isMapScreen()) return;
+  if (isMapScreen()) return;
   if (!getHistoryMark().isOverMap) return replacePath(APP_PATHS.MAP);
 
-  goBack(APP_PATHS.MAP);
-
-  isReturning = !isMapScreen();
-  if (isReturning)
-    window.addEventListener('popstate', () => (isReturning = false), {
-      once: true,
-    });
+  goBackOnce(APP_PATHS.MAP);
 };

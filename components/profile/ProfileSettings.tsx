@@ -1,9 +1,9 @@
 'use client';
 
 import { useId } from 'react';
-import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { APP_PATHS, EXTERNAL_PATHS } from '@/lib/paths';
+import PrivacyLink from '@/components/profile/PrivacyLink';
+import { EXTERNAL_PATHS } from '@/lib/paths';
 import { useUIStore } from '@/stores';
 
 const THEMES = [
@@ -78,9 +78,7 @@ export default function ProfileSettings() {
           </li>
         ))}
         <li>
-          <Link href={APP_PATHS.PRIVACY} className={ROW_CLASS}>
-            개인정보 처리방침
-          </Link>
+          <PrivacyLink className={ROW_CLASS} />
         </li>
       </ul>
     </>

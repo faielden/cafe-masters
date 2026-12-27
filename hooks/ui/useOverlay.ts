@@ -1,5 +1,5 @@
 import { useSearchParams } from 'next/navigation';
-import { goBack, pushPath, replacePath } from '@/utils/shared/navigation';
+import { goBackOnce, pushPath, replacePath } from '@/utils/shared/navigation';
 
 const OVERLAYS = [
   'search',
@@ -52,23 +52,12 @@ export const openOverlay = (name: TOverlay, target?: string): void => {
   else pushPath(toPath(url));
 };
 
-/** 뒤로 가는 중인지. 뒤로 가기는 비동기라 그동안 주소에 overlay가 남아 있습니다 */
-let isClosing = false;
-
 /**
  * 닫기와 뒤로 가기가 같은 동작입니다. 주소를 바로 열어 앞 화면이 없으면 쿼리만 뺍니다
  * @description 이미 닫혔거나 닫는 중이면 아무것도 하지 않습니다. 연달아 불러도 창 뒤의 화면까지 넘어가지 않습니다.
  */
 export const closeOverlay = (): void => {
-  if (isClosing || !hasOverlay()) return;
-
-  goBack(toPath(getPathWithoutOverlay()));
-
-  isClosing = hasOverlay();
-  if (isClosing)
-    window.addEventListener('popstate', () => (isClosing = false), {
-      once: true,
-    });
+  if (hasOverlay()) goBackOnce(toPath(getPathWithoutOverlay()));
 };
 
 /**
