@@ -8,6 +8,7 @@ import { signInFormSchema, SignInFormData } from '@/schema/auth';
 import SocialSignInButtons from '@/components/signin/SocialSignInButtons';
 import InputField from '@/components/shared/InputField';
 import Button from '@/components/shared/Button';
+import { APP_PATHS } from '@/lib/paths';
 
 export interface ISignInForm {
   onResetPasswordAction: () => void;
@@ -88,7 +89,7 @@ export default function SignInForm({ onResetPasswordAction }: ISignInForm) {
       <p className="mt-4 flex items-center justify-center text-base text-ink-muted">
         처음이신가요?
         <Link
-          href="/signup"
+          href={APP_PATHS.SIGNUP}
           className="flex h-11 items-center px-2 font-bold text-ink"
         >
           회원가입

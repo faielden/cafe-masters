@@ -9,6 +9,7 @@ import { otpFormSchema, OtpFormData } from '@/schema/auth';
 import AuthShell from '@/components/shared/AuthShell';
 import InputField from '@/components/shared/InputField';
 import Button from '@/components/shared/Button';
+import { APP_PATHS } from '@/lib/paths';
 
 export default function SignUpVerifyClient() {
   const router = useRouter();
@@ -31,7 +32,7 @@ export default function SignUpVerifyClient() {
   useEffect(() => {
     const email = sessionStorage.getItem('signup_email');
     if (!email) {
-      router.replace('/signup');
+      router.replace(APP_PATHS.SIGNUP);
       return;
     }
 
@@ -80,7 +81,7 @@ export default function SignUpVerifyClient() {
           isPending={verifyOtpPending}
         />
       </form>
-      <Button href="/signup" variant="ghost" text="처음으로 돌아가기" />
+      <Button href={APP_PATHS.SIGNUP} variant="ghost" text="처음으로 돌아가기" />
     </AuthShell>
   );
 }

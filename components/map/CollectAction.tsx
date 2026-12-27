@@ -11,6 +11,7 @@ import { useAuthStatus } from '@/hooks/ui/useAuthStatus';
 import { useToday } from '@/hooks/ui/useToday';
 import { isDrawnToday } from '@/utils/shared/card';
 import { COLLECT_RADIUS_M } from '@/utils/shared/geo';
+import { APP_PATHS } from '@/lib/paths';
 
 /** 패널의 수집 버튼. 200m 안이면 바로 뽑고, 멀거나 위치를 모르면 미개봉 팩으로 담습니다 */
 export default function CollectAction({
@@ -24,7 +25,7 @@ export default function CollectAction({
   const { busyKey, busyLabel, collectCafe, saveSealedPack } = usePackOpening();
 
   if (authStatus === 'signedOut')
-    return <Button href="/signin" text="로그인하고 수집하기" />;
+    return <Button href={APP_PATHS.SIGNIN} text="로그인하고 수집하기" />;
 
   const isNearby = distance !== null && distance <= COLLECT_RADIUS_M;
   const isDone = isNearby && cards.some(card => isDrawnToday(card, today));

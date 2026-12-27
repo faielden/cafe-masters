@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import { getAuthErrorMessage } from '@/utils/shared/authError';
 import { toast } from 'react-toastify';
+import { APP_PATHS } from '@/lib/paths';
 
 export function useSignIn() {
   const supabase = createBrowserSupabaseClient();
@@ -19,7 +20,7 @@ export function useSignIn() {
 
     onSuccess: async () => {
       await supabase.auth.refreshSession();
-      router.replace('/main');
+      router.replace(APP_PATHS.COLLECT);
     },
 
     onError: error => {

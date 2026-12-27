@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createMiddlewareSupabaseClient } from '@/utils/supabase/middleware';
+import { APP_PATHS } from '@/lib/paths';
 
 const AUTH_ROUTES = {
     RECOVERY_ROUTES: ['/reset-password', '/reset-password/complete'],
-    REQUIRE_AUTH: ['/collection/detail'],
+    REQUIRE_AUTH: [`${APP_PATHS.COLLECTION}/detail`],
     BLOCK_IF_AUTH: ['/signin', '/signup', '/signup/confirm', '/reset-password', '/reset-password/complete'],
-    REQUIRE_PROFILE: ['/main', '/collection', '/map', '/profile'],
+    REQUIRE_PROFILE: [APP_PATHS.COLLECT, APP_PATHS.COLLECTION, APP_PATHS.MAP, APP_PATHS.PROFILE],
 };
 
 export async function proxy(request: NextRequest) {
@@ -61,7 +62,7 @@ export async function proxy(request: NextRequest) {
             .maybeSingle();
 
         /* 조회하지 못한 것은 닉네임이 없는 것이 아닙니다. 이미 이름표가 있는 사용자를 돌려보내지 않습니다 */
-        if (!error && !userData?.nickname) return NextResponse.redirect(new URL('/onboarding/profile-setup', request.url));
+        if (!error && !userData?.nickname) return NextResponse.redirect(new URL(APP_PATHS.PROFILE_SETUP, request.url));
     }
 
     return response;
