@@ -9,6 +9,7 @@ import { useFinishResetPassword } from '@/hooks/supabase/authentication';
 import AuthShell from '@/components/shared/AuthShell';
 import Button from '@/components/shared/Button';
 import InputField from '@/components/shared/InputField';
+import { APP_PATHS } from '@/lib/paths';
 
 export default function ResetPasswordForm() {
   const supabase = createBrowserSupabaseClient();
@@ -31,12 +32,12 @@ export default function ResetPasswordForm() {
   const onFormSubmit = ({ newPassword }: ResetPasswordFormData) =>
     finishResetPassword(newPassword, {
       /* 바꾼 후에는 로그아웃되어 이 화면으로 돌아와도 다시 바꿀 수 없습니다 */
-      onSuccess: () => router.replace('/reset-password/complete'),
+      onSuccess: () => router.replace(APP_PATHS.RESET_PASSWORD_COMPLETE),
     });
 
   const handleCancel = async () => {
     await supabase.auth.signOut();
-    router.push('/signin');
+    router.push(APP_PATHS.SIGNIN);
   };
 
   return (

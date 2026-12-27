@@ -20,6 +20,14 @@ const APP_PATHS = {
     MAP_DETAIL: (placeId: string | number, name: string) => `/map/detail/${placeId}?name=${encodeURIComponent(name)}`,
     PROFILE: '/profile',
     PRIVACY: '/privacy',
+    SIGNIN: '/signin',
+    SIGNUP: '/signup',
+    SIGNUP_VERIFY: '/signup/verify',
+    /** 가입 메일의 링크가 여는 주소 */
+    SIGNUP_CONFIRM: '/signup/confirm',
+    RESET_PASSWORD: '/reset-password',
+    RESET_PASSWORD_COMPLETE: '/reset-password/complete',
+    PROFILE_SETUP: '/onboarding/profile-setup',
 } as const;
 
 const EXTERNAL_PATHS = {

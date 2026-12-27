@@ -412,8 +412,8 @@ function SignedOutCollection() {
             <br />
             여기에 꽂힙니다
           </p>
-          <Button href="/signin" text="로그인" />
-          <Button href="/signup" variant="line" text="회원가입" />
+          <Button href={APP_PATHS.SIGNIN} text="로그인" />
+          <Button href={APP_PATHS.SIGNUP} variant="line" text="회원가입" />
         </div>
       </div>
     </>

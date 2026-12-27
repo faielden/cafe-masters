@@ -92,7 +92,7 @@ function MissingCafe() {
           : '카카오맵에서 없어졌거나 이름이 바뀐 카페입니다.'
       }
     >
-      {isSignedOut && <Button href="/signin" text="로그인" />}
+      {isSignedOut && <Button href={APP_PATHS.SIGNIN} text="로그인" />}
       <Button variant="line" text="지도 보기" onClick={returnToMap} />
     </StateMessage>
   );

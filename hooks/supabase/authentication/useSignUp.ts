@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createBrowserSupabaseClient } from '@/utils/supabase/client';
 import { getAuthErrorMessage } from '@/utils/shared/authError';
 import { toast } from 'react-toastify';
+import { APP_PATHS } from '@/lib/paths';
 
 /**
  * 이메일 회원가입 훅
@@ -20,7 +21,7 @@ export function useSignUp() {
         email,
         password,
         options: {
-          emailRedirectTo: `${process.env.NEXT_PUBLIC_BASE_URL}/signup/confirm`,
+          emailRedirectTo: `${process.env.NEXT_PUBLIC_BASE_URL}${APP_PATHS.SIGNUP_CONFIRM}`,
         },
       });
 
@@ -29,7 +30,7 @@ export function useSignUp() {
 
     onSuccess: (_, { email }) => {
       sessionStorage.setItem('signup_email', email);
-      router.push('/signup/verify');
+      router.push(APP_PATHS.SIGNUP_VERIFY);
     },
 
     onError: error => {

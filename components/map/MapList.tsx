@@ -13,6 +13,7 @@ import { useCurrentLocation } from '@/hooks/ui/useCurrentLocation';
 import { usePathMatcher } from '@/hooks/ui/usePathMatcher';
 import { useFilterStore, type TMapLayer } from '@/stores/filter';
 import { toPin } from '@/utils/kakao-map/pin';
+import { APP_PATHS } from '@/lib/paths';
 
 /** 필터를 하나만 켰을 때의 0건 안내 */
 const EMPTY_MESSAGES: Record<TMapLayer, [title: string, description: string]> =
@@ -53,7 +54,7 @@ function EmptyList() {
         title="로그인하면 볼 수 있습니다"
         description="모은 카페와 북마크는 로그인한 후 지도에 보입니다."
       >
-        <Button href="/signin" text="로그인" />
+        <Button href={APP_PATHS.SIGNIN} text="로그인" />
       </StateMessage>
     );
 
@@ -123,7 +124,7 @@ export default function MapList() {
         <p className="flex items-center justify-between text-[15px] text-ink-muted">
           로그인하면 모은 카페와 북마크도 보입니다
           <Link
-            href="/signin"
+            href={APP_PATHS.SIGNIN}
             className="flex h-11 items-center pl-3 font-semibold text-ink underline"
           >
             로그인

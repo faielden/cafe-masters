@@ -315,7 +315,7 @@ function CollectAction({ cafe }: { cafe: TNearbyCafe }) {
   const { isFetching } = useCollectionCafes();
 
   if (authStatus === 'signedOut')
-    return <Button href="/signin" text="로그인하고 수집하기" />;
+    return <Button href={APP_PATHS.SIGNIN} text="로그인하고 수집하기" />;
   const isChecking = authStatus === 'checking' || isFetching;
   return <CollectButton target={isChecking ? null : cafe} />;
 }

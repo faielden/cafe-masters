@@ -24,7 +24,9 @@ select
   case
     when t.pros is null and t.cons is null then c.comment
     else concat_ws(E'\n', t.comment, '좋은 점: ' || t.pros, '아쉬운 점: ' || t.cons)
-  end as merged_comment
+  end as merged_comment,
+  -- 30일이 지났는지 볼 때 씁니다(20261227020000_ui_backup_drop.sql)
+  now() as backed_up_at
 from public.collection c
 -- 앞뒤 공백을 뺀 글. 공백만 있으면 글이 없는 것으로 봅니다
 cross join lateral (

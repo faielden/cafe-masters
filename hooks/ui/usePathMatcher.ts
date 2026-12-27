@@ -1,8 +1,13 @@
 import { useMemo } from 'react';
 import { usePathname } from 'next/navigation';
+import { APP_PATHS } from '@/lib/paths';
 
-const COLLECTION_PATTERN = /^\/collection(?:\/detail\/([^/]+)(\/record)?)?$/;
-const MAP_PATTERN = /^\/map(?:\/(search)|\/detail\/([^/]+))?$/;
+const COLLECTION_PATTERN = new RegExp(
+  `^${APP_PATHS.COLLECTION}(?:/detail/([^/]+)(/record)?)?$`,
+);
+const MAP_PATTERN = new RegExp(
+  `^${APP_PATHS.MAP}(?:/(search)|/detail/([^/]+))?$`,
+);
 
 export interface IPathMatcher {
   /** 셸을 그리는 주소 */
@@ -28,8 +33,8 @@ export function usePathMatcher(): IPathMatcher {
   return useMemo(() => {
     const collection = pathname.match(COLLECTION_PATTERN);
     const map = pathname.match(MAP_PATTERN);
-    const isCollect = pathname === '/main';
-    const isProfile = pathname === '/profile';
+    const isCollect = pathname === APP_PATHS.COLLECT;
+    const isProfile = pathname === APP_PATHS.PROFILE;
 
     return {
       isApp: isCollect || !!collection || !!map || isProfile,

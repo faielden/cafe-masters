@@ -55,7 +55,7 @@ export default function OnBoardingClient() {
   const onFormSubmit = (profile: ProfileSetupData) => {
     if (authStatus === 'signedOut') {
       toast.error(TOAST_ERROR.SIGNIN_REQUIRED);
-      return router.replace('/signin');
+      return router.replace(APP_PATHS.SIGNIN);
     }
 
     updateUserProfile(profile, {

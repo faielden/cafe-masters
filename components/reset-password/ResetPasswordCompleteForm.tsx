@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { createBrowserSupabaseClient } from '@/utils/supabase/client';
 import AuthShell from '@/components/shared/AuthShell';
 import Button from '@/components/shared/Button';
+import { APP_PATHS } from '@/lib/paths';
 
 export default function ResetPasswordCompleteForm() {
   const supabase = createBrowserSupabaseClient();
@@ -11,7 +12,7 @@ export default function ResetPasswordCompleteForm() {
 
   const handleGoToSignIn = async () => {
     await supabase.auth.signOut();
-    router.push('/signin');
+    router.push(APP_PATHS.SIGNIN);
   };
 
   return (

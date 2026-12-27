@@ -89,7 +89,7 @@ export default function SignUpForm() {
       <p className="flex items-center justify-center text-base text-ink-muted">
         이미 계정이 있나요?
         <Link
-          href="/signin"
+          href={APP_PATHS.SIGNIN}
           className="flex h-11 items-center px-2 font-bold text-ink"
         >
           로그인

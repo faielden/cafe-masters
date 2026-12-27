@@ -131,8 +131,6 @@ export default function RootLayout({
         <link rel="apple-touch-icon" sizes="167x167" href="/image/icons/app_icon_192.png" />
 
         {/* Favicons */}
-        <link rel="icon" type="image/png" sizes="32x32" href="/image/icons/app_icon_192.png" />
-        <link rel="icon" type="image/png" sizes="16x16" href="/image/icons/app_icon_192.png" />
         <link rel="shortcut icon" href="/favicon.ico" />
 
         {/* 카카오맵 */}

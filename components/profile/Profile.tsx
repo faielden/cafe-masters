@@ -22,8 +22,8 @@ function GuestNameTag() {
         </p>
       </Pocket>
       <div className="flex flex-col gap-2.5 pt-[18px]">
-        <Button href="/signin" text="로그인" />
-        <Button href="/signup" variant="line" text="회원가입" />
+        <Button href={APP_PATHS.SIGNIN} text="로그인" />
+        <Button href={APP_PATHS.SIGNUP} variant="line" text="회원가입" />
       </div>
     </>
   );
