@@ -63,6 +63,7 @@ export default function SignUpVerifyClient() {
 
         <div className="auth-form-layout">
           <form
+            method="post"
             className="flex w-80 max-w-(--breakpoint-lg) flex-col gap-4 sm:w-96"
             onSubmit={onOtpSubmit}
           >

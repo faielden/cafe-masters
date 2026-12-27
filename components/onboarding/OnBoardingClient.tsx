@@ -61,6 +61,7 @@ export default function OnBoardingClient() {
       <Logo />
       <div className="auth-form-card w-full max-w-screen-sm">
         <form
+          method="post"
           className="mx-auto flex w-full max-w-sm flex-col gap-4 sm:max-w-md"
           onSubmit={profileForm.handleSubmit(onSubmit)}
         >

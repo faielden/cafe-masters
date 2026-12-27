@@ -57,6 +57,7 @@ export default function SignUpEmailForm() {
   return (
     <div className="auth-form-card">
       <form
+        method="post"
         className="flex w-80 max-w-(--breakpoint-lg) flex-col gap-4 sm:w-96"
         onSubmit={signUpForm.handleSubmit(onSignUpSubmit)}
       >

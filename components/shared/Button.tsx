@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useIsHydrated } from '@/hooks/ui/useIsHydrated';
 
 type ButtonVariant = 'default' | 'cancel' | 'disabled' | 'auth';
 
@@ -34,6 +35,8 @@ export default function Button({
   children,
   dataTestId,
 }: IButton) {
+  const isHydrated = useIsHydrated();
+
   const getVariantClasses = (variant: ButtonVariant): string => {
     const hasCustomHover = customClassName.includes('hover:');
     const hasCustomBg = customClassName.includes('bg-');
@@ -56,15 +59,21 @@ export default function Button({
 
   const finalClassName = `${getVariantClasses(variant)} ${customClassName}`;
   const isClickDisabled = disabled || variant === 'disabled';
+  /* 화면이 준비되기 전에는 제출하지 않습니다. 곧 풀리므로 모양은 그대로 둡니다 */
+  const isWaiting = type === 'submit' && !isHydrated && !isClickDisabled;
 
   return (
     <button
       type={type}
       aria-label={ariaLabel}
       data-testid={dataTestId}
-      disabled={isClickDisabled}
+      disabled={isClickDisabled || isWaiting}
       onClick={onClick}
-      className={finalClassName}
+      className={
+        isWaiting
+          ? finalClassName.replace(/disabled:\S+/g, '')
+          : finalClassName
+      }
     >
       {text || children}
     </button>
