@@ -30,7 +30,7 @@ Component → useMutation 커스텀 훅 → Server Action → Supabase
 - 레이아웃 prefetch의 `queryFn`과 훅의 `queryFn`은 같은 query key에 같은 모양의 값을 넣어야 합니다.
 - 레이아웃은 prefetch를 기다렸다가 넘깁니다. `Suspense`로 스트리밍하면 셸의 훅이 먼저 마운트되어 같은 조회를 한 번 더 보냅니다.
 - 커스텀 훅은 `hooks/supabase/<domain>/`, Server Action은 `actions/supabase/<domain>/`에 둡니다.
-- 훅 이름은 기존 패턴을 따릅니다. (조회 `useBookmarkCafes`·`useBookmarkCounts`, 변경 `useCreateBookmarkCafe`)
+- 훅 이름은 기존 패턴을 따릅니다. (조회 `useBookmarkCafes`·`useCollectionCafes`, 변경 `useCreateBookmarkCafe`)
 - mutation 성공 시 `invalidateQueries`로 관련 query key를 무효화합니다.
 - 모든 테이블은 RLS가 켜져 있고 `auth.users(id)`를 참조합니다. 스키마 타입은 `types_db.ts`가 기준입니다.
 
@@ -82,6 +82,6 @@ React Query key도 타입 단언을 사용하여 중앙에서 관리합니다.
 ```typescript
 export const collectionCafeQuery = {
   all: (user_id: string) => ['collectionCafe', user_id],
-  counts: (user_id: string) => ['collectionCafeCounts', user_id],
+  update: () => ['updateCollectionCafe'],
 } as const;
 ```

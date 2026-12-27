@@ -4,8 +4,8 @@ import React, { useRef } from 'react';
 import { useUIStore } from '@/stores';
 import { Star, Coffee, Shield, Crown, Gem, Eye } from 'lucide-react';
 import { m } from 'motion/react';
-import EdgeSquare from '@/components/shared/sidebar/EdgeSquare';
-import '@/app/card-styles.css';
+import EdgeSquare from '@/components/landing/EdgeSquare';
+import '@/app/landing-card-styles.css';
 
 interface ISampleCafe {
   name: string;

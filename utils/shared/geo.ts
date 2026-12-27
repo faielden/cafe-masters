@@ -53,3 +53,13 @@ export const isWithinRadius = (
   to: ICoordinates,
   radiusM: number = COLLECT_RADIUS_M,
 ): boolean => getDistanceInMeters(from, to) <= radiusM;
+
+/** 화면에 적는 거리. 18m, 3.2km, 11km */
+export const formatDistance = (meters: number): string => {
+  const rounded = Math.round(meters);
+  if (rounded < 1000) return `${rounded}m`;
+
+  const km = rounded / 1000;
+  /* 9.95부터는 반올림하면 10이라 소수를 적지 않습니다 */
+  return `${km < 9.95 ? Number(km.toFixed(1)) : Math.round(km)}km`;
+};

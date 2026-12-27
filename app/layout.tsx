@@ -1,11 +1,10 @@
 import { Metadata } from 'next';
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import './globals.css';
 import React from 'react';
 import localFont from 'next/font/local';
 import AuthProvider from '@/providers/AuthProvider';
 import Providers from '@/providers/Providers';
-import PersistentBackgroundCards from '@/components/shared/PersistentBackgroundCards';
+import RouteSpeedInsights from '@/components/shared/RouteSpeedInsights';
 
 const pretendard = localFont({
   src: '../public/fonts/PretendardVariable.woff2',
@@ -23,6 +22,18 @@ const dunggeunmo = localFont({
   variable: '--font-dunggeunmo',
   fallback: ['monospace'],
 });
+
+/* 첫 그림을 그리기 전에 저장된 테마를 적용합니다. 값의 주인은 useUIStore이고, 이후의 변경은 Providers가 반영합니다.
+   저장된 값이 없거나 깨졌으면 라이트입니다 */
+const THEME_SCRIPT = `
+  (function () {
+    var theme = 'light';
+    try {
+      if (JSON.parse(localStorage.getItem('UIStore')).state.isDarkTheme === true) theme = 'dark';
+    } catch (e) {}
+    document.documentElement.dataset.theme = theme;
+  })();
+`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://www.cafe-masters.com'),
@@ -97,8 +108,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko">
+    <html lang="ko" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <meta
           name="google-site-verification"
           content="uLLg7r0DwRzwQB1croiSmhHf5Krf4FaxC2Z2t0BX4JM"
@@ -110,8 +122,8 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="CAFE MASTERS" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="msapplication-config" content="/browserconfig.xml" />
-        <meta name="msapplication-TileColor" content="#da483b" />
-        <meta name="theme-color" content="#da483b" />
+        <meta name="msapplication-TileColor" content="#1c2233" />
+        <meta name="theme-color" content="#1c2233" />
 
         <link rel="apple-touch-icon" href="/image/icons/app_icon_192.png" />
         <link rel="apple-touch-icon" sizes="152x152" href="/image/icons/app_icon_192.png" />
@@ -132,10 +144,9 @@ export default function RootLayout({
       <body
         className={`${pretendard.variable} ${dunggeunmo.variable} font-pretendard`}
       >
-        <PersistentBackgroundCards />
         <AuthProvider>
           <Providers>{children}</Providers>
-          <SpeedInsights />
+          <RouteSpeedInsights />
         </AuthProvider>
       </body>
     </html>

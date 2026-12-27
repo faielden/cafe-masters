@@ -6,4 +6,3 @@ export { updateCollectionCafe } from '@/actions/supabase/collection/update';
 
 export type CollectionRow = Database['public']['Tables']['collection']['Row'];
 export type CollectionRowInsert = Database['public']['Tables']['collection']['Insert'];
-export type CollectionRowUpdate = Database['public']['Tables']['collection']['Update'];

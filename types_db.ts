@@ -49,7 +49,7 @@ export type Database = {
           address: string
           categories: string | null
           comment: string
-          cons: string
+          cons: string | null
           coordX: number
           coordY: number
           created_at: string
@@ -61,7 +61,7 @@ export type Database = {
           name: string
           place_id: string
           place_provider: string
-          pros: string
+          pros: string | null
           ratings: number
           updated_at: string | null
           user_id: string
@@ -70,7 +70,7 @@ export type Database = {
           address: string
           categories?: string | null
           comment: string
-          cons: string
+          cons?: string | null
           coordX: number
           coordY: number
           created_at?: string
@@ -82,7 +82,7 @@ export type Database = {
           name?: string
           place_id: string
           place_provider: string
-          pros: string
+          pros?: string | null
           ratings: number
           updated_at?: string | null
           user_id?: string
@@ -91,7 +91,7 @@ export type Database = {
           address?: string
           categories?: string | null
           comment?: string
-          cons?: string
+          cons?: string | null
           coordX?: number
           coordY?: number
           created_at?: string
@@ -103,7 +103,7 @@ export type Database = {
           name?: string
           place_id?: string
           place_provider?: string
-          pros?: string
+          pros?: string | null
           ratings?: number
           updated_at?: string | null
           user_id?: string
@@ -143,6 +143,7 @@ export type Database = {
       user: {
         Row: {
           admin: boolean
+          avatar: string
           created_at: string
           gender: string | null
           nickname: string | null
@@ -150,6 +151,7 @@ export type Database = {
         }
         Insert: {
           admin: boolean
+          avatar?: string
           created_at?: string
           gender?: string | null
           nickname?: string | null
@@ -157,6 +159,7 @@ export type Database = {
         }
         Update: {
           admin?: boolean
+          avatar?: string
           created_at?: string
           gender?: string | null
           nickname?: string | null

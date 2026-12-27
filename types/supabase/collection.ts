@@ -19,8 +19,6 @@ export interface ISupabaseCollectionCafe {
     drawn_at?: string | null;
     address: string;
     comment: string;
-    pros: string;
-    cons: string;
     eaten_menus: string;
     categories: string[];
     created_at: string;

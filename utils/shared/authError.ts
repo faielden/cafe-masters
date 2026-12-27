@@ -41,19 +41,22 @@ export function getAuthErrorMessage(error: IAuthError | Error | string | unknown
 
   switch (errorCode) {
     case 'invalid_credentials':
-      return '이메일 또는 비밀번호가 올바르지 않습니다. 다시 확인해주세요.';
+      return '이메일 또는 비밀번호가 올바르지 않습니다. 다시 확인해 주세요.';
 
     case 'email_not_confirmed':
-      return '이메일 인증이 완료되지 않았습니다. 인증 메일을 확인해주세요.';
+      return '이메일 인증이 완료되지 않았습니다. 인증 메일을 확인해 주세요.';
 
     case 'signup_disabled':
       return '현재 회원가입이 비활성화되어 있습니다.';
 
     case 'weak_password':
-      return '비밀번호가 너무 약합니다. 더 강한 비밀번호를 설정해주세요.';
+      return '비밀번호가 너무 약합니다. 더 강한 비밀번호를 설정해 주세요.';
+
+    case 'same_password':
+      return '지금 쓰는 비밀번호와 다르게 정해 주세요.';
 
     case 'user_already_exists':
-      return '이미 가입된 이메일입니다. 로그인을 시도해주세요.';
+      return '이미 가입된 이메일입니다. 로그인을 시도해 주세요.';
 
     case 'otp_expired':
       return '인증 코드가 올바르지 않습니다.';
@@ -61,38 +64,38 @@ export function getAuthErrorMessage(error: IAuthError | Error | string | unknown
     case 'over_email_send_rate_limit':
       const seconds = extractSecondsFromMessage(errorMessage);
       return seconds
-        ? `이메일 발송 제한입니다. 잠시 후 다시 시도해주세요. (${seconds}초 후)`
-        : '이메일 발송 제한입니다. 잠시 후 다시 시도해주세요. (약 60초 후)';
+        ? `이메일 발송 제한입니다. 잠시 후 다시 시도해 주세요. (${seconds}초 후)`
+        : '이메일 발송 제한입니다. 잠시 후 다시 시도해 주세요. (약 60초 후)';
 
     case 'email_address_invalid':
-      return '올바르지 않은 이메일 형식입니다. 다시 확인해주세요.';
+      return '올바르지 않은 이메일 형식입니다. 다시 확인해 주세요.';
 
     case 'user_not_found':
-      return '존재하지 않는 이메일입니다. 확인해주세요.';
+      return '존재하지 않는 이메일입니다. 확인해 주세요.';
 
     case 'session_expired':
-      return '세션이 만료되었습니다. 다시 로그인해주세요.';
+      return '세션이 만료되었습니다. 다시 로그인해 주세요.';
 
     case 'captcha_failed':
-      return 'CAPTCHA 인증에 실패했습니다. 다시 시도해주세요.';
+      return 'CAPTCHA 인증에 실패했습니다. 다시 시도해 주세요.';
 
     default:
       const message = errorMessage.toLowerCase();
 
-      if (message.includes('invalid login credentials')) return '이메일 또는 비밀번호가 올바르지 않습니다. 다시 확인해주세요.';
-      if (message.includes('email not confirmed')) return '이메일 인증이 완료되지 않았습니다. 인증 메일을 확인해주세요.';
-      if (message.includes('invalid email')) return '올바르지 않은 이메일 형식입니다. 다시 확인해주세요.';
-      if (message.includes('password')) return '비밀번호가 올바르지 않습니다. 확인해주세요.';
-      if (message.includes('user not found')) return '존재하지 않는 이메일입니다. 확인해주세요.';
-      if (message.includes('network')) return '네트워크 연결에 문제가 있습니다. 다시 시도해주세요.';
-      if (message.includes('too many requests')) return '너무 많은 요청이 있었습니다. 잠시 후 다시 시도해주세요.';
+      if (message.includes('invalid login credentials')) return '이메일 또는 비밀번호가 올바르지 않습니다. 다시 확인해 주세요.';
+      if (message.includes('email not confirmed')) return '이메일 인증이 완료되지 않았습니다. 인증 메일을 확인해 주세요.';
+      if (message.includes('invalid email')) return '올바르지 않은 이메일 형식입니다. 다시 확인해 주세요.';
+      if (message.includes('password')) return '비밀번호가 올바르지 않습니다. 확인해 주세요.';
+      if (message.includes('user not found')) return '존재하지 않는 이메일입니다. 확인해 주세요.';
+      if (message.includes('network')) return '네트워크 연결에 문제가 있습니다. 다시 시도해 주세요.';
+      if (message.includes('too many requests')) return '너무 많은 요청이 있었습니다. 잠시 후 다시 시도해 주세요.';
       if (message.includes('rate limit') || message.includes('email rate limit exceeded')) {
         const seconds = extractSecondsFromMessage(errorMessage);
         return seconds
-          ? `이메일 발송 횟수를 초과했습니다. 잠시 후 다시 시도해주세요. (${seconds}초 후)`
-          : '이메일 발송 횟수를 초과했습니다. 잠시 후 다시 시도해주세요. (약 60초 후)';
+          ? `이메일 발송 횟수를 초과했습니다. 잠시 후 다시 시도해 주세요. (${seconds}초 후)`
+          : '이메일 발송 횟수를 초과했습니다. 잠시 후 다시 시도해 주세요. (약 60초 후)';
       }
 
-      return '요청 처리 중 에러가 발생했습니다. 다시 시도해주세요.';
+      return '요청 처리 중 에러가 발생했습니다. 다시 시도해 주세요.';
   }
 }

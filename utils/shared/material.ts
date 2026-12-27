@@ -112,9 +112,9 @@ export const getMaterialClass = (material: string | null): string =>
   material ? `card-base-${material}` : '';
 
 /**
- * 별점에 대응하는 홀로그램 클래스를 반환합니다
- * @description 별점이 없으면 빈 문자열을 반환하며, 그 상태가 무광입니다.
+ * 별점에 대응하는 광택 클래스를 반환합니다
+ * @description 별점이 없으면 빈 문자열이고, 그 상태가 무광입니다.
  * @param ratings 유저가 매긴 별점
  */
-export const getHoloClass = (ratings: number | null): string =>
-  ratings && ratings >= 1 && ratings <= 5 ? `card-holo-${ratings}` : '';
+export const getGlossClass = (ratings?: number | null): string =>
+  ratings && ratings >= 1 && ratings <= 5 ? `card-gloss-${ratings}` : '';

@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidateTag } from 'next/cache';
 import { createServerSupabaseClient } from "@/utils/supabase/server";
 import { CollectionRowInsert } from "@/actions/supabase/collection";
 import { ICoordinates, isWithinRadius } from '@/utils/shared/geo';
@@ -110,8 +109,6 @@ export async function createCollectionCafe(
 
     if (isDailyDrawLimitError(error)) return null;
     if (error) throw new Error(`카페 수집에 실패했습니다: ${error.message}`);
-
-    revalidateTag('collection-counts', 'max');
 
     return { id: data.id, material, isNew: true };
 }

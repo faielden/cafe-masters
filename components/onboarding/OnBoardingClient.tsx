@@ -1,144 +1,134 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { updateUserProfile } from '@/actions/supabase/user';
-import { useUserStore } from '@/stores';
-import { ProfileSetupData, profileSetupSchema } from '@/schema/setup';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'react-toastify';
-import InputField from '@/components/shared/InputField';
+import { useSignOut } from '@/hooks/supabase/authentication';
+import { useUpdateUserProfile } from '@/hooks/supabase/user';
+import { useAuthStatus } from '@/hooks/ui/useAuthStatus';
+import { APP_PATHS } from '@/lib/paths';
+import { ProfileSetupData, profileSetupSchema } from '@/schema/setup';
+import { DEFAULT_AVATAR } from '@/utils/constants/avatars';
+import { TOAST_ERROR, TOAST_SUCCESS } from '@/utils/constants/messages';
+import { getTier } from '@/utils/shared/tier';
+import AvatarPicker from '@/components/profile/AvatarPicker';
+import NameTag from '@/components/profile/NameTag';
+import AuthShell from '@/components/shared/AuthShell';
 import Button from '@/components/shared/Button';
-import Logo from '@/components/shared/Logo';
+import { FieldLabel } from '@/components/shared/Field';
+import InputField from '@/components/shared/InputField';
 
+const AVATAR_LABEL_ID = 'name-tag-avatar';
+
+/** 이름표 만들기. 닉네임이 없는 사용자가 로그인한 후 한 번 거칩니다 */
 export default function OnBoardingClient() {
   const router = useRouter();
-  const userId = useUserStore(state => state.userId);
-  const setUserNickname = useUserStore(state => state.setUserNickname);
-  const setUserGender = useUserStore(state => state.setUserGender);
+  const authStatus = useAuthStatus();
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const {
+    updateUserProfile,
+    isPending: isSaving,
+    isSaved,
+  } = useUpdateUserProfile();
+  const { signOut, isPending: isSigningOut } = useSignOut();
+  /* 저장한 후에도 화면이 바뀔 때까지 막습니다 */
+  const isPending = isSaving || isSaved;
 
-  const profileForm = useForm<ProfileSetupData>({
+  const {
+    control,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<ProfileSetupData>({
     resolver: zodResolver(profileSetupSchema),
     defaultValues: {
       nickname: '',
-      gender: undefined,
+      avatar: DEFAULT_AVATAR,
     },
   });
+  const [nickname, avatar] = useWatch({
+    control,
+    name: ['nickname', 'avatar'],
+  });
 
-  const onSubmit = async (data: ProfileSetupData) => {
-    if (!userId) {
-      toast.error('유저 정보를 찾을 수 없습니다.');
-      return;
+  const onFormSubmit = (profile: ProfileSetupData) => {
+    if (authStatus === 'signedOut') {
+      toast.error(TOAST_ERROR.SIGNIN_REQUIRED);
+      return router.replace('/signin');
     }
 
-    setIsSubmitting(true);
+    updateUserProfile(profile, {
+      onSuccess: ({ success, message }) => {
+        if (!success)
+          return setError('nickname', { message }, { shouldFocus: true });
 
-    try {
-      const { success, message } = await updateUserProfile({
-        user_id: userId,
-        nickname: data.nickname,
-        gender: data.gender,
-      });
-
-      if (success) {
-        setUserNickname(data.nickname);
-        setUserGender(data.gender);
-        toast.success('프로필이 설정되었습니다!');
-        router.push('/main');
-      } else toast.error(message);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : '프로필 설정 중 오류가 발생했습니다.');
-    } finally {
-      setIsSubmitting(false);
-    }
+        toast.success(TOAST_SUCCESS.CREATE_NAME_TAG);
+        /* 뒤로 가도 이 화면이 다시 나오지 않게 기록을 바꿉니다 */
+        router.replace(APP_PATHS.COLLECT);
+      },
+    });
   };
 
   return (
-    <div className="mx-auto flex min-h-screen flex-col items-center justify-center gap-2 p-2">
-      <Logo />
-      <div className="auth-form-card w-full max-w-screen-sm">
-        <form
-          className="mx-auto flex w-full max-w-sm flex-col gap-4 sm:max-w-md"
-          onSubmit={profileForm.handleSubmit(onSubmit)}
-        >
-          <div className="mb-4">
-            <h1 className="auth-form-title">프로필 설정</h1>
-            <p className="mt-2 text-sm text-gray-600">
-              서비스 이용을 위해 프로필 정보를 입력해주세요
-            </p>
-          </div>
-
-          <Controller
-            name="nickname"
-            control={profileForm.control}
-            render={({ field }) => (
-              <InputField
-                {...field}
-                id="nickname"
-                type="text"
-                label="닉네임"
-                placeholder="2-10자, 한글/영문/숫자"
-                disabled={isSubmitting}
-                isError={profileForm.formState.errors.nickname?.message}
-                data-testid="nickname-input"
-              />
-            )}
-          />
-
-          <div className="flex flex-col gap-2">
-            <label htmlFor="gender" className="text-sm font-semibold">
-              성별
-            </label>
-            <Controller
-              name="gender"
-              control={profileForm.control}
-              render={({ field }) => (
-                <div className="flex gap-4">
-                  <label className="flex cursor-pointer items-center gap-2">
-                    <input
-                      type="radio"
-                      value="male"
-                      checked={field.value === 'male'}
-                      onChange={() => field.onChange('male')}
-                      disabled={isSubmitting}
-                      className="h-4 w-4 cursor-pointer"
-                    />
-                    <span>남성</span>
-                  </label>
-                  <label className="flex cursor-pointer items-center gap-2">
-                    <input
-                      type="radio"
-                      value="female"
-                      checked={field.value === 'female'}
-                      onChange={() => field.onChange('female')}
-                      disabled={isSubmitting}
-                      className="h-4 w-4 cursor-pointer"
-                    />
-                    <span>여성</span>
-                  </label>
-                </div>
-              )}
+    <AuthShell title="이름표 만들기" hasClose={false}>
+      <NameTag
+        avatar={avatar}
+        nickname={nickname || '닉네임'}
+        tier={getTier(0)}
+      />
+      <form
+        method="post"
+        noValidate
+        className="mt-[18px] flex flex-col gap-4"
+        onSubmit={handleSubmit(onFormSubmit)}
+      >
+        <Controller
+          name="nickname"
+          control={control}
+          render={({ field }) => (
+            <InputField
+              {...field}
+              type="text"
+              label="닉네임"
+              placeholder="한글, 영문, 숫자 2~10자"
+              autoComplete="off"
+              disabled={isPending}
+              isError={errors.nickname?.message}
             />
-            {profileForm.formState.errors.gender && (
-              <p className="text-sm text-red-500">
-                {profileForm.formState.errors.gender.message}
-              </p>
-            )}
-          </div>
-
-          <Button
-            type="submit"
-            aria-label="프로필 설정 완료 버튼"
-            disabled={isSubmitting}
-            customClassName="bg-main mt-4"
-            text={isSubmitting ? '설정 중...' : '완료'}
-            data-testid="button-submit-profile-setup"
-          />
-        </form>
-      </div>
-    </div>
+          )}
+        />
+        <Controller
+          name="avatar"
+          control={control}
+          render={({ field }) => (
+            <div>
+              <FieldLabel id={AVATAR_LABEL_ID}>캐릭터</FieldLabel>
+              <AvatarPicker
+                value={field.value}
+                onChangeAction={field.onChange}
+                labelledBy={AVATAR_LABEL_ID}
+              />
+            </div>
+          )}
+        />
+        <Button
+          type="submit"
+          text="시작하기"
+          pendingText="저장하는 중…"
+          isPending={isPending}
+        />
+      </form>
+      {/* 다른 계정으로 잘못 로그인했을 때 나가는 길입니다 */}
+      {authStatus === 'signedIn' && (
+        <Button
+          variant="ghost"
+          text="로그아웃"
+          pendingText="로그아웃하는 중…"
+          isPending={isSigningOut}
+          onClick={() => signOut()}
+        />
+      )}
+    </AuthShell>
   );
 }

@@ -1,0 +1,49 @@
+/*
+* 라브라도라이트의 원본. 앱은 이 CSS를 쓰지 않고, 이것을 찍은 이미지를 씁니다(bake.mjs).
+* 번개를 color-dodge로 얹는데, Safari는 투명도가 섞인 color-dodge를 다르게 계산해
+* 섬광의 가장자리에 흰 점이 생기고 번개가 하얗게 날아갑니다.
+* 고친 후에는 bake.mjs를 다시 돌립니다.
+*/
+
+/* 위에서부터 이름 자리를 누르는 그늘, 폭과 각도가 다른 섬광 셋, 쪼개짐면의 결, 바탕입니다 */
+.card-base-labradorite {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(to bottom, rgba(13, 21, 30, .5), rgba(13, 21, 30, .34) 28%, transparent 46%),
+    linear-gradient(120deg, transparent 40%, rgba(94, 168, 255, .3) 47%, rgba(127, 212, 255, .75) 55%, rgba(94, 234, 212, .3) 60%, transparent 66%),
+    linear-gradient(107deg, transparent 69%, rgba(127, 212, 255, .42) 74%, rgba(129, 140, 248, .22) 78%, transparent 82%),
+    linear-gradient(133deg, transparent 22%, rgba(129, 160, 248, .34) 28%, transparent 33%),
+    repeating-linear-gradient(120deg,
+      rgba(190, 225, 255, .07) 0 1px,
+      transparent 1px 6px,
+      rgba(6, 12, 18, .12) 6px 7px,
+      transparent 7px 13px),
+    linear-gradient(to bottom right,
+      #6b7c8f,
+      #4a5b6d,
+      #354554,
+      #253744,
+      #18242d,
+      #0f171d);
+}
+
+/* 번개는 섬광이 지나는 자리에서만 드러납니다. 마스크의 두 번째와 세 번째가 섬광 모양이고,
+   첫 번째가 이름이 놓이는 위쪽을 지웁니다: 첫째 ∩ (둘째 ∪ 셋째) */
+.card-base-labradorite::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .62;
+  background-image: url("/image/card-style/texture_special.avif");
+  background-repeat: no-repeat;
+  background-position: 50% 50%;
+  background-size: 170%;
+  mix-blend-mode: color-dodge;
+  mask-image:
+    linear-gradient(to bottom, transparent 25%, #000 44%),
+    linear-gradient(120deg, transparent 38%, #000 48%, #000 61%, transparent 70%),
+    linear-gradient(107deg, transparent 69%, #000 74%, #000 78%, transparent 83%);
+  mask-composite: intersect, add;
+}

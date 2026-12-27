@@ -1,387 +1,174 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useCafeClick } from '@/hooks/ui/useCafeClick';
-import { usePathMatcher } from '@/hooks/ui/usePathMatcher';
-import { useCollectionCafes } from '@/hooks/supabase/collection';
-import { useBookmarkCafes } from '@/hooks/supabase/bookmark';
-import { useRecommendationCafes } from '@/hooks/supabase/recommendation/useRecommendationCafes';
+import CafePanel from '@/components/map/CafePanel';
+import CafePopup from '@/components/map/CafePopup';
+import CollectPins from '@/components/map/CollectPins';
+import LocateButton from '@/components/map/LocateButton';
+import { returnToMap } from '@/components/map/mapNavigation';
+import MapPins from '@/components/map/MapPins';
+import MyLocationDot from '@/components/map/MyLocationDot';
+import StateMessage from '@/components/shared/StateMessage';
 import {
-  useCurrentCafeStore,
-  useSearchedResultStore,
-  useFilterStore,
-  useUserStore,
-} from '@/stores';
-import { IKakaoSearchResult } from '@/types/kakao-map';
-import { EXTERNAL_PATHS, IMAGE_PATHS } from '@/lib/paths';
-import { toast } from 'react-toastify';
+  DEFAULT_LEVEL,
+  useMapCamera,
+  type TMapTab,
+} from '@/hooks/kakao-map/useMapCamera';
+import { useOpenedCafe } from '@/hooks/kakao-map/useMapPlaces';
+import { useNearbyCafes } from '@/hooks/kakao-map/useNearbyCafes';
+import { useCurrentLocation } from '@/hooks/ui/useCurrentLocation';
+import { useIsDesktop } from '@/hooks/ui/useIsDesktop';
+import { useOverlay } from '@/hooks/ui/useOverlay';
+import { usePathMatcher } from '@/hooks/ui/usePathMatcher';
+import { useCollectStore } from '@/stores/collect';
+import { CONSOLE_ERROR } from '@/utils/constants/messages';
+import { loadKakaoMaps } from '@/utils/kakao-map/loader';
+import { toLatLng, type IKakaoMap } from '@/utils/kakao-map/view';
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-declare global {
-  interface Window {
-    kakao: any;
-  }
-}
+/** 위치를 모를 때 처음 보이는 곳. 성수 */
+const DEFAULT_CENTER = { lat: 37.54715716085294, lng: 127.04663357436208 };
 
-interface IKakaoPagination {
-  current: number;
-  hasNextPage: boolean;
-  nextPage: () => void;
-}
+/**
+ * 카카오 지도
+ * @description 셸이 처음 보일 때 한 번 만들고 그 후에는 가리기만 합니다. 탭을 오가도 위치와 확대가 유지됩니다.
+ * 지도 탭에서는 모은 카페·북마크·추천을, 데스크톱의 수집 탭에서는 근처 카페를 보여 줍니다.
+ */
+export default function KaKaoMap() {
+  const containerRef = useRef<HTMLElement>(null);
+  const [map, setMap] = useState<IKakaoMap | null>(null);
+  const [isFailed, setIsFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
-export default function KakaoMap() {
-  const paths = usePathMatcher();
+  const isDesktop = useIsDesktop();
+  const { isCollect, isMap, isMapSearch, isMapDetail } = usePathMatcher();
+  const { overlay, closeOverlay } = useOverlay();
+  const { coords } = useCurrentLocation();
+  const { cafe } = useOpenedCafe();
 
-  const userId = useUserStore(state => state.userId);
-  const keyword = useFilterStore(state => state.keyword);
-  const searchResult = useSearchedResultStore(state => state.searchResult);
-  const setSearchResult = useSearchedResultStore(
-    state => state.setSearchResult,
+  /* 지도가 가려진 화면에서는 마지막으로 보던 탭의 핀과 자리를 그대로 둡니다 */
+  const visibleTab: TMapTab | null = isMap
+    ? 'map'
+    : isCollect && isDesktop
+      ? 'collect'
+      : null;
+  const [tab, setTab] = useState<TMapTab>(visibleTab ?? 'map');
+  if (visibleTab && visibleTab !== tab) setTab(visibleTab);
+
+  const { cafes: nearbyCafes } = useNearbyCafes(
+    tab === 'collect' ? coords : null,
   );
-  const currentCoordX = useCurrentCafeStore(state => state.currentCoordX);
-  const currentCoordY = useCurrentCafeStore(state => state.currentCoordY);
+  const selectedPlaceId = useCollectStore(state => state.selectedPlaceId);
+  const collectPlace =
+    nearbyCafes.find(({ placeId }) => placeId === selectedPlaceId) ?? null;
 
-  const { filteredCollectionCafes } = useCollectionCafes(userId);
-  const { filteredBookmarkCafes } = useBookmarkCafes(userId);
-  const { recommendationCafes, isPending: isRecommendedCafesLoading } =
-    useRecommendationCafes();
-
-  // 페이지별 카페 클릭 경로
-  const routePathForCurrentPage = paths.isSearch
-    ? 'search'
-    : paths.isCollection
-      ? 'collection'
-      : paths.isBookmark
-        ? 'bookmark'
-        : paths.isRecommendation
-          ? 'recommendation'
-          : 'search';
-
-  const handleCafeClick = useCafeClick({ routePath: routePathForCurrentPage });
-
-  const [mapLoaded, setMapLoaded] = useState<boolean>(false);
-
-  const mapRef = useRef<any | null>(null);
-  const openInfoWindowRef = useRef<any | null>(null);
-  const markersRef = useRef<any[]>([]);
-  const prevMarkerDataRef = useRef<any[] | null>(null);
-  const prevKeywordRef = useRef<string | null>(null);
+  const moveToLocation = useMapCamera({
+    map,
+    tab,
+    isVisible: !!visibleTab,
+    collectPlace,
+  });
 
   useEffect(() => {
-    const existingScript = document.querySelector(
-      `script[src*="dapi.kakao.com"]`,
-    );
+    const container = containerRef.current;
+    if (!container) return;
 
-    if (existingScript) {
-      if (window.kakao?.maps) {
-        window.kakao.maps.load(() => {
-          const container = document.getElementById('map');
-          const options = {
-            center: new window.kakao.maps.LatLng(
-              37.54715716085294,
-              127.04663357436208,
-            ),
-            level: 7,
-            draggable: true,
-          };
-          const zoomControl = new window.kakao.maps.ZoomControl();
+    let isCancelled = false;
+    let created: IKakaoMap | null = null;
 
-          mapRef.current = new window.kakao.maps.Map(container, options);
-          mapRef.current.addControl(
-            zoomControl,
-            window.kakao.maps.ControlPosition.RIGHT,
-          );
+    /* 창 크기나 두 칸 전환으로 지도의 크기가 바뀌면 보던 곳을 가운데에 두고 다시 맞춥니다 */
+    const observer = new ResizeObserver(() => {
+      if (!created) return;
+      const center = created.getCenter();
+      created.relayout();
+      created.setCenter(center);
+    });
 
-          setMapLoaded(true);
+    loadKakaoMaps()
+      .then(maps => {
+        if (isCancelled) return;
+
+        created = new maps.Map(container, {
+          center: toLatLng(DEFAULT_CENTER),
+          level: DEFAULT_LEVEL,
         });
-      }
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.src = EXTERNAL_PATHS.KAKAO_MAP;
-    script.async = true;
-    document.head.appendChild(script);
-
-    script.onload = () => {
-      window.kakao.maps.load(() => {
-        const container = document.getElementById('map');
-        const options = {
-          center: new window.kakao.maps.LatLng(
-            37.54715716085294,
-            127.04663357436208,
-          ),
-          level: 7,
-          draggable: true,
-        };
-        const zoomControl = new window.kakao.maps.ZoomControl();
-
-        mapRef.current = new window.kakao.maps.Map(container, options);
-        mapRef.current.addControl(
-          zoomControl,
-          window.kakao.maps.ControlPosition.RIGHT,
-        );
-
-        setMapLoaded(true);
+        observer.observe(container);
+        setMap(created);
+      })
+      .catch(error => {
+        console.error(CONSOLE_ERROR.LOAD_KAKAO_MAP, error);
+        if (!isCancelled) setIsFailed(true);
       });
-    };
 
     return () => {
-      if (!document.querySelector(`script[src*="dapi.kakao.com"]`)) return;
-      script.remove();
+      isCancelled = true;
+      observer.disconnect();
     };
-  }, []);
+  }, [attempt]);
 
-  // 인포윈도우 제거
-  const removeInfoWindows = () => {
-    if (openInfoWindowRef.current) {
-      openInfoWindowRef.current.setMap(null);
-      openInfoWindowRef.current = null;
-    }
+  /* 휴대폰은 두 손가락으로 확대합니다. 막대를 두면 찾기 칸과 겹칩니다 */
+  useEffect(() => {
+    if (!map || !isDesktop) return;
+
+    const { ZoomControl, ControlPosition } = window.kakao.maps;
+    const control = new ZoomControl();
+    map.addControl(control, ControlPosition.RIGHT);
+    return () => map.removeControl(control);
+  }, [map, isDesktop]);
+
+  /* 지도의 빈 곳을 누르면 열어 둔 패널이나 목록을 닫습니다. 지도를 끈 것은 click으로 오지 않습니다 */
+  useEffect(() => {
+    if (!map) return;
+
+    const { event } = window.kakao.maps;
+    const close = isMapDetail ? returnToMap : closeOverlay;
+    event.addListener(map, 'click', close);
+    return () => event.removeListener(map, 'click', close);
+  }, [map, isMapDetail, closeOverlay]);
+
+  const handleRetry = () => {
+    setIsFailed(false);
+    setAttempt(prev => prev + 1);
   };
 
-  // 상세 페이지로 전환 시 지도 크기 재계산
-  useEffect(() => {
-    if (!mapLoaded || !mapRef.current) return;
+  const isPanelOpen = isDesktop && isMapDetail;
+  /* 휴대폰에서는 패널과 목록이 이 버튼을 가립니다 */
+  const hasLocateButton =
+    map && (isDesktop || !(isMapDetail || isMapSearch || overlay === 'places'));
 
-    const isDetailPage =
-      paths.isSearchDetail ||
-      paths.isCollectionDetail ||
-      paths.isBookmarkDetail ||
-      paths.isRecommendationDetail;
+  return (
+    <div className="relative size-full bg-pocket">
+      <figure
+        ref={containerRef}
+        id="map"
+        aria-label="카카오 지도"
+        className="size-full"
+      />
 
-    if (isDetailPage) {
-      setTimeout(() => {
-        if (mapRef.current) {
-          mapRef.current.relayout();
-        }
-      }, 100);
-    }
-  }, [
-    mapLoaded,
-    paths.isSearchDetail,
-    paths.isCollectionDetail,
-    paths.isBookmarkDetail,
-    paths.isRecommendationDetail,
-  ]);
+      {map && coords && <MyLocationDot map={map} coords={coords} />}
+      {map && tab === 'map' && <MapPins map={map} />}
+      {map && tab === 'collect' && <CollectPins map={map} />}
 
-  useEffect(() => {
-    if (!mapLoaded || !mapRef.current) return;
+      {hasLocateButton && <LocateButton onLocatedAction={moveToLocation} />}
 
-    const updateMarkers = (
-      data: any[],
-      getLat: (item: any) => number,
-      getLng: (item: any) => number,
-    ) => {
-      if (prevMarkerDataRef.current === data) return;
-      if (!data || !Array.isArray(data)) return;
-      prevMarkerDataRef.current = data;
+      {isFailed && (
+        <div className="absolute inset-0 z-10 flex items-center bg-ground">
+          <StateMessage
+            title="지도를 불러오지 못했습니다"
+            description="네트워크 연결을 확인하고 다시 시도해 주세요."
+            onRetryAction={handleRetry}
+          />
+        </div>
+      )}
 
-      const map = mapRef.current;
-
-      markersRef.current.forEach(marker => marker.setMap(null));
-      markersRef.current = [];
-      markersRef.current = data.map(item => {
-        const position = new window.kakao.maps.LatLng(
-          getLat(item),
-          getLng(item),
-        );
-        const imageSrc = IMAGE_PATHS.CUSTOM_MARKER_1;
-
-        const normalSize = new window.kakao.maps.Size(54, 54);
-        const normalOffset = new window.kakao.maps.Point(27, 54);
-
-        const normalMarkerImage = new window.kakao.maps.MarkerImage(
-          imageSrc,
-          normalSize,
-          { offset: normalOffset },
-        );
-
-        const marker = new window.kakao.maps.Marker({
-          map,
-          position,
-          image: normalMarkerImage,
-        });
-
-        const createInfoWindows = () => {
-          const cafeName = item.place_name || item.name;
-          const overlayContent = `
-            <div class="marker-infowindow">
-              <div class="title">${cafeName}</div>
-            </div>
-          `;
-
-          const overlay = new window.kakao.maps.CustomOverlay({
-            content: overlayContent,
-            map: map,
-            position: position,
-            zIndex: 2000,
-          });
-
-          openInfoWindowRef.current = overlay;
-        };
-
-        const showInfoWindow = () => {
-          removeInfoWindows();
-          createInfoWindows();
-        };
-
-        const hideInfoWindow = () => {
-          if (openInfoWindowRef.current) openInfoWindowRef.current.setMap(null);
-        };
-
-        const handleMarkerMouseOver = () => {
-          marker.setZIndex(1000);
-          if (window.innerWidth > 768) showInfoWindow();
-        };
-
-        const handleMarkerMouseOut = () => {
-          marker.setImage(normalMarkerImage);
-          marker.setZIndex(1);
-          if (window.innerWidth > 768) hideInfoWindow();
-        };
-
-        const handleMarkerClick = () => {
-          const cafeData = {
-            id: item.id || item.place_id,
-            place_name: item.place_name || item.name,
-            coordX: item.x || item.coordX,
-            coordY: item.y || item.coordY,
-            x: item.x || item.coordX,
-            y: item.y || item.coordY,
-          };
-          handleCafeClick(cafeData);
-        };
-
-        // 마커 클릭 이벤트는 항상 추가
-        window.kakao.maps.event.addListener(marker, 'click', handleMarkerClick);
-
-        if (window.innerWidth > 768) {
-          window.kakao.maps.event.addListener(
-            marker,
-            'mouseover',
-            handleMarkerMouseOver,
-          );
-          window.kakao.maps.event.addListener(
-            marker,
-            'mouseout',
-            handleMarkerMouseOut,
-          );
-        } else
-          window.kakao.maps.event.addListener(map, 'click', hideInfoWindow);
-
-        return marker;
-      });
-    };
-
-    const searchCafes = async (query: string) => {
-      if (prevKeywordRef.current === query) return;
-      prevKeywordRef.current = query;
-
-      const map = mapRef.current;
-      if (!map) return;
-
-      const ps = new window.kakao.maps.services.Places();
-
-      let allResults: IKakaoSearchResult[] = [];
-
-      const handleSearch = (
-        data: IKakaoSearchResult[],
-        status: string,
-        pagination: IKakaoPagination,
-      ) => {
-        if (status === window.kakao.maps.services.Status.OK) {
-          const filteredData = data.filter(
-            item => item.category_group_code === 'CE7',
-          );
-
-          allResults = [...allResults, ...filteredData];
-
-          if (pagination.hasNextPage && allResults.length < 45) {
-            pagination.nextPage();
-          } else {
-            setSearchResult(allResults);
-            updateMarkers(
-              allResults,
-              item => item.y,
-              item => item.x,
-            );
-            mapRef.current.setCenter(
-              new window.kakao.maps.LatLng(allResults[0].y, allResults[0].x),
-            );
-          }
-        } else
-          toast.warning(
-            `${query.replace('카페', '').trim()}의 검색 결과가 없습니다`,
-          );
-      };
-
-      ps.keywordSearch(query, handleSearch);
-    };
-
-    if (paths.isSearch && !paths.isSearchDetail) {
-      const query = keyword.includes('카페') ? keyword : `${keyword} 카페`;
-      searchCafes(query);
-    }
-
-    if (paths.isSearchDetail) {
-      updateMarkers(
-        searchResult,
-        cafe => cafe.y,
-        cafe => cafe.x,
-      );
-    }
-
-    if (paths.isCollection && !paths.isCollectionDetail) {
-      updateMarkers(
-        filteredCollectionCafes,
-        cafe => cafe.coordY,
-        cafe => cafe.coordX,
-      );
-    }
-
-    if (paths.isBookmark && !paths.isBookmarkDetail) {
-      updateMarkers(
-        filteredBookmarkCafes,
-        cafe => cafe.coordY,
-        cafe => cafe.coordX,
-      );
-    }
-
-    if (paths.isRecommendation && !paths.isRecommendationDetail) {
-      if (!isRecommendedCafesLoading && recommendationCafes) {
-        updateMarkers(
-          recommendationCafes,
-          cafe => cafe.coordY,
-          cafe => cafe.coordX,
-        );
-      }
-    }
-
-    if (
-      paths.isSearchDetail ||
-      paths.isCollectionDetail ||
-      paths.isBookmarkDetail ||
-      paths.isRecommendationDetail
-    ) {
-      mapRef.current.setCenter(
-        new window.kakao.maps.LatLng(currentCoordY, currentCoordX),
-      );
-    }
-  }, [
-    handleCafeClick,
-    mapLoaded,
-    keyword,
-    currentCoordX,
-    currentCoordY,
-    paths,
-    setSearchResult,
-    searchResult,
-    filteredBookmarkCafes,
-    filteredCollectionCafes,
-    recommendationCafes,
-    isRecommendedCafesLoading,
-  ]);
-
-  return <figure id="map" aria-label="kakao map" className="z-0 flex-1" />;
+      {/* 자리를 아는 카페는 핀 옆에, 찾는 중이거나 지도가 없으면 지도 칸 위에 띄웁니다 */}
+      {isPanelOpen &&
+        (map && cafe ? (
+          <CafePopup map={map} place={cafe.place} />
+        ) : (
+          <div className="absolute bottom-6 left-1/2 z-20 w-[350px] -translate-x-1/2 rounded-[18px] bg-panel shadow-[0_14px_40px_rgba(28,34,51,.3)]">
+            <CafePanel />
+          </div>
+        ))}
+    </div>
+  );
 }

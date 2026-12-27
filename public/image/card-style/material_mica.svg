@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" preserveAspectRatio="none">
+  <!-- 운모의 얇은 판 다섯 장. 판마다 어두운 테두리와, 살짝 비켜난 밝은 모서리를 겹칩니다 -->
+  <polygon points="8,-6 58,-14 96,18 88,62 40,74 -4,44" fill="#fff" fill-opacity="0.3" stroke="#3f4b43" stroke-opacity=".5" stroke-width=".55" />
+  <polygon points="8,-6 58,-14 96,18 88,62 40,74 -4,44" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".4" transform="translate(.6 .7)" />
+  <polygon points="46,22 104,14 112,70 82,104 34,92 24,52" fill="#fff" fill-opacity="0.26" stroke="#3f4b43" stroke-opacity=".5" stroke-width=".55" />
+  <polygon points="46,22 104,14 112,70 82,104 34,92 24,52" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".4" transform="translate(.6 .7)" />
+  <polygon points="-10,58 34,46 66,78 58,122 10,132 -16,100" fill="#fff" fill-opacity="0.28" stroke="#3f4b43" stroke-opacity=".5" stroke-width=".55" />
+  <polygon points="-10,58 34,46 66,78 58,122 10,132 -16,100" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".4" transform="translate(.6 .7)" />
+  <polygon points="52,84 98,70 114,108 96,150 50,146 38,112" fill="#fff" fill-opacity="0.26" stroke="#3f4b43" stroke-opacity=".5" stroke-width=".55" />
+  <polygon points="52,84 98,70 114,108 96,150 50,146 38,112" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".4" transform="translate(.6 .7)" />
+  <polygon points="20,30 62,26 78,58 58,90 22,86 6,58" fill="#fff" fill-opacity="0.2" stroke="#3f4b43" stroke-opacity=".5" stroke-width=".55" />
+  <polygon points="20,30 62,26 78,58 58,90 22,86 6,58" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".4" transform="translate(.6 .7)" />
+</svg>

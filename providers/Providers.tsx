@@ -1,22 +1,24 @@
 'use client';
 
-import React, { useState } from 'react';
-import { usePathname } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ErrorBoundaryWrapper } from '@/components/shared/ErrorBoundaryWrapper';
 import dynamic from 'next/dynamic';
-import SideBarSkeleton from '@/components/shared/sidebar/SideBarSkeleton';
-import KakaoMapFallback from '@/components/shared/sidebar/KakaoMapFallback';
 import LazyProvider from '@/providers/LazyProvider';
-import NavBar from '@/components/shared/NavBar';
-import CollectionCafeCarousel from '@/components/collection/CollectionCafeCarousel';
 import { PackOpeningProvider } from '@/components/opening/PackOpeningProvider';
+/* dynamic으로 나누지 않습니다. 서버에서도 그리는 컴포넌트를 나누면 React가 hydration을 다시 할 때
+   useId의 값이 서버와 어긋나, 이름을 id로 잇는 창과 입력칸을 화면 낭독기가 읽지 못합니다 */
+import AppShell from '@/components/shared/shell/AppShell';
+import { usePathMatcher } from '@/hooks/ui/usePathMatcher';
+import { useUIStore } from '@/stores/ui';
 import 'react-toastify/dist/ReactToastify.css';
 
 const ReactQueryDevtools = dynamic(() => import('@tanstack/react-query-devtools').then(mod => mod.ReactQueryDevtools), { ssr: false });
 const ToastContainer = dynamic(() => import('react-toastify').then(mod => mod.ToastContainer), { ssr: false });
-const KakaoMap = dynamic(() => import('@/components/shared/KaKaoMap'), { ssr: false, loading: () => <KakaoMapFallback /> });
-const SideBar = dynamic(() => import('@/components/shared/sidebar/SideBar'), { ssr: false, loading: () => <SideBarSkeleton /> });
+/** /test/session의 고정 데이터와 가짜 사용자 */
+const TestSession = dynamic(() => import('@/app/test/session/TestSession'), { ssr: false });
+
+/** 재설계 전의 앱이 남긴 항목. mapStore에는 마지막으로 본 카페의 좌표가 들어 있습니다 */
+const LEGACY_STORAGE_KEYS = ['mapStore', 'searchResultStore', 'filterStore'];
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -40,33 +42,35 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       }),
   );
 
-  const pathname = usePathname();
+  /* 렌더링에 쓰는 값은 hydration 동안 초기값(라이트)이라 그대로 반영하면 다크 화면이 번쩍입니다.
+     저장된 값을 store에서 바로 읽습니다 */
+  useEffect(() => {
+    const applyTheme = ({ isDarkTheme }: { isDarkTheme: boolean }) =>
+      (document.documentElement.dataset.theme = isDarkTheme ? 'dark' : 'light');
+    applyTheme(useUIStore.getState());
 
-  const authPages = ['/signin', '/signup', '/reset-password', '/onboarding'];
-  const shouldHideComponents = pathname === '/' || authPages.some(page => pathname.startsWith(page));
-  const isDetailPage = pathname.includes('/detail/');
+    return useUIStore.subscribe(applyTheme);
+  }, []);
+
+  useEffect(() => {
+    try {
+      LEGACY_STORAGE_KEYS.forEach(key => localStorage.removeItem(key));
+    } catch {
+      /* 사이트 데이터를 막은 브라우저는 localStorage에 접근만 해도 예외를 던집니다. 지울 것도 없습니다 */
+    }
+  }, []);
+
+  const { isApp } = usePathMatcher();
 
   return (
-    <main className={`${shouldHideComponents ? "w-full" : "relative h-screen flex overflow-hidden"}`}>
+    <main className="w-full">
       <LazyProvider>
         <QueryClientProvider client={queryClient}>
+          {/* 셸 밖에서도 떠 있어야, 위치를 재는 동안 랜딩으로 나간 수집을 취소합니다 */}
           <PackOpeningProvider>
-            {!shouldHideComponents && (
-              <div className={`fixed z-10 ${isDetailPage ? 'inset-0 sm:top-4 sm:right-4 sm:bottom-4 sm:left-[calc(24rem)] sm:rounded-3xl sm:shadow-md' : 'top-4 right-4 bottom-4 left-4 sm:left-[calc(24rem)] rounded-3xl shadow-md'} flex flex-col overflow-hidden ${!isDetailPage ? 'hidden sm:flex' : ''}`}>
-                <NavBar />
-                <KakaoMap />
-              </div>
-            )}
-
-            {!shouldHideComponents && (
-              <ErrorBoundaryWrapper featureName="사이드바" message="사이드바를 불러오는 중 에러가 발생했습니다.">
-                <SideBar />
-              </ErrorBoundaryWrapper>
-            )}
-
+            {/* 앱 화면의 page는 아무것도 그리지 않습니다. 셸이 주소를 보고 그립니다 */}
+            {isApp && <AppShell />}
             {children}
-
-            {!shouldHideComponents && pathname === '/collection' && <CollectionCafeCarousel />}
           </PackOpeningProvider>
 
           <ToastContainer
@@ -79,6 +83,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
           />
 
           {process.env.NODE_ENV === 'development' && (<ReactQueryDevtools initialIsOpen={false} />)}
+          {process.env.NODE_ENV === 'development' && <TestSession />}
         </QueryClientProvider>
       </LazyProvider>
     </main>
