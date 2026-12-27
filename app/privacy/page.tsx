@@ -53,22 +53,30 @@ function Unconfirmed({ children }: { children: ReactNode }) {
   );
 }
 
-/** 7번과 8번에 함께 나옵니다. 정해지면 여기만 글자로 바꿉니다 */
-const CONTACT_EMAIL = <Unconfirmed>문의 이메일</Unconfirmed>;
+/** 위아래 여백은 줄 간격을 바꾸지 않고 누르는 영역만 넓힙니다. relative가 없으면 아랫줄의 글이 그 여백을 덮습니다 */
+const LINK_CLASS = 'relative py-3.5 underline underline-offset-4';
+
+const CONTACT_ADDRESS = 'privacy@cafe-masters.com';
+/** 7번과 8번에 함께 나옵니다 */
+const CONTACT_EMAIL = (
+  <a href={`mailto:${CONTACT_ADDRESS}`} className={LINK_CLASS}>
+    {CONTACT_ADDRESS}
+  </a>
+);
 
 export interface IPolicyLink {
   href: string;
   children: ReactNode;
 }
 
-/** 맡긴 회사의 처리방침. 위아래 여백은 줄 간격을 바꾸지 않고 누르는 영역만 넓힙니다 */
+/** 맡긴 회사의 처리방침 */
 function PolicyLink({ href, children }: IPolicyLink) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="py-3.5 underline underline-offset-4"
+      className={LINK_CLASS}
     >
       {children}
       <span className="sr-only"> (새 탭)</span>
@@ -182,7 +190,7 @@ export default function PrivacyPage() {
                 { name: '현재 위치', detail: '보관하지 않습니다.' },
                 {
                   name: '문의할 때 보내는 정보',
-                  detail: <Unconfirmed>문의 내용의 보관 기간</Unconfirmed>,
+                  detail: '답변을 마친 후 1년간 보관하고 삭제합니다.',
                 },
                 {
                   name: '접속 로그',
@@ -231,8 +239,9 @@ export default function PrivacyPage() {
                     '지도 표시와 장소 검색을 맡깁니다. 검색어, 검색에 쓰는 위치, IP 주소가 전송됩니다.',
                 },
                 {
-                  name: '문의 메일을 받는 곳',
-                  detail: <Unconfirmed>메일함의 회사</Unconfirmed>,
+                  name: 'Google',
+                  detail:
+                    '문의 메일의 보관(Gmail)을 맡깁니다. 메일은 해외에 보관됩니다.',
                 },
               ]}
             />
@@ -245,7 +254,7 @@ export default function PrivacyPage() {
 
           <Section title="5. 해외로 옮기는 정보">
             <p>
-              아래 세 회사에 맡긴 일은 전부 또는 일부가 해외에서 처리됩니다.
+              아래 네 회사에 맡긴 일은 전부 또는 일부가 해외에서 처리됩니다.
               서비스 제공 계약을 이행하는 데 필요한 처리위탁과 보관이며,
               개인정보 보호법 제28조의8 제1항 제3호에 따라 이 처리방침에
               공개합니다.
@@ -366,16 +375,62 @@ export default function PrivacyPage() {
                 },
               ]}
             />
+            <h3 className="mt-2 font-bold">Google</h3>
+            <Items
+              items={[
+                {
+                  name: '이전받는 곳',
+                  detail:
+                    'Google LLC. 개인정보 문의: googlekrsupport@google.com',
+                },
+                {
+                  name: '옮기는 항목',
+                  detail: '문의 메일을 보낸 이메일 주소와 메일의 내용',
+                },
+                {
+                  name: '나라, 시기와 방법',
+                  detail: (
+                    <>
+                      해외에 있는 Google의 데이터 센터. 문의 메일을 보낼 때
+                      네트워크로 전송됩니다. 나라는{' '}
+                      <PolicyLink href={EXTERNAL_PATHS.GOOGLE_PRIVACY}>
+                        Google의 방침
+                      </PolicyLink>
+                      을 따릅니다.
+                    </>
+                  ),
+                },
+                {
+                  name: '이용 목적',
+                  detail: '문의 메일의 수신과 보관',
+                },
+                {
+                  name: '보유 기간',
+                  detail: (
+                    <>
+                      답변을 마친 후 1년. 삭제한 후 Google에 남는 기간은{' '}
+                      <PolicyLink href={EXTERNAL_PATHS.GOOGLE_PRIVACY}>
+                        Google의 방침
+                      </PolicyLink>
+                      을 따릅니다.
+                    </>
+                  ),
+                },
+              ]}
+            />
             <p>
               옮기는 것을 원하지 않으면 앱을 쓰지 않거나, 7번의 방법으로 계정
               삭제를 요청할 수 있습니다. 웹사이트로 가는 요청이 모두
               Cloudflare와 Vercel을 거치므로, 두 회사로 옮기는 것을 거부하면
-              서비스를 이용할 수 없습니다. 문의 메일은 보내지 않아도 앱을 쓸 수
-              있습니다.
+              서비스를 이용할 수 없습니다.
             </p>
             <p>
               Resend로는 이메일로 가입하거나 비밀번호 재설정을 요청할 때만
               옮깁니다. 원하지 않으면 구글이나 카카오로 가입할 수 있습니다.
+            </p>
+            <p>
+              문의 메일은 보낼 때만 Google로 옮깁니다. 보내지 않아도 앱을 쓸 수
+              있습니다.
             </p>
           </Section>
 

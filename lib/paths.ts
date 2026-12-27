@@ -40,6 +40,7 @@ const EXTERNAL_PATHS = {
     INSTAGRAM: 'https://www.instagram.com/cafemasters_official',
     CLOUDFLARE_PRIVACY: 'https://www.cloudflare.com/privacypolicy/',
     VERCEL_PRIVACY: 'https://vercel.com/legal/privacy-notice',
+    GOOGLE_PRIVACY: 'https://policies.google.com/privacy/additional?hl=ko&gl=kr',
 } as const;
 
 const IMAGE_PATHS = {
