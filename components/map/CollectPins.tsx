@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { getShownCafes } from '@/components/collect/getShownCafes';
 import { useMapPins } from '@/hooks/kakao-map/useMapPins';
@@ -20,11 +20,72 @@ import {
   type IKakaoMap,
   type IKakaoOverlay,
 } from '@/utils/kakao-map/view';
-import { COLLECT_RADIUS_M } from '@/utils/shared/geo';
+import { COLLECT_RADIUS_M, type ICoordinates } from '@/utils/shared/geo';
 import '@/app/card-styles.css';
 
 /** 위도 1도의 길이(m) */
 const METERS_PER_LATITUDE = 111_320;
+
+export interface ICollectRange {
+  map: IKakaoMap;
+  coords: ICoordinates;
+}
+
+/** 내 위치에서 수집할 수 있는 범위의 원과 안내 글 */
+function CollectRange({ map, coords }: ICollectRange) {
+  const rangeRef = useRef<{ circle: IKakaoOverlay; note: IKakaoOverlay }>(null);
+
+  useEffect(() => {
+    const center = toLatLng(coords);
+    const bottom = toLatLng({
+      lat: coords.lat - COLLECT_RADIUS_M / METERS_PER_LATITUDE,
+      lng: coords.lng,
+    });
+    if (rangeRef.current) {
+      rangeRef.current.circle.setPosition(center);
+      rangeRef.current.note.setPosition(bottom);
+      return;
+    }
+
+    const { Circle, CustomOverlay } = window.kakao.maps;
+    const note = document.createElement('p');
+    note.className = 'map-note';
+    note.textContent = `${COLLECT_RADIUS_M}m 안에서 수집할 수 있습니다`;
+
+    rangeRef.current = {
+      circle: new Circle({
+        map,
+        center,
+        radius: COLLECT_RADIUS_M,
+        strokeWeight: 2.5,
+        strokeColor: '#1c2233',
+        strokeOpacity: 1,
+        strokeStyle: 'shortdash',
+        fillColor: '#1c2233',
+        fillOpacity: 0.07,
+      }),
+      note: new CustomOverlay({
+        map,
+        position: bottom,
+        content: note,
+        xAnchor: 0,
+        yAnchor: 0,
+        zIndex: 3,
+      }),
+    };
+  }, [map, coords]);
+
+  useEffect(
+    () => () => {
+      rangeRef.current?.circle.setMap(null);
+      rangeRef.current?.note.setMap(null);
+      rangeRef.current = null;
+    },
+    [map],
+  );
+
+  return null;
+}
 
 /** 데스크톱 수집 탭의 지도. 내 위치에서 수집할 수 있는 범위와 왼쪽에 보이는 카페, 모은 카페를 보여 줍니다 */
 export default function CollectPins({ map }: { map: IKakaoMap }) {
@@ -34,41 +95,6 @@ export default function CollectPins({ map }: { map: IKakaoMap }) {
   const { allPlaces } = useMapPlaces();
   const selectedPlaceId = useCollectStore(state => state.selectedPlaceId);
   const setSelectedPlaceId = useCollectStore(state => state.setSelectedPlaceId);
-
-  useEffect(() => {
-    if (!coords) return;
-
-    const { Circle, CustomOverlay } = window.kakao.maps;
-    const note = document.createElement('p');
-    note.className = 'map-note';
-    note.textContent = `${COLLECT_RADIUS_M}m 안에서 수집할 수 있습니다`;
-
-    const overlays: IKakaoOverlay[] = [
-      new Circle({
-        map,
-        center: toLatLng(coords),
-        radius: COLLECT_RADIUS_M,
-        strokeWeight: 2.5,
-        strokeColor: '#1c2233',
-        strokeOpacity: 1,
-        strokeStyle: 'shortdash',
-        fillColor: '#1c2233',
-        fillOpacity: 0.07,
-      }),
-      new CustomOverlay({
-        map,
-        position: toLatLng({
-          lat: coords.lat - COLLECT_RADIUS_M / METERS_PER_LATITUDE,
-          lng: coords.lng,
-        }),
-        content: note,
-        xAnchor: 0,
-        yAnchor: 0,
-        zIndex: 3,
-      }),
-    ];
-    return () => overlays.forEach(overlay => overlay.setMap(null));
-  }, [map, coords]);
 
   const isNearby = (id: string) => cafes.some(({ placeId }) => placeId === id);
 
@@ -102,5 +128,5 @@ export default function CollectPins({ map }: { map: IKakaoMap }) {
     onPreviewAction: handlePreview,
   });
 
-  return null;
+  return coords && <CollectRange map={map} coords={coords} />;
 }

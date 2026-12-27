@@ -38,6 +38,8 @@ export interface IKakaoMap {
 /** 지도 위에 그린 것(CustomOverlay, Circle). null이면 지도에서 뺍니다 */
 export interface IKakaoOverlay {
   setMap: (map: IKakaoMap | null) => void;
+  /** 다시 만들지 않고 자리만 옮깁니다. Circle은 가운데입니다 */
+  setPosition: (position: IKakaoLatLng) => void;
 }
 
 export const toLatLng = ({ lat, lng }: ICoordinates): IKakaoLatLng =>
