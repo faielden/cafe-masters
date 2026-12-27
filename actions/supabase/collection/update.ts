@@ -8,6 +8,7 @@ import {
 import { CONSOLE_ERROR } from '@/utils/constants/messages';
 import {
   deleteImageFromStorage,
+  getDeletableImagePath,
   getOwnImagePath,
 } from '@/utils/supabase/storage';
 
@@ -76,11 +77,12 @@ export async function updateCollectionCafe(
 
   /* 기록은 이미 저장됐으므로 옛 파일을 지우지 못해도 실패로 보지 않습니다 */
   const previousPath =
-    previousImage &&
-    previousImage !== image &&
-    getOwnImagePath(previousImage, user_id);
+    previousImage && getDeletableImagePath(previousImage, user_id);
+  /* 주소의 표기만 다르고 같은 파일이면 방금 저장한 사진입니다 */
+  const isKept =
+    !!image && getDeletableImagePath(image, user_id) === previousPath;
 
-  if (previousPath)
+  if (previousPath && !isKept)
     await deleteImageFromStorage(previousPath).catch(deleteError =>
       console.error(CONSOLE_ERROR.DELETE_IMAGE, deleteError),
     );
