@@ -93,12 +93,8 @@ export function CardLinks({
         onClick={() => void copyText(card.address)}
         className={ROW}
       >
-        <span>
-          {card.address}
-          <span className="block text-sm font-medium text-ink-muted">
-            주소 복사
-          </span>
-        </span>
+        <span className="min-w-0 wrap-break-word">{card.address}</span>
+        <span className="shrink-0 text-[15px] text-ink-muted">주소 복사</span>
       </button>
       <Link
         href={APP_PATHS.MAP_DETAIL(card.place_id, card.name)}
@@ -113,7 +109,11 @@ export function CardLinks({
         className={ROW}
       >
         카카오맵에서 보기
-        <ArrowUpRight aria-hidden className="size-[19px] text-ink-muted" />
+        {/* 그림의 오른쪽에 빈 자리가 있어 그만큼 내야 '주소 복사'의 끝과 맞아 보입니다 */}
+        <ArrowUpRight
+          aria-hidden
+          className="-mr-[5px] size-[19px] shrink-0 text-ink-muted"
+        />
       </a>
     </>
   );
