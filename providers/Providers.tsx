@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import dynamic from 'next/dynamic';
-import { useSelectedLayoutSegment } from 'next/navigation';
+import { usePathname, useSelectedLayoutSegment } from 'next/navigation';
 import LazyProvider from '@/providers/LazyProvider';
 import { PackOpeningProvider } from '@/components/opening/PackOpeningProvider';
 /* dynamic으로 나누지 않습니다. 서버에서도 그리는 컴포넌트를 나누면 React가 hydration을 다시 할 때
@@ -12,6 +12,7 @@ import AppShell from '@/components/shared/shell/AppShell';
 import PrivacySheet from '@/components/profile/PrivacySheet';
 import { usePathMatcher } from '@/hooks/ui/usePathMatcher';
 import { useUIStore } from '@/stores/ui';
+import { applySky, SKY } from '@/utils/shared/sky';
 import 'react-toastify/dist/ReactToastify.css';
 
 const ReactQueryDevtools = dynamic(() => import('@tanstack/react-query-devtools').then(mod => mod.ReactQueryDevtools), { ssr: false });
@@ -47,12 +48,29 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   /* 렌더링에 쓰는 값은 hydration 동안 초기값(라이트)이라 그대로 반영하면 다크 화면이 번쩍입니다.
      저장된 값을 store에서 바로 읽습니다 */
   useEffect(() => {
-    const applyTheme = ({ isDarkTheme }: { isDarkTheme: boolean }) =>
-      (document.documentElement.dataset.theme = isDarkTheme ? 'dark' : 'light');
+    const applyTheme = ({ isDarkTheme }: { isDarkTheme: boolean }) => {
+      document.documentElement.dataset.theme = isDarkTheme ? 'dark' : 'light';
+      applySky(SKY);
+    };
     applyTheme(useUIStore.getState());
 
     return useUIStore.subscribe(applyTheme);
   }, []);
+
+  /* 앱을 켜 둔 채 시간대가 바뀐 후 돌아왔을 때 */
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') applySky(SKY);
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () =>
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, []);
+
+  /* 주소창의 색은 랜딩과 앱이 다릅니다 */
+  const pathname = usePathname();
+  useEffect(() => applySky(SKY), [pathname]);
 
   useEffect(() => {
     try {

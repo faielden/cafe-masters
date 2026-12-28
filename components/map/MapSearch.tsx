@@ -99,7 +99,10 @@ export default function MapSearch() {
   };
 
   return (
-    <div className="pointer-events-auto flex min-h-0 flex-1 flex-col bg-ground">
+    <div
+      data-covers-map
+      className="pointer-events-auto flex min-h-0 flex-1 flex-col"
+    >
       <form
         role="search"
         onSubmit={handleSubmit}

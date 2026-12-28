@@ -40,7 +40,7 @@ export default function DrawnCard({
   useEffect(() => titleRef.current?.focus(), []);
 
   return (
-    <div className="flex size-full flex-col overflow-y-auto bg-ground wrap-break-word break-keep text-ink transition-opacity duration-500 motion-reduce:transition-none starting:opacity-0">
+    <div className="flex size-full flex-col overflow-y-auto wrap-break-word break-keep text-ink transition-opacity duration-500 motion-reduce:transition-none starting:opacity-0">
       <div className="m-auto flex w-full flex-col items-center px-[22px] py-6 text-center">
         {/* 낮은 화면에서도 버튼까지 한눈에 보이도록 화면 높이에 맞춰 줄입니다 */}
         <div className="w-[clamp(8rem,calc((100dvh-18.5rem)*10/14),15rem)]">

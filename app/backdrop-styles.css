@@ -1,0 +1,89 @@
+/*
+* ======================================================
+* 배경 — 하늘
+*
+* 모양은 components/shared/Sky.tsx가 그리고 색은 여기서만 정합니다. 색을 바꿀 때는 이 파일만 고칩니다.
+* 라이트는 <html data-sky>(dawn · day · dusk)를 따르고, 다크는 시간과 상관없이 밤입니다.
+* data-theme과 data-sky는 첫 그림 전에 정해집니다(utils/shared/sky.ts).
+* ======================================================
+*/
+
+/* 낮. 자바스크립트를 쓰지 못해 시간을 모를 때도 이 하늘입니다 */
+:root {
+  /* 하늘의 맨 위 색. sky.ts의 theme-color와 같은 값입니다 */
+  --sky-top: #76c4f6;
+  --sky: linear-gradient(var(--sky-top), oklch(86% .08 225) 45%, oklch(94% .045 205));
+  --cloud: #fff;
+  --cloud-shade: #dceefb;
+  /* 별과 달. 밤에만 보입니다 */
+  --star: transparent;
+  /* 뜯는 화면의 팩 뒤에 두는 달빛의 색과 세기. 밤에만 있습니다 */
+  --moonlight: transparent;
+}
+
+[data-sky='dawn'] {
+  --sky-top: #b1dafd;
+  --sky: linear-gradient(var(--sky-top), oklch(93% .04 60) 55%, oklch(90% .08 55));
+  --cloud-shade: #fbe3d2;
+}
+
+[data-sky='dusk'] {
+  --sky-top: #b6adf0;
+  --sky: linear-gradient(var(--sky-top), oklch(84% .1 350) 48%, oklch(89% .095 65));
+  --cloud: #fff1ea;
+  --cloud-shade: #f6c9c4;
+}
+
+/* data-sky보다 뒤에 두어야 이깁니다. 명시도가 같습니다 */
+[data-theme='dark'] {
+  --sky-top: #10163a;
+  --sky: linear-gradient(var(--sky-top), #1c1f4f 35%, #1b1f4f 57%, #322a61 80%, #473571);
+  --cloud: #34406f;
+  --cloud-shade: #2a3460;
+  --star: #ede6d0;
+  --moonlight: rgb(237 230 208 / .55);
+}
+
+.sky {
+  background: var(--sky);
+}
+
+/* 밤하늘과 팩의 남색은 대비가 1.6을 넘지 못해, 뒤에 빛을 두어 팩의 외곽을 드러냅니다.
+   가운데는 OpeningStage에서 팩이 놓이는 자리이고, 반지름은 팩 폭의 1.5배입니다 */
+.moonlight {
+  background: radial-gradient(circle min(81vw, 57dvh) at 50% calc(50% + max(0px, (100dvh - 164vw) * .24)),
+      var(--moonlight),
+      color-mix(in srgb, var(--moonlight) 55%, transparent) 45%,
+      transparent);
+}
+
+/* 끝까지 당겼을 때와 iPhone의 주소창에 회색이 비치지 않게 합니다. 하늘이 없는 랜딩은 그대로입니다 */
+body:has(.sky) {
+  background-color: var(--sky-top);
+}
+
+/*
+* ======================================================
+* 배경 위의 톤
+*
+* 배경이 비치도록 반투명하고, 가장 불리한 자리에서도 글자의 대비가 4.5를 넘게 맞춘 값입니다.
+* 창 · 패널 · 입력칸(bg-panel, bg-field) 안에서는 globals.css의 값으로 돌아갑니다.
+* ======================================================
+*/
+.on-backdrop {
+  --pocket: rgba(255, 255, 255, .42);
+  --tabbar: rgba(255, 255, 255, .66);
+  --line: rgba(28, 34, 51, .22);
+  --hair: rgba(28, 34, 51, .4);
+  --ink-muted: oklch(35% .05 268);
+  --danger: oklch(40% .16 25);
+}
+
+[data-theme='dark'] .on-backdrop {
+  --pocket: rgba(255, 255, 255, .1);
+  --tabbar: rgba(12, 16, 34, .55);
+  --line: rgba(237, 230, 208, .2);
+  --hair: rgba(237, 230, 208, .4);
+  --ink-muted: oklch(84% .03 268);
+  --danger: oklch(82% .1 25);
+}

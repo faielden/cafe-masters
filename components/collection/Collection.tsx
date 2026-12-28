@@ -326,7 +326,7 @@ export default function Collection() {
       </div>
 
       {isCovered && (
-        <div className="absolute inset-0 flex flex-col bg-ground">
+        <div className="absolute inset-0 flex flex-col">
           {!selected.card ? (
             <>
               <ScreenHeader onBackAction={() => goBack(APP_PATHS.COLLECTION)} />

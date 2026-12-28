@@ -5,6 +5,7 @@ import DrawnCard, { type IDrawnCardView } from '@/components/opening/DrawnCard';
 import OpeningStage, {
   type IOpeningStage,
 } from '@/components/opening/OpeningStage';
+import Sky from '@/components/shared/Sky';
 
 export interface IPackOpeningModal
   extends Omit<IDrawnCardView, 'card'>,
@@ -66,22 +67,26 @@ export default function PackOpeningModal({
       onClose={handleClose}
       /* 컬렉션의 window 방향키 핸들러가 배경을 움직이지 않게 막습니다 */
       onKeyDown={event => event.stopPropagation()}
-      className="fixed inset-0 m-0 size-full max-h-none max-w-none bg-stage outline-none"
+      className="on-backdrop fixed inset-0 isolate m-0 size-full max-h-none max-w-none bg-transparent outline-none"
     >
-      {card &&
-        (isRevealed ? (
-          <DrawnCard
-            card={card}
-            onPlaceAction={onPlaceAction}
-            onRecordAction={onRecordAction}
-          />
-        ) : (
-          <OpeningStage
-            card={card}
-            onRevealAction={onRevealAction}
-            onCloseAction={onCloseAction}
-          />
-        ))}
+      {card && (
+        <>
+          <Sky className="absolute inset-0 -z-10" />
+          {isRevealed ? (
+            <DrawnCard
+              card={card}
+              onPlaceAction={onPlaceAction}
+              onRecordAction={onRecordAction}
+            />
+          ) : (
+            <OpeningStage
+              card={card}
+              onRevealAction={onRevealAction}
+              onCloseAction={onCloseAction}
+            />
+          )}
+        </>
+      )}
     </dialog>
   );
 }
