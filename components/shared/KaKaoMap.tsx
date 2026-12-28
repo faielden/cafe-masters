@@ -136,7 +136,7 @@ export default function KaKaoMap() {
     map && (isDesktop || !(isMapDetail || isMapSearch || overlay === 'places'));
 
   return (
-    <div className="relative size-full bg-pocket">
+    <div className="relative size-full">
       <figure
         ref={containerRef}
         id="map"
@@ -151,7 +151,7 @@ export default function KaKaoMap() {
       {hasLocateButton && <LocateButton onLocatedAction={moveToLocation} />}
 
       {isFailed && (
-        <div className="absolute inset-0 z-10 flex items-center bg-ground">
+        <div className="absolute inset-0 z-10 flex items-center">
           <StateMessage
             title="지도를 불러오지 못했습니다"
             description="네트워크 연결을 확인하고 다시 시도해 주세요."

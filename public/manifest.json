@@ -5,8 +5,8 @@
     "id": "/",
     "start_url": "/main",
     "display": "standalone",
-    "background_color": "#d9dce5",
-    "theme_color": "#1c2233",
+    "background_color": "#b2e3fa",
+    "theme_color": "#76c4f6",
     "orientation": "portrait-primary",
     "scope": "/",
     "categories": [

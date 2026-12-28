@@ -10,6 +10,7 @@ import ProfileSkeleton from '@/components/profile/ProfileSkeleton';
 import { ErrorBoundaryWrapper } from '@/components/shared/ErrorBoundaryWrapper';
 import { LocationSheet } from '@/components/shared/LocationGuide';
 import BottomTabs from '@/components/shared/shell/BottomTabs';
+import Sky from '@/components/shared/Sky';
 import { useAutoLocate } from '@/hooks/ui/useCurrentLocation';
 import { useIsDesktop } from '@/hooks/ui/useIsDesktop';
 import { usePathMatcher } from '@/hooks/ui/usePathMatcher';
@@ -37,7 +38,6 @@ const Profile = dynamic(() => import('@/components/profile/Profile'), {
 });
 const KaKaoMap = dynamic(() => import('@/components/shared/KaKaoMap'), {
   ssr: false,
-  loading: () => <div className="size-full bg-pocket" />,
 });
 
 /**
@@ -64,14 +64,15 @@ export default function AppShell() {
         : ['컬렉션', <Collection key="collection" />];
 
   return (
-    <div className="relative h-dvh overflow-hidden bg-ground wrap-break-word break-keep [--tabs-height:calc(3.75rem+max(0.75rem,env(safe-area-inset-bottom)))]">
+    <div className="group/shell on-backdrop relative h-dvh overflow-hidden wrap-break-word break-keep [--tabs-height:calc(3.75rem+max(0.75rem,env(safe-area-inset-bottom)))]">
+      <Sky isShell className="absolute inset-0" />
+
       {/* 휴대폰의 지도 탭에서는 이 칸이 지도 위에 겹치므로 누르기를 지도로 통과시킵니다 */}
       <div
+        data-hides-clouds={isMap || undefined}
         className={cn(
-          'relative z-10 flex h-full flex-col md:w-[390px] md:border-r md:border-line',
-          isMap
-            ? 'pointer-events-none md:pointer-events-auto md:bg-ground'
-            : 'bg-ground',
+          'peer relative z-10 flex h-full flex-col md:w-[390px] md:border-r md:border-line',
+          isMap && 'pointer-events-none md:pointer-events-auto',
         )}
       >
         <p className="hidden shrink-0 px-[22px] pt-5 font-dunggeunmo text-[19px] tracking-[.02em] md:block">
@@ -91,11 +92,12 @@ export default function AppShell() {
       </div>
 
       {/* 휴대폰에서는 지도 탭의 바닥, 데스크톱에서는 오른쪽 칸입니다. 가려도 크기가 남아 다시 맞출 일이 없습니다.
-          isolate는 지도의 핀과 실패 화면이 왼쪽 칸 위로 올라오지 않게 합니다 */}
+          isolate는 지도의 핀과 실패 화면이 왼쪽 칸 위로 올라오지 않게 합니다.
+          휴대폰에서 지도를 덮는 화면(data-covers-map)이 뜨면 바탕을 칠하는 대신 지도를 숨겨 하늘이 이어집니다 */}
       {hasOpenedMap && (
         <div
           className={cn(
-            'absolute inset-x-0 top-0 bottom-(--tabs-height) isolate md:bottom-0 md:left-[390px]',
+            'absolute inset-x-0 top-0 bottom-(--tabs-height) isolate max-md:peer-has-data-covers-map:invisible md:bottom-0 md:left-[390px]',
             !isMapVisible && 'invisible',
           )}
         >

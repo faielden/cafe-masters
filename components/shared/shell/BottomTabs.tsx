@@ -49,7 +49,7 @@ export default function BottomTabs() {
   return (
     <nav
       aria-label="하단 탭"
-      className="pointer-events-auto flex h-(--tabs-height) shrink-0 justify-around border-t border-line/60 bg-tabbar px-5 pt-1.5"
+      className="pointer-events-auto relative flex h-(--tabs-height) shrink-0 justify-around border-t border-line/60 bg-tabbar px-5 pt-1.5"
     >
       {tabs.map(({ href, label, icon, isCurrent }) => (
         <Link

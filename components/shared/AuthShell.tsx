@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import Link from 'next/link';
 import { X } from 'lucide-react';
 import ScreenHeader from '@/components/shared/ScreenHeader';
+import Sky from '@/components/shared/Sky';
 import { APP_PATHS } from '@/lib/paths';
 
 export interface IAuthShell {
@@ -31,7 +32,9 @@ export default function AuthShell({
   }, [shouldFocus, title]);
 
   return (
-    <div className="min-h-dvh bg-ground wrap-break-word break-keep text-ink md:pt-[8vh]">
+    <div className="on-backdrop relative isolate min-h-dvh wrap-break-word break-keep text-ink md:pt-[8vh]">
+      {/* 문서가 스크롤되어도 하늘은 그대로입니다. lvh는 주소창이 접혔을 때의 높이입니다 */}
+      <Sky className="fixed inset-x-0 top-0 -z-10 h-lvh" />
       <div
         ref={panelRef}
         role="group"

@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import LazyPackOpeningViewer from '@/components/opening/LazyPackOpeningViewer';
 import PackFront from '@/components/opening/PackFront';
 import { ErrorBoundaryWrapper } from '@/components/shared/ErrorBoundaryWrapper';
+import { cn } from '@/lib/cn';
 import type { ICardFace } from '@/utils/shared/cardFace';
 
 export interface IOpeningStage {
@@ -36,25 +37,29 @@ export default function OpeningStage({
   }, [isReady, onRevealAction]);
 
   return (
-    <div className="relative size-full bg-stage text-ink">
+    <div className="relative size-full text-ink">
+      <div aria-hidden className="moonlight absolute inset-0" />
       <ErrorBoundaryWrapper
         featureName="카드팩 개봉"
         message="개봉 연출을 불러오지 못했습니다"
         onError={onRevealAction}
       >
-        <LazyPackOpeningViewer
-          card={card}
-          isReady={isReady}
-          onReadyAction={() => setIsReady(true)}
-          onTearAction={setIsTearing}
-          onCompleteAction={onRevealAction}
-        />
+        {/* 준비되기 전에 그려진 장면이 팩 이미지와 겹쳐 보이지 않게 숨깁니다 */}
+        <div className={cn('relative size-full', !isReady && 'invisible')}>
+          <LazyPackOpeningViewer
+            card={card}
+            isReady={isReady}
+            onReadyAction={() => setIsReady(true)}
+            onTearAction={setIsTearing}
+            onCompleteAction={onRevealAction}
+          />
+        </div>
       </ErrorBoundaryWrapper>
 
       {!isReady && (
         <div
           role="status"
-          className="absolute inset-0 flex items-center justify-center bg-stage"
+          className="absolute inset-0 flex items-center justify-center"
         >
           <span className="sr-only">팩을 준비하는 중입니다</span>
           {/* 3D 팩이 나타날 자리와 크기에 맞춥니다. 세로로 긴 화면에서는 팩이 가운데보다 조금 아래에 있습니다 */}

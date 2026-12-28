@@ -26,7 +26,7 @@ export function ErrorFallback({ featureName, message, error }: IErrorFallback) {
 
   return (
     /* 휴대폰의 지도 탭처럼 누르기를 통과시키는 칸에서도 읽고 누를 수 있어야 합니다 */
-    <div className="pointer-events-auto bg-ground">
+    <div data-covers-map data-hides-clouds className="pointer-events-auto">
       <StateMessage title={message} onRetryAction={handleRetry}>
         <Button
           variant="ghost"
