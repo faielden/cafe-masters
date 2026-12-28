@@ -13,6 +13,7 @@ import FilterSheet from '@/components/collection/FilterSheet';
 import RecordForm from '@/components/collection/RecordForm';
 import { usePackOpening } from '@/components/opening/PackOpeningProvider';
 import Button from '@/components/shared/Button';
+import Facets from '@/components/shared/Facets';
 import ScreenHeader from '@/components/shared/ScreenHeader';
 import StateMessage from '@/components/shared/StateMessage';
 import {
@@ -326,7 +327,19 @@ export default function Collection() {
       </div>
 
       {isCovered && (
-        <div className="absolute inset-0 flex flex-col">
+        <div className="absolute inset-0 isolate flex flex-col">
+          {/* 휴대폰의 상세와 기록. 하단 탭의 뒤까지 이어집니다. 기록에는 탭이 없어 이 칸이 이미 화면 끝까지입니다 */}
+          {selected.card?.material && (
+            <Facets
+              material={selected.card.material}
+              className={cn(
+                'absolute inset-x-0 top-0 -z-10 w-full md:hidden',
+                isCollectionRecord
+                  ? 'h-full'
+                  : 'h-[calc(100%+var(--tabs-height))]',
+              )}
+            />
+          )}
           {!selected.card ? (
             <>
               <ScreenHeader onBackAction={() => goBack(APP_PATHS.COLLECTION)} />

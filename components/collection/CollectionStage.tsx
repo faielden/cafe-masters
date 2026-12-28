@@ -7,6 +7,7 @@ import OpenPackButton from '@/components/collection/OpenPackButton';
 import PhotoDialog from '@/components/collection/PhotoDialog';
 import Pocket from '@/components/shared/card/Pocket';
 import TiltCard from '@/components/shared/card/TiltCard';
+import Facets from '@/components/shared/Facets';
 import { useCollectionCard } from '@/hooks/supabase/collection';
 import { usePathMatcher } from '@/hooks/ui/usePathMatcher';
 import { cn } from '@/lib/cn';
@@ -90,43 +91,52 @@ export default function CollectionStage() {
   const { material } = card;
 
   return (
-    <div key={card.id} className="h-full overflow-y-auto">
-      <div className={LAYOUT_CLASS}>
-        <div className={CARD_CLASS}>
-          <TiltCard hasLight={!!material} className={POCKET_CLASS}>
-            <BigCard card={shownCard} isReadOnly={isCollectionRecord} />
-          </TiltCard>
+    <>
+      {/* 카드마다 새로 그리는 아래 칸에 넣으면 카드를 바꿀 때마다 하늘이 비칩니다 */}
+      {material && (
+        <Facets
+          material={material}
+          className="absolute inset-0 size-full transition-opacity duration-200 motion-reduce:transition-none starting:opacity-0"
+        />
+      )}
+      <div key={card.id} className="relative h-full overflow-y-auto">
+        <div className={LAYOUT_CLASS}>
+          <div className={CARD_CLASS}>
+            <TiltCard hasLight={!!material} className={POCKET_CLASS}>
+              <BigCard card={shownCard} isReadOnly={isCollectionRecord} />
+            </TiltCard>
+          </div>
+
+          <div className="min-w-0">
+            <header className="mb-3 lg:mb-[18px]">
+              <h2 className="text-[28px] leading-[1.3] font-bold tracking-[-.02em]">
+                {card.name}
+              </h2>
+              <p className="mt-1 text-[16.5px] text-ink-muted">
+                {formatLongDate(getCardDate(card))},{' '}
+                {material ? MATERIAL_LABELS[material as MaterialKey] : '미개봉'}
+              </p>
+            </header>
+
+            {material ? (
+              <CardRecord
+                card={shownCard}
+                isLeftAligned
+                isReadOnly={isCollectionRecord}
+              />
+            ) : (
+              <>
+                <OpenPackButton card={card} />
+                <div className="mt-5 border-b border-line">
+                  <CardLinks card={card} />
+                </div>
+              </>
+            )}
+          </div>
         </div>
 
-        <div className="min-w-0">
-          <header className="mb-3 lg:mb-[18px]">
-            <h2 className="text-[28px] leading-[1.3] font-bold tracking-[-.02em]">
-              {card.name}
-            </h2>
-            <p className="mt-1 text-[16.5px] text-ink-muted">
-              {formatLongDate(getCardDate(card))},{' '}
-              {material ? MATERIAL_LABELS[material as MaterialKey] : '미개봉'}
-            </p>
-          </header>
-
-          {material ? (
-            <CardRecord
-              card={shownCard}
-              isLeftAligned
-              isReadOnly={isCollectionRecord}
-            />
-          ) : (
-            <>
-              <OpenPackButton card={card} />
-              <div className="mt-5 border-b border-line">
-                <CardLinks card={card} />
-              </div>
-            </>
-          )}
-        </div>
+        <PhotoDialog card={card} />
       </div>
-
-      <PhotoDialog card={card} />
-    </div>
+    </>
   );
 }

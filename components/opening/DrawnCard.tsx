@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Button from '@/components/shared/Button';
 import CafeCard from '@/components/shared/card/CafeCard';
+import Facets from '@/components/shared/Facets';
 import { MATERIAL_LABELS } from '@/utils/shared/card';
 import type { ICardFace } from '@/utils/shared/cardFace';
 import {
@@ -40,31 +41,35 @@ export default function DrawnCard({
   useEffect(() => titleRef.current?.focus(), []);
 
   return (
-    <div className="flex size-full flex-col overflow-y-auto wrap-break-word break-keep text-ink transition-opacity duration-500 motion-reduce:transition-none starting:opacity-0">
-      <div className="m-auto flex w-full flex-col items-center px-[22px] py-6 text-center">
-        {/* 낮은 화면에서도 버튼까지 한눈에 보이도록 화면 높이에 맞춰 줄입니다 */}
-        <div className="w-[clamp(8rem,calc((100dvh-18.5rem)*10/14),15rem)]">
-          <CafeCard {...card} isAnimated />
+    /* 하늘에서 결정면으로, 뜯은 팩에서 카드로 함께 바뀝니다 */
+    <div className="relative size-full transition-opacity duration-500 motion-reduce:transition-none starting:opacity-0">
+      <Facets material={card.material} className="absolute inset-0 size-full" />
+      <div className="relative flex size-full flex-col overflow-y-auto wrap-break-word break-keep text-ink">
+        <div className="m-auto flex w-full flex-col items-center px-[22px] py-6 text-center">
+          {/* 낮은 화면에서도 버튼까지 한눈에 보이도록 화면 높이에 맞춰 줄입니다 */}
+          <div className="w-[clamp(8rem,calc((100dvh-18.5rem)*10/14),15rem)]">
+            <CafeCard {...card} isAnimated />
+          </div>
+          <h2
+            ref={titleRef}
+            tabIndex={-1}
+            className="mt-[30px] font-dunggeunmo text-[30px] outline-none"
+          >
+            {MATERIAL_LABELS[card.material]}
+          </h2>
+          <p className="mt-0.5 text-base text-ink-muted">
+            {getOrigin(card.material)}
+          </p>
         </div>
-        <h2
-          ref={titleRef}
-          tabIndex={-1}
-          className="mt-[30px] font-dunggeunmo text-[30px] outline-none"
-        >
-          {MATERIAL_LABELS[card.material]}
-        </h2>
-        <p className="mt-0.5 text-base text-ink-muted">
-          {getOrigin(card.material)}
-        </p>
-      </div>
-      <div className="mx-auto w-full max-w-[390px] shrink-0 px-[22px] pb-[max(1.625rem,env(safe-area-inset-bottom))]">
-        <Button text="컬렉션에 꽂기" onClick={onPlaceAction} />
-        <Button
-          variant="ghost"
-          text="별점과 코멘트 남기기"
-          onClick={onRecordAction}
-          customClassName="mt-1.5"
-        />
+        <div className="mx-auto w-full max-w-[390px] shrink-0 px-[22px] pb-[max(1.625rem,env(safe-area-inset-bottom))]">
+          <Button text="컬렉션에 꽂기" onClick={onPlaceAction} />
+          <Button
+            variant="ghost"
+            text="별점과 코멘트 남기기"
+            onClick={onRecordAction}
+            customClassName="mt-1.5"
+          />
+        </div>
       </div>
     </div>
   );

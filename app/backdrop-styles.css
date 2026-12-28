@@ -2,7 +2,7 @@
 * ======================================================
 * 배경 — 하늘
 *
-* 모양은 components/shared/Sky.tsx가 그리고 색은 여기서만 정합니다. 색을 바꿀 때는 이 파일만 고칩니다.
+* 배경의 색은 모두 이 파일이 정합니다. 색을 바꿀 때는 여기만 고칩니다. 모양은 components/shared/Sky.tsx가 그립니다.
 * 라이트는 <html data-sky>(dawn · day · dusk)를 따르고, 다크는 시간과 상관없이 밤입니다.
 * data-theme과 data-sky는 첫 그림 전에 정해집니다(utils/shared/sky.ts).
 * ======================================================
@@ -60,6 +60,134 @@
 /* 끝까지 당겼을 때와 iPhone의 주소창에 회색이 비치지 않게 합니다. 하늘이 없는 랜딩은 그대로입니다 */
 body:has(.sky) {
   background-color: var(--sky-top);
+}
+
+/*
+* ======================================================
+* 배경 — 결정면
+*
+* 모양은 components/shared/Facets.tsx가 그립니다. 재질마다 밝기 다섯 단계와 채도, 위아래의 색상을 정합니다.
+* ======================================================
+*/
+
+/* 흑요석 */
+.facets-obsidian {
+  --facet-1: 77%; --facet-2: 80%; --facet-3: 83%; --facet-4: 86%; --facet-5: 89%;
+  --facet-chroma: .03;
+  --facet-top: 265;
+  --facet-bottom: 240;
+}
+
+[data-theme='dark'] .facets-obsidian {
+  --facet-1: 16%; --facet-2: 19%; --facet-3: 22%; --facet-4: 25%; --facet-5: 28%;
+  --facet-chroma: .035;
+  --facet-top: 265;
+  --facet-bottom: 240;
+}
+
+/* 자수정 */
+.facets-amethyst {
+  --facet-1: 84%; --facet-2: 86.5%; --facet-3: 88.5%; --facet-4: 90.5%; --facet-5: 92.5%;
+  --facet-chroma: .075;
+  --facet-top: 300;
+  --facet-bottom: 275;
+}
+
+[data-theme='dark'] .facets-amethyst {
+  --facet-1: 23%; --facet-2: 25.5%; --facet-3: 28%; --facet-4: 30.5%; --facet-5: 33%;
+  --facet-chroma: .08;
+  --facet-top: 300;
+  --facet-bottom: 270;
+}
+
+/* 에메랄드 */
+.facets-emerald {
+  --facet-1: 84%; --facet-2: 86.5%; --facet-3: 88.5%; --facet-4: 90.5%; --facet-5: 92.5%;
+  --facet-chroma: .085;
+  --facet-top: 162;
+  --facet-bottom: 190;
+}
+
+[data-theme='dark'] .facets-emerald {
+  --facet-1: 23%; --facet-2: 25.5%; --facet-3: 28%; --facet-4: 30.5%; --facet-5: 33%;
+  --facet-chroma: .06;
+  --facet-top: 165;
+  --facet-bottom: 200;
+}
+
+/* 금 */
+.facets-gold {
+  --facet-1: 86%; --facet-2: 88.5%; --facet-3: 90.5%; --facet-4: 92.5%; --facet-5: 94.5%;
+  --facet-chroma: .095;
+  --facet-top: 92;
+  --facet-bottom: 70;
+}
+
+[data-theme='dark'] .facets-gold {
+  --facet-1: 23%; --facet-2: 25.5%; --facet-3: 28%; --facet-4: 30.5%; --facet-5: 33%;
+  --facet-chroma: .05;
+  --facet-top: 85;
+  --facet-bottom: 60;
+}
+
+/* 호박 */
+.facets-amber {
+  --facet-1: 85%; --facet-2: 87.5%; --facet-3: 89.5%; --facet-4: 91.5%; --facet-5: 93.5%;
+  --facet-chroma: .1;
+  --facet-top: 60;
+  --facet-bottom: 38;
+}
+
+[data-theme='dark'] .facets-amber {
+  --facet-1: 23%; --facet-2: 25.5%; --facet-3: 28%; --facet-4: 30.5%; --facet-5: 33%;
+  --facet-chroma: .065;
+  --facet-top: 52;
+  --facet-bottom: 30;
+}
+
+/* 운모 */
+.facets-mica {
+  --facet-1: 87%; --facet-2: 89.5%; --facet-3: 91.5%; --facet-4: 93.5%; --facet-5: 95.5%;
+  --facet-chroma: .03;
+  --facet-top: 140;
+  --facet-bottom: 105;
+}
+
+[data-theme='dark'] .facets-mica {
+  --facet-1: 25%; --facet-2: 27.5%; --facet-3: 30%; --facet-4: 32.5%; --facet-5: 35%;
+  --facet-chroma: .022;
+  --facet-top: 145;
+  --facet-bottom: 110;
+}
+
+/* 라브라도라이트 */
+.facets-labradorite {
+  --facet-1: 84%; --facet-2: 86.5%; --facet-3: 88.5%; --facet-4: 90.5%; --facet-5: 92.5%;
+  --facet-chroma: .085;
+  --facet-top: 222;
+  --facet-bottom: 270;
+}
+
+[data-theme='dark'] .facets-labradorite {
+  --facet-1: 23%; --facet-2: 25.5%; --facet-3: 28%; --facet-4: 30.5%; --facet-5: 33%;
+  --facet-chroma: .085;
+  --facet-top: 222;
+  --facet-bottom: 285;
+}
+
+/* 아카이브 */
+.facets-archive {
+  --facet-1: 86%; --facet-2: 88.5%; --facet-3: 90.5%; --facet-4: 92.5%; --facet-5: 94.5%;
+  --facet-chroma: .042;
+  --facet-top: 85;
+  --facet-bottom: 65;
+}
+
+[data-theme='dark'] .facets-archive {
+  --facet-1: 24%; --facet-2: 26.5%; --facet-3: 29%; --facet-4: 31.5%; --facet-5: 34%;
+  --facet-chroma: .03;
+  --facet-top: 75;
+  --facet-bottom: 50;
 }
 
 /*
