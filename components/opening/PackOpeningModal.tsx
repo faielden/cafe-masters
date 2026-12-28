@@ -1,19 +1,59 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import CafeInterior from '@/components/opening/CafeInterior';
 import DrawnCard, { type IDrawnCardView } from '@/components/opening/DrawnCard';
 import OpeningStage, {
   type IOpeningStage,
 } from '@/components/opening/OpeningStage';
-import Sky from '@/components/shared/Sky';
 
-export interface IPackOpeningModal
-  extends Omit<IDrawnCardView, 'card'>,
-    Omit<IOpeningStage, 'card'> {
-  /** 서버가 저장한 카드. null이면 창을 닫습니다 */
-  card: IOpeningStage['card'] | null;
+export interface IPackOpening
+  extends IDrawnCardView,
+    Omit<IOpeningStage, 'isTearing' | 'onTearAction'> {
   /** 팩을 뜯고 결과 화면으로 넘어갔는지 */
   isRevealed: boolean;
+}
+
+/** 창의 내용. 열 때마다 새로 만들어져 뜯던 상태가 다음 팩에 남지 않습니다 */
+function PackOpening({
+  card,
+  isRevealed,
+  onRevealAction,
+  onCloseAction,
+  onPlaceAction,
+  onRecordAction,
+}: IPackOpening) {
+  const [isTearing, setIsTearing] = useState(false);
+
+  return (
+    <>
+      {/* 뽑은 카드가 나타나는 동안에도 남아 결정면과 겹쳐 바뀝니다 */}
+      <CafeInterior
+        isDimmed={isTearing || isRevealed}
+        className="absolute inset-0 -z-10"
+      />
+      {isRevealed ? (
+        <DrawnCard
+          card={card}
+          onPlaceAction={onPlaceAction}
+          onRecordAction={onRecordAction}
+        />
+      ) : (
+        <OpeningStage
+          card={card}
+          isTearing={isTearing}
+          onTearAction={setIsTearing}
+          onRevealAction={onRevealAction}
+          onCloseAction={onCloseAction}
+        />
+      )}
+    </>
+  );
+}
+
+export interface IPackOpeningModal extends Omit<IPackOpening, 'card'> {
+  /** 서버가 저장한 카드. null이면 창을 닫습니다 */
+  card: IPackOpening['card'] | null;
 }
 
 /**
@@ -23,12 +63,9 @@ export interface IPackOpeningModal
  */
 export default function PackOpeningModal({
   card,
-  isRevealed,
-  onRevealAction,
-  onCloseAction,
-  onPlaceAction,
-  onRecordAction,
+  ...props
 }: IPackOpeningModal) {
+  const { isRevealed, onCloseAction } = props;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const isOpen = card !== null;
 
@@ -69,24 +106,7 @@ export default function PackOpeningModal({
       onKeyDown={event => event.stopPropagation()}
       className="on-backdrop fixed inset-0 isolate m-0 size-full max-h-none max-w-none bg-transparent outline-none"
     >
-      {card && (
-        <>
-          <Sky className="absolute inset-0 -z-10" />
-          {isRevealed ? (
-            <DrawnCard
-              card={card}
-              onPlaceAction={onPlaceAction}
-              onRecordAction={onRecordAction}
-            />
-          ) : (
-            <OpeningStage
-              card={card}
-              onRevealAction={onRevealAction}
-              onCloseAction={onCloseAction}
-            />
-          )}
-        </>
-      )}
+      {card && <PackOpening card={card} {...props} />}
     </dialog>
   );
 }

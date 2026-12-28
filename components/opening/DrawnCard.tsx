@@ -41,7 +41,7 @@ export default function DrawnCard({
   useEffect(() => titleRef.current?.focus(), []);
 
   return (
-    /* 하늘에서 결정면으로, 뜯은 팩에서 카드로 함께 바뀝니다 */
+    /* 카페에서 결정면으로, 뜯은 팩에서 카드로 함께 바뀝니다 */
     <div className="relative size-full transition-opacity duration-500 motion-reduce:transition-none starting:opacity-0">
       <Facets material={card.material} className="absolute inset-0 size-full" />
       <div className="relative flex size-full flex-col overflow-y-auto wrap-break-word break-keep text-ink">

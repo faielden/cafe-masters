@@ -24,21 +24,12 @@ import {
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { IMAGE_PATHS } from '@/lib/paths';
 import { drawCardFace, type ICardFace } from '@/utils/shared/cardFace';
-
-/** Blender 카메라의 종횡비. 이보다 좁은 화면에서는 가로 화각을 이 기준으로 고정합니다 */
-const BLENDER_ASPECT = 0.75;
-
-/** 팩의 아래 끝에서 다 올라온 카드의 위 끝까지가 Blender 화면 높이에서 차지하는 비율. 화면 가운데가 중심입니다 */
-const ACTION_HEIGHT = 0.86;
-
-/** 안내와 건너뛰기가 놓이는 아래쪽 높이(px). OpeningStage의 배치와 같습니다 */
-const CONTROLS_HEIGHT = 165;
-const TOP_MARGIN = 16;
+import { getPackLayout } from '@/utils/shared/packLayout';
 
 /**
  * Blender area light를 대신하는 방향광
  * @description glTF가 area light를 내보내지 못해 위치 노드만 남습니다.
- * 남색 팩이 라이트와 다크의 바탕에 묻히지 않도록 테두리 빛(Rim)은 세게, 환경광은 약하게 맞췄습니다.
+ * 남색 팩이 배경에 묻히지 않도록 테두리 빛(Rim)은 세게, 환경광은 약하게 맞췄습니다.
  */
 const LIGHTS = [
   { node: 'KeyLight', intensity: 2.4 },
@@ -113,8 +104,7 @@ export default function PackScene({
 
 /**
  * GLB의 PackCamera를 기본 카메라로 씁니다
- * @description 좁은 화면에서는 화각을 넓혀 Blender의 가로 구도를 지키고, 낮은 화면에서는 팩이 아래의 안내와
- * 겹치지 않을 만큼만 위로 올립니다. 올려도 카드가 잘리면 화각을 더 넓힙니다.
+ * @description 화각과 높이는 getPackLayout이 정합니다. 배경의 테이블도 같은 값으로 그려 팩이 그 위에 놓입니다.
  */
 function usePackCamera(camera: PerspectiveCamera) {
   const set = useThree(state => state.set);
@@ -127,13 +117,7 @@ function usePackCamera(camera: PerspectiveCamera) {
   useLayoutEffect(() => set({ camera }), [set, camera]);
 
   useLayoutEffect(() => {
-    const zoomOut = Math.max(
-      1,
-      (BLENDER_ASPECT * height) / width,
-      (ACTION_HEIGHT * height) / (height - CONTROLS_HEIGHT - TOP_MARGIN),
-    );
-    const packBottom = (height / 2) * (1 + ACTION_HEIGHT / zoomOut);
-    const lift = Math.max(0, packBottom - (height - CONTROLS_HEIGHT));
+    const { zoomOut, lift } = getPackLayout(width, height);
 
     camera.fov =
       (Math.atan(Math.tan((baseFov * Math.PI) / 360) * zoomOut) * 360) /
