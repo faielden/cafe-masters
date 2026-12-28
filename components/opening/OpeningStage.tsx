@@ -5,11 +5,16 @@ import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import LazyPackOpeningViewer from '@/components/opening/LazyPackOpeningViewer';
 import PackFront from '@/components/opening/PackFront';
 import { ErrorBoundaryWrapper } from '@/components/shared/ErrorBoundaryWrapper';
+import { useViewportSize } from '@/hooks/ui/useViewportSize';
 import { cn } from '@/lib/cn';
 import type { ICardFace } from '@/utils/shared/cardFace';
+import { getPackLayout } from '@/utils/shared/packLayout';
 
 export interface IOpeningStage {
   card: ICardFace;
+  /** 뜯기 시작했는지. 처음으로 되돌리면 false입니다 */
+  isTearing: boolean;
+  onTearAction: (isTearing: boolean) => void;
   /** 끝까지 뜯었거나, 건너뛰었거나, 연출을 불러오지 못했을 때. 결과 화면으로 넘어갑니다 */
   onRevealAction: () => void;
   onCloseAction: () => void;
@@ -24,11 +29,15 @@ const READY_TIMEOUT_MS = 8_000;
  */
 export default function OpeningStage({
   card,
+  isTearing,
+  onTearAction,
   onRevealAction,
   onCloseAction,
 }: IOpeningStage) {
   const [isReady, setIsReady] = useState(false);
-  const [isTearing, setIsTearing] = useState(false);
+
+  const { width, height } = useViewportSize();
+  const { pack } = getPackLayout(width, height);
 
   useEffect(() => {
     if (isReady) return;
@@ -37,8 +46,7 @@ export default function OpeningStage({
   }, [isReady, onRevealAction]);
 
   return (
-    <div className="relative size-full text-ink">
-      <div aria-hidden className="moonlight absolute inset-0" />
+    <div className="on-cafe relative size-full text-ink">
       <ErrorBoundaryWrapper
         featureName="카드팩 개봉"
         message="개봉 연출을 불러오지 못했습니다"
@@ -50,20 +58,20 @@ export default function OpeningStage({
             card={card}
             isReady={isReady}
             onReadyAction={() => setIsReady(true)}
-            onTearAction={setIsTearing}
+            onTearAction={onTearAction}
             onCompleteAction={onRevealAction}
           />
         </div>
       </ErrorBoundaryWrapper>
 
       {!isReady && (
-        <div
-          role="status"
-          className="absolute inset-0 flex items-center justify-center"
-        >
+        <div role="status">
           <span className="sr-only">팩을 준비하는 중입니다</span>
-          {/* 3D 팩이 나타날 자리와 크기에 맞춥니다. 세로로 긴 화면에서는 팩이 가운데보다 조금 아래에 있습니다 */}
-          <div className="relative w-[min(54vw,38dvh)] translate-y-[max(0px,calc((100dvh-164vw)*.24))]">
+          {/* 3D 팩이 나타날 자리와 크기에 맞춥니다 */}
+          <div
+            className="absolute -translate-x-1/2 -translate-y-full"
+            style={{ left: pack.centerX, top: pack.bottom, width: pack.width }}
+          >
             <PackFront />
             <i
               aria-hidden
@@ -73,8 +81,9 @@ export default function OpeningStage({
         </div>
       )}
 
+      {/* 안내와 버튼의 자리는 px입니다. 카페의 테이블과 천장도 px로 놓여, rem으로 두면 글자를 키울 때 어긋납니다 */}
       {isReady && !isTearing && (
-        <p className="pointer-events-none absolute inset-x-0 bottom-[calc(max(1.375rem,env(safe-area-inset-bottom))+3.5rem)] text-center text-lg font-[650]">
+        <p className="pointer-events-none absolute inset-x-0 bottom-[calc(max(22px,env(safe-area-inset-bottom))+56px)] text-center text-lg font-[650]">
           {/* 화면 폭이 아니라 손으로 미는 기기인지로 나눕니다. 태블릿은 폭이 데스크톱과 같습니다 */}
           <span className="hidden flex-col items-center gap-2 pointer-coarse:flex">
             <ArrowUp
@@ -84,7 +93,8 @@ export default function OpeningStage({
             />
             위로 밀어 팩을 뜯으세요
           </span>
-          <span className="flex flex-col items-center gap-2 pointer-coarse:hidden">
+          {/* 좁은 창에서 글자를 키워도 한 줄이게 합니다. 두 줄이면 테이블의 윗면까지 올라갑니다 */}
+          <span className="flex flex-col items-center gap-2 text-[length:min(1.125rem,7.8vw)] pointer-coarse:hidden">
             <ArrowDown
               aria-hidden
               strokeWidth={1.8}
@@ -98,7 +108,7 @@ export default function OpeningStage({
       <button
         type="button"
         onClick={onRevealAction}
-        className="absolute bottom-[max(1.375rem,env(safe-area-inset-bottom))] left-1/2 h-12 -translate-x-1/2 cursor-pointer px-5 text-base font-semibold text-ink-muted"
+        className="absolute bottom-[max(22px,env(safe-area-inset-bottom))] left-1/2 h-[48px] -translate-x-1/2 cursor-pointer px-5 text-base font-semibold whitespace-nowrap text-ink-muted"
       >
         건너뛰기
       </button>
@@ -106,7 +116,7 @@ export default function OpeningStage({
         type="button"
         aria-label="개봉 화면 닫기"
         onClick={onCloseAction}
-        className="absolute top-[max(.875rem,env(safe-area-inset-top))] right-3.5 flex size-11 cursor-pointer items-center justify-center md:right-6"
+        className="absolute top-[max(14px,env(safe-area-inset-top))] right-[14px] flex size-[44px] cursor-pointer items-center justify-center md:right-[24px]"
       >
         <X aria-hidden strokeWidth={1.8} />
       </button>
