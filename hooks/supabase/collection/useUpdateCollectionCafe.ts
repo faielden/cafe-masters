@@ -17,6 +17,14 @@ export interface IUpdateCollectionCafeInput {
   cafe: Partial<CollectionFormData>;
 }
 
+/** 사진을 올리지 못한 이유. 서버가 보낸 글은 이 가운데 하나일 때만 화면에 보여 줍니다 */
+const UPLOAD_ERRORS: string[] = [
+  TOAST_ERROR.UPLOAD_IMAGE_SIZE,
+  TOAST_ERROR.UPLOAD_IMAGE_TYPE,
+  TOAST_ERROR.UPLOAD_IMAGE_UNREADABLE,
+  TOAST_ERROR.UPLOAD_IMAGE_FAILED,
+];
+
 /** 올린 사진의 주소. 저장에 실패해 다시 누르면 같은 파일을 또 올리지 않습니다 */
 const uploadedUrls = new WeakMap<File, string>();
 
@@ -30,9 +38,9 @@ const uploadPhoto = async (file: File): Promise<string> => {
     method: 'POST',
     body,
   });
-  if (!response.ok) throw new Error(await response.text());
+  const { url, error } = await response.json();
+  if (!response.ok) throw new Error(error);
 
-  const { url } = await response.json();
   uploadedUrls.set(file, url);
   return url;
 };
@@ -47,7 +55,11 @@ const toRecord = async ({
 
   const url = await uploadPhoto(image).catch(error => {
     console.error(CONSOLE_ERROR.UPLOAD_IMAGE, error);
-    throw new Error(TOAST_ERROR.UPLOAD_IMAGE_FAILED);
+    throw new Error(
+      UPLOAD_ERRORS.includes(error.message)
+        ? error.message
+        : TOAST_ERROR.UPLOAD_IMAGE_FAILED,
+    );
   });
   return { ...record, image: url };
 };
@@ -113,8 +125,8 @@ export function useUpdateCollectionCafe() {
       console.error(CONSOLE_ERROR.EDIT_COLLECTION_CAFE, error);
       if (isOverwritten(input)) return;
       toast.error(
-        error.message === TOAST_ERROR.UPLOAD_IMAGE_FAILED
-          ? TOAST_ERROR.UPLOAD_IMAGE_FAILED
+        UPLOAD_ERRORS.includes(error.message)
+          ? error.message
           : TOAST_ERROR.EDIT_COLLECTION,
       );
     },
