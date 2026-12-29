@@ -108,6 +108,7 @@ export default function PackScene({
  */
 function usePackCamera(camera: PerspectiveCamera) {
   const set = useThree(state => state.set);
+  const get = useThree(state => state.get);
   const { width, height } = useThree(state => state.size);
 
   /* fov를 직접 바꾸므로 Blender 원래 값을 처음 한 번만 보관합니다 */
@@ -116,16 +117,18 @@ function usePackCamera(camera: PerspectiveCamera) {
 
   useLayoutEffect(() => set({ camera }), [set, camera]);
 
+  /* 인자로 받은 카메라를 바꾸지 않고, 위에서 스토어에 넣은 같은 카메라를 꺼내 바꿉니다(useRoomEnvironment와 같은 이유) */
   useLayoutEffect(() => {
     const { zoomOut, lift } = getPackLayout(width, height);
+    const packCamera = get().camera as PerspectiveCamera;
 
-    camera.fov =
+    packCamera.fov =
       (Math.atan(Math.tan((baseFov * Math.PI) / 360) * zoomOut) * 360) /
       Math.PI;
-    camera.aspect = width / height;
-    camera.setViewOffset(width, height, 0, lift, width, height);
+    packCamera.aspect = width / height;
+    packCamera.setViewOffset(width, height, 0, lift, width, height);
     invalidate();
-  }, [camera, width, height, baseFov]);
+  }, [get, camera, width, height, baseFov]);
 }
 
 /** 반사용 환경광. drei Environment 프리셋은 외부 CDN에서 HDR을 받으므로 RoomEnvironment를 굽습니다 */

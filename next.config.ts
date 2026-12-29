@@ -9,51 +9,23 @@ const pwaConfig = withPWA({
 });
 
 const nextConfig: NextConfig = {
+  /* 켜 두면 next dev가 시작할 때마다 AGENTS.md를 만들고 고칩니다. 이 저장소의 규칙은 .claude/에 있습니다 */
+  agentRules: false,
   experimental: {
     turbopackFileSystemCacheForDev: true,
+    agentUpgrade: false,
   },
   turbopack: {},
   reactCompiler: true,
   images: {
     formats: ['image/avif', 'image/webp'],
     qualities: [75, 100],
-    dangerouslyAllowSVG: true,
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'postfiles.pstatic.net',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'blogfiles.pstatic.net',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'via.placeholder.com',
-        port: '',
-        pathname: '/**',
-      },
       {
         protocol: 'https',
         hostname: 'vsemazasjbizehcambul.supabase.co',
         port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'res.cloudinary.com',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'picsum.photos',
-        port: '',
-        pathname: '/**',
+        pathname: '/storage/v1/object/public/**',
       },
     ],
   },

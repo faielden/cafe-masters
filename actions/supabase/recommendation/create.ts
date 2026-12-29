@@ -1,9 +1,7 @@
 'use server';
 
-import { createClient } from '@supabase/supabase-js';
 import { createServerSupabaseClient } from "@/utils/supabase/server";
 import { RecommendationRowInsert } from "@/actions/supabase/recommendation";
-import { Database } from '@/types_db';
 
 /**
  * 추천 카페 추가 (관리자 전용)
@@ -26,13 +24,7 @@ export async function createRecommendationCafe(cafe: RecommendationRowInsert): P
     if (userError || !userData) throw new Error(`사용자 정보를 가져올 수 없습니다: ${userError?.message}`);
     if (!userData.admin) throw new Error(`관리자 권한이 필요합니다. (현재 admin: ${userData.admin})`);
 
-    // Service Role 키로 직접 클라이언트 생성 (RLS 우회)
-    const supabaseAdmin = createClient<Database>(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_SUPABASE_SERVICE_ROLE!
-    );
-
-    const { error } = await supabaseAdmin.from('recommendation').insert({
+    const { error } = await supabase.from('recommendation').insert({
         ...cafe,
         created_at: new Date().toISOString(),
     });

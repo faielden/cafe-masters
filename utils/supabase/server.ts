@@ -1,22 +1,17 @@
-'use server';
+import 'server-only';
 
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { Database } from '@/types_db';
 
 // 오로지 서버 사이드에서만 사용 가능하다
-export const createServerSupabaseClient = async (
-  cookieStore?: Awaited<ReturnType<typeof cookies>>,
-  admin: boolean = false,
-) => {
+export const createServerSupabaseClient = async () => {
   // Promise<ReadonlyRequestCookies>를 반환하므로 결과값을 await하여 resolved된 쿠키 스토어를 사용해야한다
-  const resolvedCookieStore = cookieStore || (await cookies());
+  const resolvedCookieStore = await cookies();
 
   return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    admin
-      ? process.env.NEXT_SUPABASE_SERVICE_ROLE!
-      : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
         get(name: string) {
@@ -46,11 +41,3 @@ export const createServerSupabaseClient = async (
     },
   );
 };
-
-export const createServerSupabaseAdminClient = async (
-  cookieStore?: Awaited<ReturnType<typeof cookies>>,
-) => {
-  const resolvedCookieStore = cookieStore || (await cookies());
-  return createServerSupabaseClient(resolvedCookieStore, true);
-};
-
