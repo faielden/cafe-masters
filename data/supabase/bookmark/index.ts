@@ -1,2 +1,1 @@
-export { getBookmarkCafes, getBookmarkCafeById } from '@/data/supabase/bookmark/getData';
-export { getBookmarkCounts } from '@/data/supabase/bookmark/getCounts';
+export { getBookmarkCafes } from '@/data/supabase/bookmark/getData';

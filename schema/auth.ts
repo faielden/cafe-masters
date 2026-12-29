@@ -6,7 +6,7 @@ import { z } from 'zod';
 export const signInFormSchema = z.object({
   email: z
     .string()
-    .min(1, '이메일을 입력해주세요')
+    .min(1, '이메일을 입력해 주세요')
     .email('유효하지 않은 이메일 형식입니다'),
   password: z
     .string()
@@ -19,7 +19,7 @@ export const signInFormSchema = z.object({
 export const signUpFormSchema = z.object({
   email: z
     .string()
-    .min(1, '이메일을 입력해주세요')
+    .min(1, '이메일을 입력해 주세요')
     .email('유효하지 않은 이메일 형식입니다'),
   password: z
     .string()
@@ -28,17 +28,6 @@ export const signUpFormSchema = z.object({
       /^(?=.*[a-zA-Z])(?=.*\d).*$/,
       '비밀번호는 영문과 숫자를 포함해야 합니다'
     ),
-  nickname: z
-    .string()
-    .min(2, '닉네임은 최소 2자 이상이어야 합니다')
-    .max(10, '닉네임은 최대 10자까지 입력 가능합니다')
-    .regex(
-      /^[가-힣a-zA-Z0-9]+$/,
-      '닉네임은 한글, 영문, 숫자만 입력 가능합니다'
-    ),
-  gender: z.enum(['male', 'female'], {
-    required_error: '성별을 선택해주세요',
-  }),
 });
 
 /** OTP 인증 폼 스키마
@@ -58,8 +47,8 @@ export const otpFormSchema = z.object({
 export const resetPasswordRequestSchema = z.object({
   email: z
     .string()
-    .min(1, '이메일을 입력해주세요')
-    .email('올바른 이메일 형식을 입력해주세요'),
+    .min(1, '이메일을 입력해 주세요')
+    .email('올바른 이메일 형식을 입력해 주세요'),
 });
 
 /** 비밀번호 재설정 폼 스키마

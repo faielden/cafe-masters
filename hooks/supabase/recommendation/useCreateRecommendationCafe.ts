@@ -14,7 +14,6 @@ export function useCreateRecommendationCafe() {
     mutationFn: async (memo: RecommendationRowInsert) => await createRecommendationCafe(memo),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: recommendationCafeQuery.all() });
-      queryClient.invalidateQueries({ queryKey: recommendationCafeQuery.counts() });
     },
     onError: error => {
       console.error(CONSOLE_ERROR.CREATE_RECOMMENDATION_CAFE, error);

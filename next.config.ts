@@ -58,6 +58,27 @@ const nextConfig: NextConfig = {
     ],
   },
   compress: true,
+  /* 이미 공유한 옛 주소를 새 화면으로 잇습니다. 쿼리(?name=)는 그대로 넘어갑니다.
+     영구 이동으로 두면 브라우저가 기억해, 배포를 되돌렸을 때 옛 화면을 열 수 없습니다 */
+  redirects: async () =>
+    [
+      { source: '/search', destination: '/map/search' },
+      { source: '/search/detail/:id', destination: '/map/detail/:id' },
+      { source: '/bookmark', destination: '/map?layer=bookmark' },
+      { source: '/bookmark/detail/:id', destination: '/map/detail/:id' },
+      { source: '/recommendation', destination: '/map?layer=recommendation' },
+      { source: '/recommendation/detail/:id', destination: '/map/detail/:id' },
+      /* 시험 세션(/test/session)에서 카드 상세를 새로고침할 때. 배포본에는 없습니다 */
+      ...(process.env.NODE_ENV === 'development'
+        ? [
+            {
+              source: '/collection/detail/:path*',
+              has: [{ type: 'cookie' as const, key: 'testSession' }],
+              destination: '/test/session?to=/collection/detail/:path*',
+            },
+          ]
+        : []),
+    ].map(redirect => ({ ...redirect, permanent: false })),
   webpack: (
     config,
     { isServer }: { isServer: boolean },

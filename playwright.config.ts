@@ -8,6 +8,8 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/smoke',
   forbidOnly: !!process.env.CI,
+  /* SDK와 타일을 20초씩 기다린 후 이유를 판정할 시간이 남아야 합니다 */
+  timeout: 60_000,
   /* 외부 네트워크를 거치므로 일시적인 실패는 한 번 재시도합니다 */
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['list']] : [['list']],

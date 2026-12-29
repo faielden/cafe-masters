@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createBrowserSupabaseClient } from '@/utils/supabase/client';
 import { getAuthErrorMessage } from '@/utils/shared/authError';
 import { toast } from 'react-toastify';
+import { APP_PATHS } from '@/lib/paths';
 
 export function useVerifyOtpCode() {
   const supabase = createBrowserSupabaseClient();
@@ -23,7 +24,7 @@ export function useVerifyOtpCode() {
 
     onSuccess: async () => {
       sessionStorage.removeItem('signup_email');
-      router.replace('/main');
+      router.replace(APP_PATHS.COLLECT);
     },
 
     onError: error => {
@@ -32,5 +33,6 @@ export function useVerifyOtpCode() {
     },
   });
 
-  return { verifyOtpCode: verifyOtpCode.mutate, verifyOtpPending: verifyOtpCode.isPending };
+  /* 끝난 후에도 화면이 바뀔 때까지 막습니다 */
+  return { verifyOtpCode: verifyOtpCode.mutate, verifyOtpPending: verifyOtpCode.isPending || verifyOtpCode.isSuccess };
 }

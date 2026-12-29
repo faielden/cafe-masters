@@ -1,7 +1,100 @@
 @import "tailwindcss";
 
+/*
+* ======================================================
+* 톤 - 팩의 남색(#1c2233, OKLCH hue 268) 한 색조에서 명도만 바꾼 값
+* 화려한 색은 카드가 냅니다. 빨간색 계열은 danger 하나이고 오류 안내에만 씁니다.
+* 테마는 <html data-theme>가 정합니다. 컴포넌트에서 테마로 클래스를 고르지 않습니다.
+*
+* 배경(하늘과 결정면) 위에서는 app/backdrop-styles.css의 반투명한 값이 이깁니다.
+* 불투명한 창 · 패널 · 입력칸은 여기의 값을 다시 선언해 원래 톤으로 돌아옵니다.
+* ======================================================
+*/
+:root,
+.bg-panel,
+.bg-field {
+  color-scheme: light;
+
+  --ground: oklch(89.5% .013 268);
+  --pocket: oklch(82.5% .018 268);
+  --panel: oklch(97% .005 268);
+  --tabbar: oklch(94% .008 268);
+  --field: #fff;
+  --ink: #1c2233;
+  --ink-muted: oklch(43% .034 268);
+  --line: oklch(80% .018 268);
+  --hair: oklch(70% .022 268);
+  --cta: #1c2233;
+  --cta-ink: #ede6d0;
+  /* 포켓 위에서는 대비가 4.5에 못 미치므로 오류 문구를 두지 않습니다 */
+  --danger: oklch(48% .17 25);
+
+  /* 포켓의 테두리 빛, 반사의 세기, 안쪽 그늘 (app/card-styles.css) */
+  --pocket-rim: rgba(255, 255, 255, .9);
+  --pocket-shine: .42;
+  --pocket-deep: rgba(28, 34, 51, .2);
+}
+
+[data-theme='dark'],
+[data-theme='dark'] .bg-panel,
+[data-theme='dark'] .bg-field {
+  color-scheme: dark;
+
+  --ground: #1c2233;
+  --pocket: oklch(35% .042 268);
+  --panel: oklch(30.5% .038 268);
+  --tabbar: oklch(22% .028 268);
+  --field: oklch(36% .04 268);
+  --ink: #ede6d0;
+  --ink-muted: oklch(74% .03 268);
+  --line: oklch(41% .042 268);
+  --hair: oklch(50% .045 268);
+  --cta: #ede6d0;
+  --cta-ink: #1c2233;
+  --danger: oklch(76% .13 25);
+
+  --pocket-rim: rgba(255, 255, 255, .3);
+  --pocket-shine: .17;
+  --pocket-deep: rgba(0, 0, 0, .38);
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-pocket: var(--pocket);
+  --color-panel: var(--panel);
+  --color-tabbar: var(--tabbar);
+  --color-field: var(--field);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-hair: var(--hair);
+  --color-cta: var(--cta);
+  --color-cta-ink: var(--cta-ink);
+  --color-danger: var(--danger);
+
+  /* 아래에서 올라오는 창 (BottomSheet) */
+  --animate-sheet-up: sheet-up .22s ease-out;
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  /* 데스크톱에서 가운데에 뜨는 창 (BottomSheet의 isCentered) */
+  --animate-modal-in: modal-in .15s ease-out;
+
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
 body {
   overflow-x: hidden;
+  background-color: var(--ground);
+  color: var(--ink);
 }
 
 /* 
@@ -28,18 +121,12 @@ body {
   * ====================================================== 
   */
   --color-main-100: oklch(84.11% 0.081 26.55);
-  --color-main-200: oklch(78.57% 0.111 27.15);
-  --color-main-300: oklch(72.8% 0.138 27.73);
-  --color-main-400: oklch(66.78% 0.163 28.3);
   --color-main-500: oklch(60.49% 0.185 28.84);
   --color-main-600: oklch(55.58% 0.174 29.2);
-  --color-main-700: oklch(50.48% 0.162 29.53);
-  --color-main-800: oklch(45.17% 0.15 29.84);
   --color-main-900: oklch(39.64% 0.137 30.13);
 
   --color-main: var(--color-main-500);
   --color-main-light: var(--color-main-100);
-  --color-main-shadow: var(--color-main-600);
   --color-main-dark: var(--color-main-900);
 
   /* 텍스트 컬러*/
@@ -47,58 +134,16 @@ body {
 
   --color-dark-bg: var(--color-gray-900);
 
-  /* 컨테이너 */
-  --color-sidebar-background: var(--color-gray-100);
-
-  /* 바인더 내지 - 카드가 꽂히는 면
-     카드보다 확실히 어두워야 경계가 살고 광택이 읽힙니다.
-     라이트에서도 순백 계열은 금지이며 가장 밝은 재질(운모)보다 낮은 명도를 유지합니다 */
-  --color-binder: oklch(34.5% 0.014 232);
-  --color-binder-light: oklch(72% 0.012 236);
-  --color-binder-edge: oklch(28% 0.012 232);
-  --color-binder-edge-light: oklch(64% 0.011 236);
-
-  /* 바인더 케이스 - 사이드바 껍데기. 내지와 목록이 놓이는 지면입니다.
-     내지(binder)보다 어두워 서랍이 안쪽으로 들어가 보이게 합니다 */
-  --color-case: oklch(96% 0.004 96);
-  --color-case-dark: oklch(21% 0.008 250);
-
   /* 인쇄면 - 유리를 걷어낸 자리에 놓이는 불투명 면
      이 앱의 주인공은 만질 수 있는 수집품이므로 그것을 담는 그릇도 물성을 가져야 합니다 */
   --color-paper: oklch(97.2% 0.004 96);
   --color-paper-edge: oklch(88% 0.006 96);
-  --color-paper-dark: oklch(27.5% 0.008 250);
-  --color-paper-dark-edge: oklch(36% 0.01 250);
-
-  /* 북마크 아이콘 */
-  --color-bookmark: var(--color-yellow-400);
-  --color-unbookmark: var(--color-gray-400);
-
-  /* 추천 & 수집 뱃지 */
-  --color-recommendation: oklch(79.32% 0.196 159.88);
-  --color-collection-side: oklch(87.84% 0.279 145.33);
-  --color-collection-center: oklch(60.39% 0.239 279.53);
 
   /* 별점 색상 */
   --color-rating-star: var(--color-yellow-300);
 
   /* 다크 모드 */
   --color-dark-text: var(--color-white);
-  --color-dark-background: var(--color-gray-800);
-  --color-dark-border: var(--color-main-800);
-  --color-dark-shadow: var(--color-gray-600);
-
-  /* 티어 뱃지 */
-  --color-beginner: oklch(64.33% 0.023 259.32);
-  --color-junior: oklch(45.16% 0.316 269.89);
-  --color-senior: oklch(69.58% 0.222 53.94);
-  --color-expert-via: oklch(94.24% 0.226 109.1);
-  --color-expert-side: oklch(56.13% 0.131 90.83);
-  --color-master-via: oklch(62.84% 0.276 330.28);
-  --color-master-side: oklch(50.51% 0.256 300.23);
-  --color-master-effect-left: oklch(75.31% 0.173 229.86);
-  --color-master-effect-mid: oklch(67.16% 0.286 310.12);
-  --color-master-effect-right: oklch(69.1% 0.213 29.61);
 
   /* 실버 카드 */
   --color-silver-name: var(--color-gray-400);
@@ -132,12 +177,6 @@ body {
   --color-hidden-effect-right: oklch(69.1% 0.213 29.61);
   --color-hidden-address-background: oklch(87.5% 0.101 310.12);
   --color-hidden-address-text: oklch(67.16% 0.286 310.12);
-
-  /* 버튼 */
-  --color-button: var(--color-main-500);
-  --color-button-text: var(--color-white);
-  --color-button-disabled: var(--color-gray-400);
-  --color-button-hover: var(--color-main-600);
 
   /* 스크롤바 */
   --color-scollbar: var(--color-gray-300);
@@ -189,59 +228,9 @@ body {
       0 4px 8px rgba(0, 0, 0, 0.9);
   }
 
-  /* 페이지네이션 사이드바 리스트 */
-  .pagination-sidebar-list {
-    @apply my-8 px-8 flex flex-col gap-8;
-  }
-
-  /* 카페 상세 정보 페이지의 썸네일 슬라이드 */
-  .slide-images {
-    @apply w-[340px] max-w-full h-[240px] rounded-md object-cover transform duration-300 ease-out hover:opacity-30 cursor-pointer;
-  }
-
-  /* 사진 위에 얹히는 조작면. 다크에서는 사용처에서 bg-paper-dark로 덮습니다 */
-  .slide-images-button {
-    @apply absolute z-10 top-1/2 transform -translate-y-1/2 px-2 py-1 shadow-md rounded-md cursor-pointer bg-paper;
-  }
-
-  /* Master 티어 Footer 뱃지 */
-  .master-badge {
-    @apply absolute z-0 inset-0 w-full h-9 bg-linear-to-r from-master-effect-left via-master-effect-mid to-master-effect-right rounded-xl blur-sm;
-  }
-
-  /* Master 티어 Dialog 뱃지 */
-  .master-dialog-badge {
-    @apply absolute z-0 inset-0 w-[27%] sm:w-[7%] h-9 -top-0.5 bg-linear-to-r from-master-effect-left via-master-effect-mid to-master-effect-right rounded-xl blur-sm
-  }
-
-  /* 버튼 hover */
-  .hover-button {
-    @apply cursor-pointer hover:bg-button-hover transition duration-150 ease-in;
-  }
-
   /* 별점 빨간색 배경 */
   .rating-red-circle {
     @apply relative size-5 rounded-full shadow-md shadow-yellow-100 flex items-center justify-center bg-red-500;
-  }
-
-  /* 로그인 폼 카드 - 절제된 인쇄면 */
-  .auth-form-layout {
-    @apply z-10 p-5 rounded-xl shadow-lg shadow-main-shadow/20 bg-paper border border-paper-edge;
-  }
-
-  /* 로그인 폼 타이틀 */
-  .auth-form-title {
-    @apply text-3xl font-bold text-center;
-  }
-
-  /* 로그인 폼 멘션 */
-  .auth-form-mention {
-    @apply flex items-center justify-center gap-4 text-center;
-  }
-
-  /* 인증 폼 카드 - 절제된 인쇄면 */
-  .auth-form-card {
-    @apply z-10 p-6 rounded-xl shadow-lg shadow-main-shadow/20 bg-paper border border-paper-edge;
   }
 
   /* 
@@ -286,45 +275,6 @@ body {
   .landing-paragraph {
     @apply text-lg font-medium text-text-primary;
   }
-
-  /*
-  * ======================================================
-  * Collection Cafe Carousel
-  * ======================================================
-  */
-
-  .carousel-wrapper {
-    @apply relative w-full;
-    min-height: 26rem;
-    padding: 0 0;
-  }
-
-  .carousel-scroll-container {
-    @apply flex items-center gap-4 cursor-grab;
-    overflow-x: auto;
-    overflow-y: visible;
-    scroll-behavior: smooth;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    min-height: 26rem;
-  }
-
-  .carousel-scroll-container::-webkit-scrollbar {
-    display: none;
-  }
-
-  .carousel-scroll-container.is-dragging {
-    @apply cursor-grabbing;
-  }
-
-  .carousel-card-item {
-    @apply flex-shrink-0;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-    width: 22rem;
-  }
-
 }
 
 /* 
@@ -376,104 +326,162 @@ body {
 
 /*
 * ======================================================
-* 카카오맵 커스텀 인포윈도우 오버레이
+* 지도 위의 핀 (utils/kakao-map/pin.ts)
+* 카카오 지도는 다크에서도 밝습니다. 테마의 색을 쓰지 않고 밝은 바탕에 맞춰 고정합니다.
+* 재질과 팩의 모양은 app/card-styles.css의 카드를 그대로 씁니다.
 * ======================================================
 */
-.marker-infowindow {
-  display: block;
+.map-pin {
+  --pin-width: 46px;
+
   position: relative;
-  bottom: 85px;
-  float: left;
-  overflow: hidden;
-  border: 1px solid #ccc;
-  border-bottom: 2px solid #ddd;
-  border-radius: 6px;
-  background: #da483b url('https://vsemazasjbizehcambul.supabase.co/storage/v1/object/public/cafe%20masters/custom_infowindow_go.png') no-repeat right 2px center;
-  background-size: 30px;
-  text-align: center;
-  text-decoration: none;
-  color: #000;
-  font-size: 14px;
-  font-weight: bold;
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  min-height: 46px;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
 }
 
-.marker-infowindow:nth-of-type(n) {
-  border: 0;
-  box-shadow: 0px 1px 2px #888;
+.map-pin:focus-visible {
+  outline: 3px solid #2472e8;
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
-.marker-infowindow .title {
-  display: block;
-  padding: 10px 15px;
-  margin-right: 35px;
-  background: #fff;
-  text-align: center;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.marker-infowindow::after {
-  content: '';
-  position: absolute;
-  margin-left: -8px;
-  left: 50%;
-  bottom: -8px;
-  width: 0;
-  height: 0;
-  border-left: 8px solid transparent;
-  border-right: 8px solid transparent;
-  border-top: 8px solid #fff;
-}
-
-/*
-* ======================================================
-* 빛반사 스켈레톤 로딩 애니메이션
-* ======================================================
-*/
-@keyframes shimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-
-  50% {
-    transform: translateX(100%);
-  }
-
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-.skeleton-shimmer {
+/* 카드의 폭(cafe-card-frame)이 부모를 따르므로 선택자를 더 자세히 적어 이깁니다 */
+.map-pin .map-pin-face {
   position: relative;
-  overflow: hidden;
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
+  grid-area: 1 / 1;
+  width: var(--pin-width);
 }
 
-.skeleton-shimmer::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
+.map-pin-picked {
+  --pin-width: 64px;
+}
+
+.map-pin-picked .cafe-card,
+.map-pin-picked .sealed-pack {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 5px #1c2233, 0 6px 16px rgba(28, 34, 51, .35);
+}
+
+/* 다크에서 팩에 두르는 선은 밝은 지도에서 필요 없습니다 */
+.map-pin .map-pin-face .sealed-pack {
+  outline: none;
+}
+
+.map-pin-face img {
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.4) 50%,
-      transparent 100%);
-  animation: shimmer 1s ease-in-out infinite;
 }
 
-.dark .skeleton-shimmer {
-  background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
+/* 카드가 없는 카페 - 북마크와 추천은 아이콘이 있는 빈 카드 */
+.map-pin .map-pin-blank {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 53px;
+  border: 2px solid #6d788c;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(28, 34, 51, .3);
+  color: #1c2233;
 }
 
-.dark .skeleton-shimmer::before {
-  background: linear-gradient(90deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.1) 50%,
-      transparent 100%);
+.map-pin-blank svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.map-pin.map-pin-picked .map-pin-blank {
+  width: 62px;
+  height: 87px;
+  border: 3px solid #1c2233;
+  border-radius: 7px;
+}
+
+/* 아이콘이 있으면 남색으로 채우고, 없으면 안쪽에 카드가 꽂힐 자리를 보여 줍니다 */
+.map-pin-picked .map-pin-blank:has(svg) {
+  background: #1c2233;
+  color: #ede6d0;
+}
+
+.map-pin-picked .map-pin-blank svg {
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
+}
+
+.map-pin-picked .map-pin-blank:empty::after {
+  content: "";
+  width: 44px;
+  height: 67px;
+  border-radius: 2px;
+  background: rgba(28, 34, 51, .14);
+}
+
+/* 묶음 - 카드 더미. 뒤의 두 장은 맨 앞 카드와 같은 모양입니다 */
+.map-pin-under-1 {
+  transform: translate(4px, -4px);
+  filter: brightness(.88);
+}
+
+.map-pin-under-2 {
+  transform: translate(8px, -8px);
+  filter: brightness(.76);
+}
+
+/* 묶음의 카페 수, 또는 한 카페의 카드 수 */
+.map-pin-count {
+  position: absolute;
+  right: -13px;
+  bottom: -9px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border: 2px solid #fff;
+  border-radius: 15px;
+  background: #1c2233;
+  color: #ede6d0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+}
+
+.map-my-location {
+  width: 20px;
+  height: 20px;
+  border: 3.5px solid #fff;
+  border-radius: 50%;
+  background: #2472e8;
+  box-shadow: 0 0 0 14px rgba(36, 114, 232, .16), 0 1px 4px rgba(28, 34, 51, .4);
+  transform: translate(-50%, -50%);
+}
+
+/* 휴대폰에서는 아래 손잡이(64px)가 지도를 덮습니다. 카카오의 축척과 로고를 그 위로 올립니다.
+   카카오가 만드는 요소이고 자리를 인라인 스타일로 적어, !important 말고는 옮길 방법이 없습니다 */
+@media (width < 801px) {
+  #map > div:nth-child(2) {
+    bottom: 66px !important;
+  }
+}
+
+/* 수집할 수 있는 원 아래의 안내 */
+.map-note {
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #1c2233;
+  color: #ede6d0;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translate(-50%, 12px);
 }
 
 /*

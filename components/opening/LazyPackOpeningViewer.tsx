@@ -14,13 +14,13 @@ const PackOpeningViewer = dynamic(
 );
 
 /**
- * 뷰어 청크를 받는 동안 GLB와 카드 면도 함께 받습니다
- * @description 미리 받지 않으면 청크 → GLB → 카드 면 순서로 요청이 줄줄이 이어집니다.
- * crossOrigin은 GLTFLoader의 fetch, TextureLoader의 img와 맞춰야 캐시가 재사용됩니다.
+ * 뷰어 청크를 받는 동안 GLB와 재질 면도 함께 받습니다
+ * @description 미리 받지 않으면 청크 → GLB → 재질 면 순서로 요청이 줄줄이 이어집니다.
+ * crossOrigin은 GLTFLoader의 fetch, cardFace.ts의 img와 맞춰야 캐시가 재사용됩니다.
  */
 export default function LazyPackOpeningViewer(props: IPackOpeningViewer) {
   preload(IMAGE_PATHS.PACK_GLB, { as: 'fetch', crossOrigin: 'anonymous' });
-  preload(IMAGE_PATHS.CARD_ART(props.material), {
+  preload(IMAGE_PATHS.CARD_ART(props.card.material), {
     as: 'image',
     crossOrigin: 'anonymous',
   });

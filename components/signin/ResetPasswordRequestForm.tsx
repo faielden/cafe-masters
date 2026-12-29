@@ -2,13 +2,11 @@
 
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRequestResetPassword } from '@/hooks/supabase/authentication/useRequestResetPassword';
-import { useUIStore } from '@/stores';
+import { useRequestResetPassword } from '@/hooks/supabase/authentication';
 import {
   resetPasswordRequestSchema,
   ResetPasswordRequestData,
 } from '@/schema/auth';
-import { CONSOLE_ERROR } from '@/utils/constants/messages';
 import InputField from '@/components/shared/InputField';
 import Button from '@/components/shared/Button';
 
@@ -21,14 +19,12 @@ export default function ResetPasswordRequestForm({
   onBackAction,
   onSuccessAction,
 }: IResetPasswordRequestForm) {
-  const isDarkTheme = useUIStore(state => state.isDarkTheme);
-
-  const { requestResetPassword } = useRequestResetPassword();
+  const { requestResetPassword, isPending } = useRequestResetPassword();
 
   const {
     control,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<ResetPasswordRequestData>({
     resolver: zodResolver(resetPasswordRequestSchema),
     defaultValues: {
@@ -36,66 +32,45 @@ export default function ResetPasswordRequestForm({
     },
   });
 
-  const onFormSubmit = async (data: ResetPasswordRequestData) => {
-    try {
-      requestResetPassword(data.email.trim());
-      onSuccessAction();
-    } catch (error) {
-      console.error(CONSOLE_ERROR.REQUEST_RESET_PASSWORD, error);
-    }
-  };
+  const onFormSubmit = ({ email }: ResetPasswordRequestData) =>
+    requestResetPassword(email.trim(), { onSuccess: onSuccessAction });
 
   return (
-    <div className="auth-form-card">
-      <p
-        className={`auth-form-title ${isDarkTheme ? 'text-white' : 'text-text-primary'}`}
-      >
-        비밀번호 재설정
-      </p>
-      <form
-        method="post"
-        className="flex w-80 max-w-(--breakpoint-lg) flex-col gap-4 sm:w-96"
-        onSubmit={handleSubmit(onFormSubmit)}
-      >
-        <p
-          className={`mt-2 text-center text-sm text-gray-600 ${isDarkTheme ? 'text-white' : 'text-text-primary'}`}
-        >
-          가입하신 이메일 주소를 입력해주세요.
-          <br />
-          비밀번호 재설정 링크를 발송해드립니다.
-        </p>
-
-        <Controller
-          name="email"
-          control={control}
-          render={({ field }) => (
-            <InputField
-              {...field}
-              id="reset-email"
-              type="email"
-              label="이메일"
-              placeholder="아이디@주소"
-              disabled={isSubmitting}
-              isError={errors.email?.message}
-            />
-          )}
-        />
-
-        <Button
-          type="submit"
-          ariaLabel="비밀번호 재설정 이메일 발송"
-          disabled={isSubmitting}
-          text={isSubmitting ? '발송 중...' : '재설정 링크 발송'}
-        />
-
-        <Button
-          type="button"
-          ariaLabel="로그인 화면으로 돌아가기"
-          onClick={onBackAction}
-          customClassName="bg-gray-500"
-          text="취소"
-        />
-      </form>
-    </div>
+    <form
+      method="post"
+      noValidate
+      className="flex flex-col"
+      onSubmit={handleSubmit(onFormSubmit)}
+    >
+      <Controller
+        name="email"
+        control={control}
+        render={({ field }) => (
+          <InputField
+            {...field}
+            /* 로그인 화면에서 누른 버튼이 사라지므로 초점을 옮깁니다 */
+            autoFocus
+            type="email"
+            label="이메일"
+            placeholder="이메일 주소"
+            autoComplete="email"
+            disabled={isPending}
+            isError={errors.email?.message}
+          />
+        )}
+      />
+      <Button
+        type="submit"
+        text="재설정 링크 보내기"
+        pendingText="보내는 중…"
+        isPending={isPending}
+        customClassName="mt-4"
+      />
+      <Button
+        variant="ghost"
+        text="로그인으로 돌아가기"
+        onClick={onBackAction}
+      />
+    </form>
   );
 }

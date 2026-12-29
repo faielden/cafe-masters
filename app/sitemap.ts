@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import { APP_PATHS } from '@/lib/paths';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://www.cafe-masters.com';
@@ -11,33 +12,40 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 1,
     },
-    // 메인페이지
+    // 수집
     {
-      url: `${baseUrl}/main`,
+      url: baseUrl + APP_PATHS.COLLECT,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 1,
     },
-    // 검색 결과
+    // 컬렉션
     {
-      url: `${baseUrl}/search`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.6,
-    },
-    // 수집한 카페
-    {
-      url: `${baseUrl}/collection`,
+      url: baseUrl + APP_PATHS.COLLECTION,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.7,
     },
-    // 북마크한 카페
+    // 지도
     {
-      url: `${baseUrl}/bookmark`,
+      url: baseUrl + APP_PATHS.MAP,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.8,
+    },
+    // 카페 이름으로 찾기
+    {
+      url: baseUrl + APP_PATHS.MAP_SEARCH(),
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.6,
+    },
+    // 개인정보 처리방침
+    {
+      url: baseUrl + APP_PATHS.PRIVACY,
+      lastModified: new Date(),
+      changeFrequency: 'yearly',
+      priority: 0.3,
     },
   ];
 
