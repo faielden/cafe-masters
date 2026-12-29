@@ -88,15 +88,6 @@ function Company({ name, items }: ICompany) {
   );
 }
 
-/** 운영자가 정해야 하는 값. 정해지면 글자로 바꾸고, 모두 없어지면 이 컴포넌트도 지웁니다 */
-function Unconfirmed({ children }: { children: ReactNode }) {
-  return (
-    <mark className="rounded-[5px] bg-cta box-decoration-clone px-1.5 py-0.5 text-cta-ink">
-      [확인 필요: {children}]
-    </mark>
-  );
-}
-
 /** 위아래 여백은 줄 간격을 바꾸지 않고 누르는 영역만 넓힙니다. relative가 없으면 아랫줄의 글이 그 여백을 덮습니다 */
 const LINK_CLASS = 'relative py-3.5 underline underline-offset-4';
 
@@ -140,7 +131,7 @@ export default function PrivacyPolicy() {
         <p>
           운영자: windowook
           <br />
-          시행일: <Unconfirmed>시행일</Unconfirmed>
+          시행일: 2026년 12월 29일
         </p>
       </div>
 
