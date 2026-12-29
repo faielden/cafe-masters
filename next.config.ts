@@ -9,8 +9,11 @@ const pwaConfig = withPWA({
 });
 
 const nextConfig: NextConfig = {
+  /* 켜 두면 next dev가 시작할 때마다 AGENTS.md를 만들고 고칩니다. 이 저장소의 규칙은 .claude/에 있습니다 */
+  agentRules: false,
   experimental: {
     turbopackFileSystemCacheForDev: true,
+    agentUpgrade: false,
   },
   turbopack: {},
   reactCompiler: true,
