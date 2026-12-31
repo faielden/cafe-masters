@@ -8,7 +8,7 @@ import { FieldError, FieldLabel } from '@/components/shared/Field';
 import { TOAST_ERROR } from '@/utils/constants/messages';
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export interface IPhotoField {
   /** 저장된 사진 또는 새로 고른 사진의 주소. 없으면 null입니다 */

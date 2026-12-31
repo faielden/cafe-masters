@@ -17,6 +17,7 @@ revoke all on schema backup from public, anon, authenticated;
 create table backup.collection_notes_20261227 as
 select
   c.id,
+  c.user_id,
   c.comment,
   c.pros,
   c.cons,
@@ -36,7 +37,8 @@ cross join lateral (
     nullif(regexp_replace(c.cons, '^\s+|\s+$', '', 'g'), '') as cons
 ) t;
 
-alter table backup.collection_notes_20261227 add primary key (id);
+-- 카드의 기본 키가 (id, user_id)이므로 백업도 같게 하고, 연결할 때 둘 다 비교합니다
+alter table backup.collection_notes_20261227 add primary key (id, user_id);
 revoke all on table backup.collection_notes_20261227 from public, anon, authenticated;
 
 -- 2. 적힌 글을 코멘트 뒤로 옮김
@@ -44,6 +46,7 @@ update public.collection c
 set comment = b.merged_comment
 from backup.collection_notes_20261227 b
 where c.id = b.id
+  and c.user_id = b.user_id
   and b.merged_comment is distinct from b.comment;
 
 -- 3. 검사. 원래 코멘트로 시작하고 그 뒤에 두 글이 실제로 들어 있는 카드만 옮긴 것으로 셉니다
@@ -59,7 +62,7 @@ begin
 
   select count(*) into moved_count
   from public.collection c
-  join backup.collection_notes_20261227 b on b.id = c.id
+  join backup.collection_notes_20261227 b on b.id = c.id and b.user_id = c.user_id
   cross join lateral (
     select
       coalesce(regexp_replace(b.comment, '^\s+|\s+$', '', 'g'), '') as comment,

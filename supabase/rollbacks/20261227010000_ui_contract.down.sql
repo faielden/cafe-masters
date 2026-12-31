@@ -79,17 +79,20 @@ BEGIN
 END;
 $function$;
 
+-- 카드의 기본 키가 (id, user_id)이므로 둘 다 비교합니다
 update public.collection c
 set pros = b.pros,
     cons = b.cons
 from backup.collection_notes_20261227 b
-where c.id = b.id;
+where c.id = b.id
+  and c.user_id = b.user_id;
 
 -- 옮긴 직후의 값 그대로인 코멘트만 되돌립니다. 그 후에 사용자가 고친 코멘트는 덮어쓰지 않습니다
 update public.collection c
 set comment = b.comment
 from backup.collection_notes_20261227 b
 where c.id = b.id
+  and c.user_id = b.user_id
   and c.comment = b.merged_comment
   and b.merged_comment is distinct from b.comment;
 
