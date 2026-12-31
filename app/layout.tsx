@@ -67,9 +67,9 @@ export const metadata: Metadata = {
     'cafemasters',
   ],
   manifest: '/manifest.json',
-  authors: [{ name: 'github@window-ook' }],
-  creator: 'github@window-ook',
-  publisher: 'github@window-ook',
+  authors: [{ name: 'github@faielden' }],
+  creator: 'github@faielden',
+  publisher: 'github@faielden',
   formatDetection: {
     telephone: false,
   },
@@ -86,7 +86,7 @@ export const metadata: Metadata = {
     title: 'CAFE MASTERS',
     description: '카페 정보를 쉽게 관리하고 싶은 당신을 위한 서비스',
     images: ['https://www.cafe-masters.com/opengraph-image.png'],
-    creator: 'github@window-ook',
+    creator: 'github@faielden',
   },
   robots: {
     index: true,

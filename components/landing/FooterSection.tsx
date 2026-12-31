@@ -17,14 +17,14 @@ export default function FooterSection() {
           </p>
 
           <a
-            href="https://github.com/window-ook"
+            href="https://github.com/faielden"
             target="_blank"
             rel="noopener noreferrer"
             className={`hover:text-main group flex items-center gap-2 text-sm font-medium transition-colors ${isDarkTheme ? 'text-white' : 'text-text-primary'}`}
           >
             <span>Developed by</span>
             <Github className="size-4 transition-transform group-hover:scale-110" />
-            <span className="font-bold">window-ook</span>
+            <span className="font-bold">faielden</span>
           </a>
         </div>
       </div>
