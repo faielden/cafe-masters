@@ -1,7 +1,10 @@
 import { createServerSupabaseClient } from '@/utils/supabase/server';
 
+/** 사진을 두는 버킷. 환경마다 다르지 않고 lib/paths.ts의 이미지 주소에도 있는 이름이라 환경 변수로 받지 않습니다 */
+const BUCKET = 'cafe masters';
+
 export function getImageUrl(path: string) {
-  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${process.env.NEXT_PUBLIC_STORAGE_BUCKET}/${path}`;
+  return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
 }
 
 /**
@@ -60,14 +63,10 @@ export async function uploadImageToStorage(
   userId: string,
 ): Promise<string> {
   const supabase = await createServerSupabaseClient();
-  const bucket = process.env.NEXT_PUBLIC_STORAGE_BUCKET;
-
-  if (!bucket) throw new Error('스토리지 버킷이 설정되지 않았습니다.');
-
   const filePath = `collection/${userId}/${fileName}`;
 
   const { error } = await supabase.storage
-    .from(bucket)
+    .from(BUCKET)
     .upload(filePath, file, {
       contentType: 'image/webp',
       upsert: false,
@@ -85,11 +84,7 @@ export async function uploadImageToStorage(
  */
 export async function deleteImageFromStorage(filePath: string): Promise<void> {
   const supabase = await createServerSupabaseClient();
-  const bucket = process.env.NEXT_PUBLIC_STORAGE_BUCKET;
-
-  if (!bucket) throw new Error('스토리지 버킷이 설정되지 않았습니다.');
-
-  const { data, error } = await supabase.storage.from(bucket).remove([filePath]);
+  const { data, error } = await supabase.storage.from(BUCKET).remove([filePath]);
 
   if (error) throw new Error(`이미지 삭제 실패: ${error.message}`);
   /* 지울 권한이 없거나 파일이 없으면 오류 없이 빈 목록이 옵니다 */
