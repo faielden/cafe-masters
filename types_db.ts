@@ -49,7 +49,6 @@ export type Database = {
           address: string
           categories: string | null
           comment: string
-          cons: string | null
           coordX: number
           coordY: number
           created_at: string
@@ -61,7 +60,6 @@ export type Database = {
           name: string
           place_id: string
           place_provider: string
-          pros: string | null
           ratings: number
           updated_at: string | null
           user_id: string
@@ -70,7 +68,6 @@ export type Database = {
           address: string
           categories?: string | null
           comment: string
-          cons?: string | null
           coordX: number
           coordY: number
           created_at?: string
@@ -82,7 +79,6 @@ export type Database = {
           name?: string
           place_id: string
           place_provider: string
-          pros?: string | null
           ratings: number
           updated_at?: string | null
           user_id?: string
@@ -91,7 +87,6 @@ export type Database = {
           address?: string
           categories?: string | null
           comment?: string
-          cons?: string | null
           coordX?: number
           coordY?: number
           created_at?: string
@@ -103,7 +98,6 @@ export type Database = {
           name?: string
           place_id?: string
           place_provider?: string
-          pros?: string | null
           ratings?: number
           updated_at?: string | null
           user_id?: string
@@ -145,7 +139,6 @@ export type Database = {
           admin: boolean
           avatar: string
           created_at: string
-          gender: string | null
           nickname: string | null
           user_id: string
         }
@@ -153,7 +146,6 @@ export type Database = {
           admin: boolean
           avatar?: string
           created_at?: string
-          gender?: string | null
           nickname?: string | null
           user_id: string
         }
@@ -161,7 +153,6 @@ export type Database = {
           admin?: boolean
           avatar?: string
           created_at?: string
-          gender?: string | null
           nickname?: string | null
           user_id?: string
         }
