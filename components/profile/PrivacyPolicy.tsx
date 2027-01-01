@@ -129,7 +129,7 @@ export default function PrivacyPolicy() {
           제공하는 데 필요한 정보만 받고, 아래에 적은 목적으로만 씁니다.
         </p>
         <p>
-          운영자: windowook
+          운영자: faielden
           <br />
           시행일: 2026년 12월 29일
         </p>
